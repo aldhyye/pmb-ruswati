@@ -81,10 +81,33 @@ export default async function DetailPasienPage({
     }
   }
 
+  // Serialisasikan objek records agar tidak ada class instance (seperti Prisma Decimal) yang dikirim ke Client Component
+  const records = patient.records.map((rec) => ({
+    id: rec.id,
+    jenis: rec.jenis,
+    tanggal: rec.tanggal,
+    keluhan: rec.keluhan,
+    tindakan: rec.tindakan,
+    catatan: rec.catatan,
+    anc: rec.anc
+      ? {
+          hpht: rec.anc.hpht,
+          hpl: rec.anc.hpl,
+          usiaKehamilanMinggu: rec.anc.usiaKehamilanMinggu,
+          sistolik: rec.anc.sistolik,
+          diastolik: rec.anc.diastolik,
+          beratBadanKg: Number(rec.anc.beratBadanKg),
+          tinggiFundusCm:
+            rec.anc.tinggiFundusCm !== null ? Number(rec.anc.tinggiFundusCm) : null,
+          djj: rec.anc.djj,
+        }
+      : null,
+  }));
+
   // Tab 1: Riwayat Kunjungan
   const riwayatContent = (
     <div className="py-2">
-      {patient.records.length === 0 ? (
+      {records.length === 0 ? (
         <EmptyState
           icon={<FileText size={28} />}
           title="Belum ada kunjungan tercatat."
@@ -95,12 +118,12 @@ export default async function DetailPasienPage({
           <div className="pb-3 flex items-center justify-between text-xs text-ink-2">
             <span>Menampilkan seluruh riwayat pemeriksaan (terbaru di atas)</span>
             <span className="font-semibold text-teal-700 tabular-nums">
-              {patient.records.length} kunjungan
+              {records.length} kunjungan
             </span>
           </div>
 
           <div className="pt-2">
-            {patient.records.map((rec, idx) => (
+            {records.map((rec, idx) => (
               <TimelineItem
                 key={rec.id}
                 record={rec}
@@ -251,7 +274,7 @@ export default async function DetailPasienPage({
             content: identitasContent,
           },
         ]}
-        defaultTabId={patient.records.length > 0 ? "riwayat" : "identitas"}
+        defaultTabId={records.length > 0 ? "riwayat" : "identitas"}
       />
     </div>
   );
