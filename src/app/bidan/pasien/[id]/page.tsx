@@ -11,12 +11,14 @@ import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { Toast } from "@/components/ui/Toast";
+import { PregnancyHistoryTab } from "@/components/patient/PregnancyHistoryTab";
 import {
   FileText,
   User,
   UserCheck,
   UserX,
   Edit3,
+  Baby,
 } from "lucide-react";
 
 interface PageProps {
@@ -52,6 +54,9 @@ export default async function DetailPasienPage({
       profile: {
         select: { email: true },
       },
+      pregnancyHistory: {
+        orderBy: { tahun: "asc" },
+      },
       records: {
         orderBy: { tanggal: "desc" },
         include: {
@@ -60,6 +65,7 @@ export default async function DetailPasienPage({
       },
     },
   });
+
 
   if (!patient || !patient.aktif) {
     notFound();
@@ -276,7 +282,7 @@ export default async function DetailPasienPage({
         kehamilanAktif={kehamilanAktif}
       />
 
-      {/* Tabs Riwayat & Identitas */}
+      {/* Tabs Riwayat Kunjungan, Riwayat Kehamilan, & Identitas */}
       <Tabs
         items={[
           {
@@ -284,6 +290,29 @@ export default async function DetailPasienPage({
             label: "Riwayat Kunjungan",
             icon: <FileText size={16} />,
             content: riwayatContent,
+          },
+          {
+            id: "kehamilan",
+            label: "Riwayat Kehamilan",
+            icon: <Baby size={16} />,
+            content: (
+              <PregnancyHistoryTab
+                patientId={patient.id}
+                patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
+                initialHistories={patient.pregnancyHistory.map((h) => ({
+                  id: h.id,
+                  patientId: h.patientId,
+                  tahun: h.tahun,
+                  hasil: h.hasil,
+                  usiaKehamilanMinggu: h.usiaKehamilanMinggu,
+                  kembar: h.kembar,
+                  beratLahirGram: h.beratLahirGram,
+                  caraPersalinan: h.caraPersalinan,
+                  penolong: h.penolong,
+                  masalah: h.masalah,
+                }))}
+              />
+            ),
           },
           {
             id: "identitas",
@@ -294,6 +323,7 @@ export default async function DetailPasienPage({
         ]}
         defaultTabId={records.length > 0 ? "riwayat" : "identitas"}
       />
+
     </div>
   );
 }

@@ -22,6 +22,7 @@ export default async function AncPage({ params }: PageProps) {
       id: true,
       nama: true,
       rmSeq: true,
+      tanggalLahir: true,
       aktif: true,
     },
   });
@@ -30,25 +31,31 @@ export default async function AncPage({ params }: PageProps) {
     notFound();
   }
 
-  // Ambil HPHT dari kunjungan ANC terakhir jika sudah pernah ada
-  const lastAnc = await prisma.ancRecord.findFirst({
-    where: {
-      record: {
-        patientId: id,
-        jenis: "ANC",
+  // Ambil riwayat kehamilan dan ANC terakhir
+  const [lastAnc, pregnancyHistories] = await Promise.all([
+    prisma.ancRecord.findFirst({
+      where: {
+        record: {
+          patientId: id,
+          jenis: "ANC",
+        },
       },
-    },
-    orderBy: {
-      record: {
-        tanggal: "desc",
+      orderBy: {
+        record: {
+          tanggal: "desc",
+        },
       },
-    },
-    select: {
-      hpht: true,
-      tinggiBadanCm: true,
-      statusTd: true,
-    },
-  });
+      select: {
+        hpht: true,
+        tinggiBadanCm: true,
+        statusTd: true,
+      },
+    }),
+    prisma.pregnancyHistory.findMany({
+      where: { patientId: id },
+      orderBy: { tahun: "asc" },
+    }),
+  ]);
 
   const lastHpht = lastAnc ? formatUtcToYmd(lastAnc.hpht) : null;
   const lastTb =
@@ -63,10 +70,24 @@ export default async function AncPage({ params }: PageProps) {
         patientId={patient.id}
         patientNama={patient.nama}
         rmSeq={patient.rmSeq}
+        patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
         lastHpht={lastHpht}
         lastTb={lastTb}
         lastStatusTd={lastStatusTd}
+        initialPregnancyHistories={pregnancyHistories.map((h) => ({
+          id: h.id,
+          patientId: h.patientId,
+          tahun: h.tahun,
+          hasil: h.hasil,
+          usiaKehamilanMinggu: h.usiaKehamilanMinggu,
+          kembar: h.kembar,
+          beratLahirGram: h.beratLahirGram,
+          caraPersalinan: h.caraPersalinan,
+          penolong: h.penolong,
+          masalah: h.masalah,
+        }))}
       />
     </div>
   );
 }
+

@@ -38,15 +38,21 @@ import {
   Activity,
   Weight,
   Baby,
+  Plus,
 } from "lucide-react";
+import { PregnancyHistoryDialog } from "@/components/patient/PregnancyHistoryDialog";
+import { formatHasilKehamilan } from "@/lib/pregnancy-history-utils";
+import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
 
 interface AncFormProps {
   patientId: string;
   patientNama: string;
   rmSeq: number;
+  patientTahunLahir?: number;
   lastHpht?: string | null;
   lastTb?: number | null;
   lastStatusTd?: StatusTdCode | string | null;
+  initialPregnancyHistories?: PregnancyHistoryRecordItem[];
 }
 
 function subscribeOnline(callback: () => void) {
@@ -69,9 +75,11 @@ function getServerOnlineSnapshot() {
 export function AncForm({
   patientId,
   patientNama,
+  patientTahunLahir,
   lastHpht,
   lastTb,
   lastStatusTd,
+  initialPregnancyHistories = [],
 }: AncFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const isOnline = React.useSyncExternalStore(
@@ -81,6 +89,13 @@ export function AncForm({
   );
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<AncActionState>({});
+
+  const [pregnancyHistories, setPregnancyHistories] = useState<
+    PregnancyHistoryRecordItem[]
+  >(initialPregnancyHistories);
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
+  const [selectedHistory, setSelectedHistory] =
+    useState<PregnancyHistoryRecordItem | null>(null);
 
   const draftKey = `pmb_anc_draft_${patientId}`;
   const [draftRestored, setDraftRestored] = useState(() => {
@@ -651,6 +666,81 @@ export function AncForm({
               )}
             </div>
 
+            {/* Ringkasan Riwayat Kehamilan Sebelumnya (n) */}
+
+            <div className="p-4 rounded-md border border-line bg-card space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-ink">
+                    Riwayat kehamilan sebelumnya ({pregnancyHistories.length})
+                  </h3>
+                  <p className="text-xs text-ink-2">
+                    Catatan kelahiran atau keguguran masa lalu yang tercatat
+                  </p>
+                </div>
+
+                <Button
+                  id="anc-tambah-ubah-riwayat-btn"
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setSelectedHistory(null);
+                    setIsHistoryDialogOpen(true);
+                  }}
+                  className="self-start sm:self-auto text-xs"
+                >
+                  <Plus size={14} aria-hidden />
+                  <span>Tambah atau ubah riwayat</span>
+                </Button>
+              </div>
+
+              {pregnancyHistories.length === 0 ? (
+                <p className="text-xs text-ink-2 italic pt-1">
+                  Belum ada riwayat kehamilan sebelumnya tercatat.
+                </p>
+              ) : (
+                <div className="divide-y divide-line pt-1 text-xs">
+                  {pregnancyHistories.map((h) => (
+                    <div
+                      key={h.id}
+                      className="py-2 flex items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-ink tabular-nums">
+                          {h.tahun}
+                        </span>
+                        <span className="text-ink-2">•</span>
+                        <span className="font-medium text-ink">
+                          {formatHasilKehamilan(h.hasil)}
+                        </span>
+                        {h.usiaKehamilanMinggu && (
+                          <span className="text-ink-2">
+                            ({h.usiaKehamilanMinggu} minggu)
+                          </span>
+                        )}
+                        {h.kembar && (
+                          <span className="text-teal-700 font-medium">
+                            (Kembar)
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedHistory(h);
+                          setIsHistoryDialogOpen(true);
+                        }}
+                        className="text-teal-700 hover:text-teal-800 font-semibold underline underline-offset-2 p-1"
+                      >
+                        Ubah
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Tombol Navigasi Langkah 2 */}
             <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
               <Button
@@ -661,6 +751,7 @@ export function AncForm({
                 <ArrowLeft size={16} aria-hidden />
                 <span>Sebelumnya</span>
               </Button>
+
 
               <Button
                 type="button"
@@ -826,6 +917,25 @@ export function AncForm({
           </div>
         )}
       </form>
+
+      {/* Modal Dialog Tambah/Ubah Riwayat Kehamilan */}
+      <PregnancyHistoryDialog
+        isOpen={isHistoryDialogOpen}
+        onClose={() => setIsHistoryDialogOpen(false)}
+        patientId={patientId}
+        patientTahunLahir={patientTahunLahir}
+        initialData={selectedHistory}
+        onSuccess={(saved) => {
+          setPregnancyHistories((prev) => {
+            const exists = prev.some((h) => h.id === saved.id);
+            const updated = exists
+              ? prev.map((h) => (h.id === saved.id ? saved : h))
+              : [...prev, saved];
+            return updated.sort((a, b) => a.tahun - b.tahun);
+          });
+        }}
+      />
     </div>
   );
 }
+
