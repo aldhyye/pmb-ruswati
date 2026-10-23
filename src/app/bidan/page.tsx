@@ -1,57 +1,57 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { LogOut, UserCheck } from "lucide-react";
+import { Users, ArrowRight } from "lucide-react";
 
 export const instant = false;
-export const metadata = { title: "Dasbor Bidan" };
+export const metadata = { title: "Beranda Bidan" };
 
 export default async function BidanPage() {
   const { user } = await requireBidan();
 
-  async function keluarAction() {
-    "use server";
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-    redirect("/masuk");
-  }
-
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
-      <div className="w-full max-w-sm">
-        <div className="bg-white border border-line rounded-lg p-6 space-y-6">
-          {/* Sapaan */}
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
-              <UserCheck size={18} className="text-teal-700" aria-hidden />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-ink-2 uppercase tracking-wide mb-0.5">
-                Bidan
-              </p>
-              <p className="text-sm font-semibold text-ink break-all">
-                {user.email}
-              </p>
-            </div>
-          </div>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
+      {/* Sapaan Header */}
+      <div className="bg-card border border-line rounded-lg p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-1">
+          Praktik Mandiri Bidan Ruswati
+        </p>
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink">
+          Selamat datang, Bidan
+        </h1>
+        <p className="text-sm text-ink-2 mt-1">
+          Masuk sebagai <span className="font-medium text-ink">{user.email}</span>
+        </p>
+      </div>
 
-          <p className="text-sm text-ink-2">
-            Selamat datang di dasbor bidan. Fitur manajemen pasien dan rekam medis akan segera tersedia.
-          </p>
-
-          {/* Tombol keluar */}
-          <form action={keluarAction}>
-            <button
-              id="bidan-keluar"
-              type="submit"
-              className="inline-flex items-center gap-2 min-h-12 px-5 text-sm font-medium rounded-md border border-line text-danger hover:bg-danger-bg transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 w-full justify-center cursor-pointer"
-            >
-              <LogOut size={16} aria-hidden />
-              Keluar
-            </button>
-          </form>
+      {/* Pintasan Cepat */}
+      <div>
+        <h2 className="text-base font-semibold text-ink mb-3">Layanan Utama</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link
+            href="/bidan/pasien"
+            className="flex items-center justify-between p-5 bg-card border border-line rounded-lg hover:border-teal-700 transition-colors group focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-md bg-teal-50 flex items-center justify-center text-teal-700">
+                <Users size={24} aria-hidden />
+              </div>
+              <div>
+                <p className="font-semibold text-ink group-hover:text-teal-700 transition-colors">
+                  Data Pasien
+                </p>
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Kelola rekam data pasien dan riwayat
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              size={18}
+              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all"
+              aria-hidden
+            />
+          </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
