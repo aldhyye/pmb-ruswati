@@ -3,7 +3,6 @@ import { requirePasienOwn } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LogOut, User } from "lucide-react";
 
-export const instant = false;
 export const metadata = { title: "Portal Pasien" };
 
 export default async function PasienPage() {

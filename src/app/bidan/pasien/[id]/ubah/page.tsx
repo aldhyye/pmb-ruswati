@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { formatDateForInput } from "@/lib/format";
 import { PatientForm } from "@/components/patient/PatientForm";
 
-export const instant = false;
 export const metadata = { title: "Ubah Data Pasien" };
 
 interface PageProps {

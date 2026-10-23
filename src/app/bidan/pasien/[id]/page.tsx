@@ -17,8 +17,6 @@ import {
   Edit3,
 } from "lucide-react";
 
-export const instant = false;
-
 interface PageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ toast?: string }>;

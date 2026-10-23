@@ -16,7 +16,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export const instant = false;
 export const metadata = { title: "Data Pasien" };
 
 interface PasienPageProps {

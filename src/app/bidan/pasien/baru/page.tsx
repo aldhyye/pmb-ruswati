@@ -1,7 +1,6 @@
 import { requireBidan } from "@/lib/auth";
 import { PatientForm } from "@/components/patient/PatientForm";
 
-export const instant = false;
 export const metadata = { title: "Tambah Pasien Baru" };
 
 interface PageProps {

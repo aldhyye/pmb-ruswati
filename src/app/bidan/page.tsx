@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
 import { Users, ArrowRight } from "lucide-react";
 
-export const instant = false;
 export const metadata = { title: "Beranda Bidan" };
 
 export default async function BidanPage() {
