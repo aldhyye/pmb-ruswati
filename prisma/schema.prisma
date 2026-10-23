@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enum ----------
+enum Role {
+  BIDAN
+  PASIEN
+}
+
+enum JenisKelamin {
+  PEREMPUAN
+  LAKI_LAKI
+}
+
+enum StatusBooking {
+  MENUNGGU
+  DIKONFIRMASI
+  DITOLAK
+  SELESAI
+  BATAL
+}
+
+enum JenisKunjungan {
+  ANC
+  IMUNISASI
+  KB
+  UMUM
+}
+
+enum TipeStok {
+  MASUK
+  KELUAR
+}
+
+// ---------- Akun ----------
+// id sama dengan id pengguna di Supabase Auth
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  role      Role     @default(PASIEN)
+  createdAt DateTime @default(now())
+  patient   Patient?
+
+  @@map("profiles")
+}
+
+// ---------- Pasien ----------
+// Pasien boleh tanpa akun (userId kosong), akun ditautkan belakangan
+model Patient {
+  id           String          @id @default(uuid()) @db.Uuid
+  rmSeq        Int             @unique @default(autoincrement()) // tampil sebagai nomor RM, mis. RM-000123
+  nama         String
+  tanggalLahir DateTime        @db.Date
+  jenisKelamin JenisKelamin
+  alamat       String
+  telepon      String?
+  aktif        Boolean         @default(true) // nonaktifkan, jangan hapus
+  userId       String?         @unique @db.Uuid
+  profile      Profile?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  records      MedicalRecord[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([nama])
+  @@map("patients")
+}
+
+// ---------- Booking ----------
+model Appointment {
+  id          String        @id @default(uuid()) @db.Uuid
+  patientId   String        @db.Uuid
+  patient     Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  tanggal     DateTime      @db.Date
+  keluhan     String?
+  status      StatusBooking @default(MENUNGGU)
+  alasanTolak String?
+  createdAt   DateTime      @default(now())
+
+  @@index([tanggal, status])
+  @@index([patientId])
+  @@map("appointments")
+}
+
+model ClinicSetting {
+  id          Int @id @default(1)
+  kuotaHarian Int @default(10)
+
+  @@map("clinic_settings")
+}
+
+// ---------- Rekam medis ----------
+model MedicalRecord {
+  id        String         @id @default(uuid()) @db.Uuid
+  patientId String         @db.Uuid
+  patient   Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  jenis     JenisKunjungan
+  tanggal   DateTime       @default(now())
+  keluhan   String?
+  tindakan  String?
+  catatan   String?
+  createdAt DateTime       @default(now())
+
+  anc       AncRecord?
+  imunisasi ImmunizationRecord?
+  kb        KbRecord?
+
+  @@index([patientId, tanggal(sort: Desc)])
+  @@map("medical_records")
+}
+
+model AncRecord {
+  recordId            String        @id @db.Uuid
+  record              MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  hpht                DateTime      @db.Date
+  hpl                 DateTime      @db.Date // dihitung otomatis dari HPHT
+  usiaKehamilanMinggu Int // usia saat kunjungan, dihitung otomatis
+  sistolik            Int
+  diastolik           Int
+  beratBadanKg        Decimal       @db.Decimal(5, 2)
+  tinggiFundusCm      Decimal?      @db.Decimal(4, 1)
+  djj                 Int? // denyut jantung janin, per menit
+
+  @@map("anc_records")
+}
+
+model ImmunizationRecord {
+  recordId      String        @id @db.Uuid
+  record        MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  jenisVaksin   String
+  beratBadanKg  Decimal?      @db.Decimal(5, 2)
+  tinggiBadanCm Decimal?      @db.Decimal(5, 1)
+
+  @@map("immunization_records")
+}
+
+model KbRecord {
+  recordId       String        @id @db.Uuid
+  record         MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  metode         String
+  tanggalKembali DateTime?     @db.Date
+
+  @@map("kb_records")
+}
+
+// ---------- Inventaris obat ----------
+model Medicine {
+  id           String          @id @default(uuid()) @db.Uuid
+  nama         String          @unique
+  satuan       String
+  stok         Int             @default(0)
+  batasMinimum Int             @default(0)
+  kedaluwarsa  DateTime?       @db.Date // tanggal kedaluwarsa terdekat, diperbarui saat stok masuk
+  movements    StockMovement[]
+
+  @@map("medicines")
+}
+
+model StockMovement {
+  id          String    @id @default(uuid()) @db.Uuid
+  medicineId  String    @db.Uuid
+  medicine    Medicine  @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  tipe        TipeStok
+  jumlah      Int
+  kedaluwarsa DateTime? @db.Date
+  catatan     String?
+  createdAt   DateTime  @default(now())
+
+  @@index([medicineId, createdAt])
+  @@map("stock_movements")
+}

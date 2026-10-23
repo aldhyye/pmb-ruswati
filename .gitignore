@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# Folder panduan AI dari Prisma
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
+
+# Prisma client hasil generate
+/src/generated
