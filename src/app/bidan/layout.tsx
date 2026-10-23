@@ -53,7 +53,7 @@ export default async function BidanLayout({
       {/* Navigasi Samping Desktop (>=1024px: lebar 240px) */}
       <aside
         aria-label="Navigasi Bidan"
-        className="hidden lg:flex lg:flex-col lg:w-[240px] lg:shrink-0 bg-card border-r border-line min-h-screen sticky top-0 h-screen"
+        className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-card border-r border-line min-h-screen sticky top-0 h-screen"
       >
         {/* Brand Bidan */}
         <div className="p-4 border-b border-line">

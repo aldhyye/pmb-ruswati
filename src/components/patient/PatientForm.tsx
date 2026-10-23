@@ -95,7 +95,7 @@ export function PatientForm({
   ];
 
   return (
-    <div className="max-w-[560px] mx-auto space-y-6">
+    <div className="max-w-140 mx-auto space-y-6">
       {/* Tautan Kembali */}
       <div>
         <Link

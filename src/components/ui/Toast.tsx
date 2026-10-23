@@ -69,7 +69,7 @@ export function Toast({
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <span className={`shrink-0 ${current.text}`}>{current.icon}</span>
-        <p className={`text-sm font-medium ${current.text} leading-tight break-words`}>
+        <p className={`text-sm font-medium ${current.text} leading-tight wrap-break-word`}>
           {message}
         </p>
       </div>

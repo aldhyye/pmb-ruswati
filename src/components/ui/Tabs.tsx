@@ -80,7 +80,7 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveId(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`inline-flex items-center gap-2 min-h-12 px-4 py-2 text-sm font-semibold border-b-2 -mb-[1px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-t-sm cursor-pointer select-none ${
+              className={`inline-flex items-center gap-2 min-h-12 px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-t-sm cursor-pointer select-none ${
                 isSelected
                   ? "border-teal-700 text-teal-700"
                   : "border-transparent text-ink-2 hover:text-ink hover:border-line"

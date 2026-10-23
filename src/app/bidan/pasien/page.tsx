@@ -238,7 +238,7 @@ export default async function PasienListPage({
               <Link
                 key={p.id}
                 href={`/bidan/pasien/${p.id}`}
-                className="min-h-[56px] flex items-center justify-between px-4 py-3 hover:bg-sunken active:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                className="min-h-14 flex items-center justify-between px-4 py-3 hover:bg-sunken active:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
               >
                 <div className="min-w-0 pr-3">
                   <p className="text-sm font-semibold text-ink truncate">
