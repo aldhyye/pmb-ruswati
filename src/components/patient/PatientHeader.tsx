@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { formatRm, formatUmur } from "@/lib/format";
+import { Badge } from "@/components/ui/Badge";
+import { ArrowLeft, UserCheck, UserX, Edit3 } from "lucide-react";
+
+interface PatientHeaderProps {
+  id: string;
+  nama: string;
+  rmSeq: number;
+  tanggalLahir: Date | string;
+  userId?: string | null;
+}
+
+/**
+ * PatientHeader: header informasi pasien yang menempel di bagian atas (sticky).
+ * Berisi Nama, No. RM, Umur, dan Badge Akun.
+ */
+export function PatientHeader({
+  id,
+  nama,
+  rmSeq,
+  tanggalLahir,
+  userId,
+}: PatientHeaderProps) {
+  return (
+    <header className="sticky top-0 z-20 bg-card border-b border-line -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 px-4 sm:px-6 lg:px-8 py-4 mb-6 shadow-none">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {/* Sisi Kiri: Kembali & Identitas Pasien */}
+        <div className="flex items-start gap-3">
+          <Link
+            href="/bidan/pasien"
+            aria-label="Kembali ke daftar pasien"
+            className="shrink-0 p-2 -ml-2 rounded-md text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 mt-0.5"
+          >
+            <ArrowLeft size={20} aria-hidden />
+          </Link>
+
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
+                {formatRm(rmSeq)}
+              </span>
+              {userId ? (
+                <Badge variant="success" icon={<UserCheck size={12} />}>
+                  Akun tertaut
+                </Badge>
+              ) : (
+                <Badge variant="neutral" icon={<UserX size={12} />}>
+                  Tanpa akun
+                </Badge>
+              )}
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight mt-1">
+              {nama}
+            </h1>
+
+            <p className="text-xs sm:text-sm text-ink-2 tabular-nums mt-0.5">
+              Usia: <span className="font-medium text-ink">{formatUmur(tanggalLahir)}</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Sisi Kanan: Tombol Aksi Ubah */}
+        <div className="flex items-center gap-2 self-start sm:self-auto pl-9 sm:pl-0">
+          <Link
+            id="ubah-pasien-btn"
+            href={`/bidan/pasien/${id}/ubah`}
+            className="inline-flex items-center gap-2 min-h-12 px-4 text-xs sm:text-sm font-semibold rounded-md border border-line bg-card text-ink hover:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700"
+          >
+            <Edit3 size={15} aria-hidden />
+            <span>Ubah Identitas</span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
