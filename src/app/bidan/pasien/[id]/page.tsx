@@ -3,8 +3,10 @@ import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatTanggal, formatUmur } from "@/lib/format";
+import { hitungUsiaKehamilan, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { PatientHeader } from "@/components/patient/PatientHeader";
 import { DeactivatePatientButton } from "@/components/patient/DeactivatePatientButton";
+import { TimelineItem } from "@/components/patient/TimelineItem";
 import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
@@ -50,6 +52,12 @@ export default async function DetailPasienPage({
       profile: {
         select: { email: true },
       },
+      records: {
+        orderBy: { tanggal: "desc" },
+        include: {
+          anc: true,
+        },
+      },
     },
   });
 
@@ -57,14 +65,51 @@ export default async function DetailPasienPage({
     notFound();
   }
 
-  // Tab 1: Riwayat (Sementara EmptyState)
+  // Hitung status kehamilan terkini dari catatan ANC terakhir
+  const lastAncRecord = patient.records.find((r) => r.jenis === "ANC" && r.anc);
+  let kehamilanAktif: { usiaMinggu: number; hpl: Date } | null = null;
+
+  if (lastAncRecord && lastAncRecord.anc) {
+    const todayYmd = getTodayJakartaYmd();
+    const usiaTerkini = hitungUsiaKehamilan(lastAncRecord.anc.hpht, todayYmd);
+    // Jika usia gestasi <= 42 minggu, tampilkan badge kehamilan aktif
+    if (usiaTerkini.minggu <= 42) {
+      kehamilanAktif = {
+        usiaMinggu: usiaTerkini.minggu,
+        hpl: lastAncRecord.anc.hpl,
+      };
+    }
+  }
+
+  // Tab 1: Riwayat Kunjungan
   const riwayatContent = (
     <div className="py-2">
-      <EmptyState
-        icon={<FileText size={28} />}
-        title="Belum ada kunjungan tercatat."
-        description="Riwayat rekam medis dan catatan pemeriksaan pasien akan tampil di sini setelah pemeriksaan dicatat."
-      />
+      {patient.records.length === 0 ? (
+        <EmptyState
+          icon={<FileText size={28} />}
+          title="Belum ada kunjungan tercatat."
+          description="Kunjungan dan rekam medis pasien akan tampil di sini setelah pemeriksaan dicatat."
+        />
+      ) : (
+        <div className="space-y-1">
+          <div className="pb-3 flex items-center justify-between text-xs text-ink-2">
+            <span>Menampilkan seluruh riwayat pemeriksaan (terbaru di atas)</span>
+            <span className="font-semibold text-teal-700 tabular-nums">
+              {patient.records.length} kunjungan
+            </span>
+          </div>
+
+          <div className="pt-2">
+            {patient.records.map((rec, idx) => (
+              <TimelineItem
+                key={rec.id}
+                record={rec}
+                isFirst={idx === 0}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -187,6 +232,7 @@ export default async function DetailPasienPage({
         rmSeq={patient.rmSeq}
         tanggalLahir={patient.tanggalLahir}
         userId={patient.userId}
+        kehamilanAktif={kehamilanAktif}
       />
 
       {/* Tabs Riwayat & Identitas */}
@@ -205,7 +251,7 @@ export default async function DetailPasienPage({
             content: identitasContent,
           },
         ]}
-        defaultTabId="identitas"
+        defaultTabId={patient.records.length > 0 ? "riwayat" : "identitas"}
       />
     </div>
   );
