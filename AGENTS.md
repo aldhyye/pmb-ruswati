@@ -1,9 +1,51 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# SIM PMB Ruswati: Panduan untuk Agent
 
-## This is NOT the Next.js you know
+## Produk
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Aplikasi web manajemen pelayanan kesehatan untuk Praktik Mandiri Bidan Ruswati
+(Kerja Praktik UMP, 4 minggu). Dua peran saja: BIDAN (admin tunggal) dan PASIEN.
+Pasien boleh tidak punya akun (Patient.userId boleh kosong; bidan yang mencatat).
+Bahasa antarmuka: Bahasa Indonesia, kalimat pendek, istilah medis disertai penjelasan awam di portal pasien.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Stack (jangan diganti atau di-upgrade tanpa izin)
 
-<!-- END:nextjs-agent-rules -->
+- Next.js 16.4.2 (App Router, folder src/), React 19, TypeScript strict
+- Tailwind CSS (ikuti versi yang terpasang di package.json)
+- Prisma 7.10.1 DIKUNCI. Jangan upgrade ke 8.x (masih RC).
+  Client ada di src/generated/prisma (generator prisma-client), pakai driver adapter @prisma/adapter-pg.
+- PostgreSQL di Supabase, Supabase Auth lewat @supabase/ssr
+- Zod + React Hook Form, ikon lucide-react
+
+## Aturan keamanan (WAJIB, ini data rekam medis)
+
+1. Prisma hanya dipakai di server (Server Component, Server Action, Route Handler). Jangan pernah diimpor di Client Component.
+2. Prisma MELEWATI Row Level Security. Maka SETIAP query data pasien harus difilter di server menurut pengguna yang login:
+   PASIEN hanya boleh data miliknya (patient.userId == user.id); BIDAN boleh semua.
+   Buat helper: requireUser(), requireBidan(), requirePasienOwn().
+3. Peran dibaca dari tabel profiles di server. Jangan percaya peran dari input klien.
+4. Hanya pakai Project URL dan publishable key Supabase. DILARANG memakai atau menulis secret/service_role key.
+5. Validasi semua input dengan Zod di sisi server.
+6. Jangan mencatat (log) data pasien. Data uji hanya data dummy.
+7. DILARANG mengubah prisma/schema.prisma, .env, atau menjalankan prisma db push / migrate tanpa persetujuan eksplisit.
+8. Aksi hapus data medis tidak ada; gunakan penonaktifan (Patient.aktif).
+
+## Desain (ikuti Design Brief)
+
+- Hanya mode terang. Font IBM Plex Sans 400/500/600 lewat next/font, angka tabular (tabular-nums).
+- Warna: paper #FBF8F3, card #FFFFFF, sunken #F3EEE6, line #E4DDD0, line-strong #8A948F,
+  ink #1E2A28, ink-2 #55625F, teal-700 #0F5C55 (aksi utama), teal-800 #0B4540 (hover), teal-50 #E3F0EE,
+  success #276B42 / #E4F3EA, warning #8A5300 / #FFF3DB, danger #B3261E / #FCE8E6.
+- Radius 8 (input, chip), 12 (tombol, kartu), 16 (dialog, sheet). Hindari bayangan; pakai border 1px.
+- Target sentuh minimal 48px. Label selalu di atas isian. Status selalu ikon + kata (jangan hanya warna).
+- Cincin fokus selalu terlihat: 2px putih lalu 2px teal-700.
+- Satu layar satu aksi utama. Form maksimal 3 langkah.
+- Hindari: gradien, glassmorphism, kartu di dalam kartu, ilustrasi dekoratif, warna merah muda "ibu-bayi".
+
+## Konvensi
+
+- Struktur: src/app/(auth)/ (masuk, daftar), src/app/bidan/, src/app/pasien/, src/lib/, src/components/
+- Server Action di actions.ts dalam folder rutenya; skema Zod di src/lib/validation/
+- Next.js 16: file proteksi rute bernama src/proxy.ts (bukan middleware.ts). Verifikasi di dokumentasi resmi, jangan menebak.
+- Pesan commit bahasa Indonesia: "feat: ...", "fix: ...". Satu commit per tugas kecil.
+- Sebelum menyatakan selesai: jalankan `npm run lint` dan `npm run build`, lalu laporkan hasilnya.
+- Kalau tidak yakin soal API versi baru, baca dokumentasi di node_modules atau situs resmi, jangan mengarang.
