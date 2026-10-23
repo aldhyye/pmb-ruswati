@@ -56,6 +56,56 @@ export function formatUmur(tanggalLahir: Date | string): string {
 }
 
 /**
+ * Hitung umur dalam tahun bulat berdasarkan tanggal lahir dan tanggal acuan (format YYYY-MM-DD).
+ */
+export function hitungUsiaTahun(
+  tanggalLahir: Date | string,
+  referenceDateYmd?: string,
+): number {
+  let refY: number;
+  let refM: number;
+  let refD: number;
+
+  if (referenceDateYmd) {
+    const parts = referenceDateYmd.split("-").map(Number);
+    refY = parts[0];
+    refM = parts[1];
+    refD = parts[2];
+  } else {
+    const now = new Date();
+    refY = now.getFullYear();
+    refM = now.getMonth() + 1;
+    refD = now.getDate();
+  }
+
+  let birthY: number;
+  let birthM: number;
+  let birthD: number;
+
+  if (typeof tanggalLahir === "string") {
+    const clean = tanggalLahir.split("T")[0].trim();
+    const parts = clean.split("-").map(Number);
+    birthY = parts[0];
+    birthM = parts[1];
+    birthD = parts[2];
+  } else {
+    birthY = tanggalLahir.getFullYear();
+    birthM = tanggalLahir.getMonth() + 1;
+    birthD = tanggalLahir.getDate();
+  }
+
+  if (isNaN(birthY) || isNaN(birthM) || isNaN(birthD)) {
+    return 0;
+  }
+
+  let age = refY - birthY;
+  if (refM < birthM || (refM === birthM && refD < birthD)) {
+    age -= 1;
+  }
+  return age;
+}
+
+/**
  * Format tanggal format Indonesia panjang: "12 Januari 2024"
  */
 export function formatTanggal(date: Date | string): string {

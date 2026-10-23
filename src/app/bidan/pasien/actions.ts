@@ -35,6 +35,7 @@ export async function tambahPasienAction(
     jenisKelamin: formData.get("jenisKelamin"),
     alamat: formData.get("alamat"),
     telepon: formData.get("telepon") || undefined,
+    namaOrangTua: formData.get("namaOrangTua") || undefined,
     konfirmasiDuplikat: formData.get("konfirmasiDuplikat") === "true",
   };
 
@@ -48,7 +49,7 @@ export async function tambahPasienAction(
     };
   }
 
-  const { nama, tanggalLahir, jenisKelamin, alamat, telepon, konfirmasiDuplikat } = parsed.data;
+  const { nama, tanggalLahir, jenisKelamin, alamat, telepon, namaOrangTua, konfirmasiDuplikat } = parsed.data;
   const birthDate = new Date(tanggalLahir);
 
   // 3. Deteksi duplikat sederhana: nama dan tanggal lahir sama
@@ -88,6 +89,7 @@ export async function tambahPasienAction(
         jenisKelamin,
         alamat,
         telepon: telepon || null,
+        namaOrangTua: namaOrangTua ? namaOrangTua.trim() : null,
         aktif: true,
       },
       select: {
@@ -125,6 +127,7 @@ export async function ubahPasienAction(
     jenisKelamin: formData.get("jenisKelamin"),
     alamat: formData.get("alamat"),
     telepon: formData.get("telepon") || undefined,
+    namaOrangTua: formData.get("namaOrangTua") || undefined,
     konfirmasiDuplikat: formData.get("konfirmasiDuplikat") === "true",
   };
 
@@ -138,7 +141,7 @@ export async function ubahPasienAction(
     };
   }
 
-  const { nama, tanggalLahir, jenisKelamin, alamat, telepon, konfirmasiDuplikat } = parsed.data;
+  const { nama, tanggalLahir, jenisKelamin, alamat, telepon, namaOrangTua, konfirmasiDuplikat } = parsed.data;
   const birthDate = new Date(tanggalLahir);
 
   // 3. Deteksi duplikat nama & tanggal lahir dengan pasien lain
@@ -178,6 +181,7 @@ export async function ubahPasienAction(
         jenisKelamin,
         alamat,
         telepon: telepon || null,
+        namaOrangTua: namaOrangTua ? namaOrangTua.trim() : null,
       },
     });
   } catch {

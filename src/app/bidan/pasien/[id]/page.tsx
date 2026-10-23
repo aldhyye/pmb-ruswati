@@ -179,6 +179,13 @@ export default async function DetailPasienPage({
         </div>
 
         <div>
+          <dt className="text-xs font-medium text-ink-2">Nama Orang Tua / Wali</dt>
+          <dd className="font-semibold text-ink mt-0.5">
+            {patient.namaOrangTua || "—"}
+          </dd>
+        </div>
+
+        <div>
           <dt className="text-xs font-medium text-ink-2">Nomor Telepon</dt>
           <dd className="font-semibold text-ink mt-0.5 tabular-nums">
             {patient.telepon || "—"}
@@ -255,6 +262,7 @@ export default async function DetailPasienPage({
         rmSeq={patient.rmSeq}
         tanggalLahir={patient.tanggalLahir}
         userId={patient.userId}
+        namaOrangTua={patient.namaOrangTua}
         kehamilanAktif={kehamilanAktif}
       />
 

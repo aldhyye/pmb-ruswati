@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatRm, formatUmur, formatTanggal } from "@/lib/format";
+import { formatRm, formatUmur, formatTanggal, hitungUsiaTahun } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { ArrowLeft, UserCheck, UserX, Edit3, CalendarPlus, HeartPulse } from "lucide-react";
 
@@ -9,6 +9,7 @@ interface PatientHeaderProps {
   rmSeq: number;
   tanggalLahir: Date | string;
   userId?: string | null;
+  namaOrangTua?: string | null;
   kehamilanAktif?: {
     usiaMinggu: number;
     hpl: Date | string;
@@ -25,8 +26,12 @@ export function PatientHeader({
   rmSeq,
   tanggalLahir,
   userId,
+  namaOrangTua,
   kehamilanAktif,
 }: PatientHeaderProps) {
+  const ageYears = hitungUsiaTahun(tanggalLahir);
+  const isUnderFive = ageYears >= 0 && ageYears < 5;
+
   return (
     <>
       <header className="sticky top-0 z-20 bg-card border-b border-line -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 px-4 sm:px-6 lg:px-8 py-4 mb-6 shadow-none">
@@ -73,6 +78,12 @@ export function PatientHeader({
               <p className="text-xs sm:text-sm text-ink-2 tabular-nums mt-0.5">
                 Usia: <span className="font-medium text-ink">{formatUmur(tanggalLahir)}</span>
               </p>
+
+              {isUnderFive && namaOrangTua && (
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Orang tua/wali: <span className="font-medium text-ink">{namaOrangTua}</span>
+                </p>
+              )}
             </div>
           </div>
 

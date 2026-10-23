@@ -44,10 +44,14 @@ export default async function PasienListPage({
               OR: [
                 { rmSeq: rmSeqNum },
                 { nama: { contains: q, mode: "insensitive" as const } },
+                { namaOrangTua: { contains: q, mode: "insensitive" as const } },
               ],
             }
           : {
-              nama: { contains: q, mode: "insensitive" as const },
+              OR: [
+                { nama: { contains: q, mode: "insensitive" as const } },
+                { namaOrangTua: { contains: q, mode: "insensitive" as const } },
+              ],
             }),
       }
     : { aktif: true };
@@ -64,6 +68,7 @@ export default async function PasienListPage({
         id: true,
         rmSeq: true,
         nama: true,
+        namaOrangTua: true,
         tanggalLahir: true,
         telepon: true,
         userId: true,
@@ -192,6 +197,11 @@ export default async function PasienListPage({
                       >
                         {p.nama}
                       </Link>
+                      {p.namaOrangTua && (
+                        <p className="text-xs text-ink-2 font-normal mt-0.5">
+                          Ortu/wali: {p.namaOrangTua}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 tabular-nums text-ink-2">
                       {formatUmur(p.tanggalLahir)}
@@ -248,6 +258,7 @@ export default async function PasienListPage({
                       {formatRm(p.rmSeq)}
                     </span>{" "}
                     • {formatUmur(p.tanggalLahir)}
+                    {p.namaOrangTua ? ` • Ortu: ${p.namaOrangTua}` : ""}
                   </p>
                 </div>
                 <div className="shrink-0 flex items-center gap-2">

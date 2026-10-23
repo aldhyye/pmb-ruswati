@@ -25,6 +25,7 @@ export default async function UbahPasienPage({ params }: PageProps) {
       jenisKelamin: true,
       alamat: true,
       telepon: true,
+      namaOrangTua: true,
       aktif: true,
     },
   });
@@ -40,6 +41,7 @@ export default async function UbahPasienPage({ params }: PageProps) {
     jenisKelamin: patient.jenisKelamin,
     alamat: patient.alamat,
     telepon: patient.telepon,
+    namaOrangTua: patient.namaOrangTua,
   };
 
   return (

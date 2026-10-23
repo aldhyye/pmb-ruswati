@@ -2,7 +2,7 @@
 
 import { useTransition, useState } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { patientSchema, type PatientInput } from "@/lib/validation/patient";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@/app/bidan/pasien/actions";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { formatRm } from "@/lib/format";
+import { formatRm, hitungUsiaTahun } from "@/lib/format";
 import { AlertTriangle, AlertCircle, ArrowLeft, ExternalLink } from "lucide-react";
 
 interface PatientFormProps {
@@ -23,6 +23,7 @@ interface PatientFormProps {
     jenisKelamin: "PEREMPUAN" | "LAKI_LAKI";
     alamat: string;
     telepon?: string | null;
+    namaOrangTua?: string | null;
   };
   defaultNama?: string;
   isEdit?: boolean;
@@ -40,6 +41,7 @@ export function PatientForm({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<PatientInput>({
     resolver: zodResolver(patientSchema),
@@ -50,6 +52,7 @@ export function PatientForm({
           jenisKelamin: initialData.jenisKelamin,
           alamat: initialData.alamat,
           telepon: initialData.telepon || "",
+          namaOrangTua: initialData.namaOrangTua || "",
           konfirmasiDuplikat: false,
         }
       : {
@@ -58,9 +61,17 @@ export function PatientForm({
           jenisKelamin: "PEREMPUAN",
           alamat: "",
           telepon: "",
+          namaOrangTua: "",
           konfirmasiDuplikat: false,
         },
   });
+
+  const watchedTanggalLahir = useWatch({ control, name: "tanggalLahir" });
+  const isUnderFive = (() => {
+    if (!watchedTanggalLahir) return false;
+    const age = hitungUsiaTahun(watchedTanggalLahir);
+    return age >= 0 && age < 5;
+  })();
 
   const onSubmit = (data: PatientInput) => {
     startTransition(async () => {
@@ -70,6 +81,7 @@ export function PatientForm({
       formData.set("jenisKelamin", data.jenisKelamin);
       formData.set("alamat", data.alamat);
       if (data.telepon) formData.set("telepon", data.telepon);
+      if (data.namaOrangTua) formData.set("namaOrangTua", data.namaOrangTua);
       if (konfirmasiDuplikat) formData.set("konfirmasiDuplikat", "true");
 
       let result: PatientActionState;
@@ -213,6 +225,19 @@ export function PatientForm({
           type="date"
           error={errors.tanggalLahir?.message || serverState.fieldErrors?.tanggalLahir?.[0]}
           {...register("tanggalLahir")}
+        />
+
+        {/* Nama Orang Tua atau Wali */}
+        <FormField
+          id="patient-namaOrangTua"
+          label={
+            isUnderFive
+              ? "Nama orang tua atau wali (Wajib untuk balita)"
+              : "Nama orang tua atau wali (Opsional)"
+          }
+          placeholder="Nama ayah, ibu, atau wali pasien"
+          error={errors.namaOrangTua?.message || serverState.fieldErrors?.namaOrangTua?.[0]}
+          {...register("namaOrangTua")}
         />
 
         {/* Jenis Kelamin */}
