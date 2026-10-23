@@ -31,6 +31,24 @@ export const ancVisitSchema = z
         const n = Number(val);
         return !isNaN(n) && n >= 20 && n <= 200;
       }, "Berat badan harus antara 20 - 200 kg."),
+    tinggiBadanCm: z
+      .string()
+      .min(1, "Tinggi badan wajib diisi.")
+      .refine((val) => {
+        const n = Number(val);
+        return !isNaN(n) && n >= 100 && n <= 220;
+      }, "Tinggi badan harus antara 100 - 220 cm."),
+    lilaCm: z
+      .string()
+      .refine((val) => {
+        if (!val || val.trim() === "") return true;
+        const n = Number(val);
+        return !isNaN(n) && n >= 10 && n <= 50;
+      }, "Lingkar lengan atas (LILA) harus antara 10 - 50 cm.")
+      .optional(),
+    statusTd: z
+      .enum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"])
+      .optional(),
     tinggiFundusCm: z
       .string()
       .refine((val) => {

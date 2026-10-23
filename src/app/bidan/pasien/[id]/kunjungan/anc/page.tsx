@@ -45,10 +45,17 @@ export default async function AncPage({ params }: PageProps) {
     },
     select: {
       hpht: true,
+      tinggiBadanCm: true,
+      statusTd: true,
     },
   });
 
   const lastHpht = lastAnc ? formatUtcToYmd(lastAnc.hpht) : null;
+  const lastTb =
+    lastAnc?.tinggiBadanCm !== null && lastAnc?.tinggiBadanCm !== undefined
+      ? Number(lastAnc.tinggiBadanCm)
+      : null;
+  const lastStatusTd = lastAnc?.statusTd || null;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
@@ -57,6 +64,8 @@ export default async function AncPage({ params }: PageProps) {
         patientNama={patient.nama}
         rmSeq={patient.rmSeq}
         lastHpht={lastHpht}
+        lastTb={lastTb}
+        lastStatusTd={lastStatusTd}
       />
     </div>
   );

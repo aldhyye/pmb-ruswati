@@ -13,6 +13,14 @@ import {
   getTodayJakartaYmd,
 } from "@/lib/pregnancy";
 import { formatTanggal } from "@/lib/format";
+import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
+import {
+  STATUS_TD_OPTIONS,
+  STATUS_TD_LIST,
+  formatStatusTd,
+  type StatusTdCode,
+} from "@/lib/td";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { ValueTile } from "@/components/ui/ValueTile";
@@ -22,6 +30,7 @@ import {
   HeartPulse,
   Sparkles,
   AlertCircle,
+  AlertTriangle,
   WifiOff,
   RotateCcw,
   CheckCircle2,
@@ -36,6 +45,8 @@ interface AncFormProps {
   patientNama: string;
   rmSeq: number;
   lastHpht?: string | null;
+  lastTb?: number | null;
+  lastStatusTd?: StatusTdCode | string | null;
 }
 
 function subscribeOnline(callback: () => void) {
@@ -59,6 +70,8 @@ export function AncForm({
   patientId,
   patientNama,
   lastHpht,
+  lastTb,
+  lastStatusTd,
 }: AncFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const isOnline = React.useSyncExternalStore(
@@ -94,6 +107,9 @@ export function AncForm({
       sistolik: "",
       diastolik: "",
       beratBadanKg: "",
+      tinggiBadanCm: lastTb ? String(lastTb) : "",
+      lilaCm: "",
+      statusTd: (lastStatusTd as StatusTdCode) || undefined,
       tinggiFundusCm: "",
       djj: "",
       keluhan: "",
@@ -107,6 +123,14 @@ export function AncForm({
   const formValues = useWatch({ control });
   const hphtVal = useWatch({ control, name: "hpht" });
   const kunjunganVal = useWatch({ control, name: "tanggalKunjungan" });
+
+  // Hitung IMT dan Risiko KEK secara live
+  const liveImt = hitungImt(formValues.beratBadanKg, formValues.tinggiBadanCm);
+  const liveKategori = liveImt !== null ? kategoriImt(liveImt) : null;
+  const liveRisikoKek = isRisikoKek(formValues.lilaCm);
+  const selectedTdInfo = formValues.statusTd
+    ? STATUS_TD_LIST[formValues.statusTd as StatusTdCode]
+    : null;
 
   // Pulihkan data draf ke form saat komponen mount
   useEffect(() => {
@@ -153,6 +177,8 @@ export function AncForm({
       "sistolik",
       "diastolik",
       "beratBadanKg",
+      "tinggiBadanCm",
+      "lilaCm",
       "tinggiFundusCm",
       "djj",
       "keluhan",
@@ -164,7 +190,7 @@ export function AncForm({
   };
 
   const handleNextStep2 = async () => {
-    const valid = await trigger(["hpht"]);
+    const valid = await trigger(["hpht", "statusTd"]);
     if (valid) {
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -178,6 +204,9 @@ export function AncForm({
       sistolik: "",
       diastolik: "",
       beratBadanKg: "",
+      tinggiBadanCm: lastTb ? String(lastTb) : "",
+      lilaCm: "",
+      statusTd: (lastStatusTd as StatusTdCode) || undefined,
       tinggiFundusCm: "",
       djj: "",
       keluhan: "",
@@ -198,6 +227,9 @@ export function AncForm({
       formData.set("sistolik", String(data.sistolik));
       formData.set("diastolik", String(data.diastolik));
       formData.set("beratBadanKg", String(data.beratBadanKg));
+      formData.set("tinggiBadanCm", String(data.tinggiBadanCm));
+      if (data.lilaCm) formData.set("lilaCm", String(data.lilaCm));
+      if (data.statusTd) formData.set("statusTd", String(data.statusTd));
       if (data.tinggiFundusCm !== undefined && data.tinggiFundusCm !== null) {
         formData.set("tinggiFundusCm", String(data.tinggiFundusCm));
       }
@@ -370,16 +402,84 @@ export function AncForm({
               />
             </div>
 
-            {/* Berat Badan */}
-            <FormField
-              id="anc-beratBadanKg"
-              label="Berat Badan (kg)"
-              type="number"
-              step="0.1"
-              placeholder="Contoh: 56.5"
-              error={errors.beratBadanKg?.message}
-              {...register("beratBadanKg")}
-            />
+            {/* Pengukuran Antropometri: Berat Badan, Tinggi Badan, LILA */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                id="anc-beratBadanKg"
+                label="Berat Badan (kg)"
+                type="number"
+                step="0.1"
+                placeholder="Contoh: 56.5"
+                error={errors.beratBadanKg?.message}
+                {...register("beratBadanKg")}
+              />
+              <FormField
+                id="anc-tinggiBadanCm"
+                label="Tinggi Badan (cm)"
+                type="number"
+                step="0.1"
+                placeholder="Contoh: 158"
+                error={errors.tinggiBadanCm?.message}
+                {...register("tinggiBadanCm")}
+              />
+              <FormField
+                id="anc-lilaCm"
+                label="LILA (cm, opsional)"
+                type="number"
+                step="0.1"
+                placeholder="Contoh: 24.5"
+                error={errors.lilaCm?.message}
+                {...register("lilaCm")}
+              />
+            </div>
+
+            {/* Peringatan Risiko KEK (LILA < 23.5 cm) */}
+            {liveRisikoKek && (
+              <div
+                role="status"
+                className="flex items-center gap-2 p-3 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-semibold"
+              >
+                <AlertTriangle size={16} className="shrink-0" aria-hidden />
+                <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
+              </div>
+            )}
+
+            {/* ValueTile IMT Dihitung Otomatis */}
+            {liveImt !== null && liveKategori !== null && (
+              <div
+                role="region"
+                aria-live="polite"
+                aria-label="Indeks Massa Tubuh"
+                className="p-4 rounded-md border border-line bg-sunken space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-ink-2">
+                    IMT (dihitung otomatis)
+                  </span>
+                  <span className="text-[11px] text-ink-2">
+                    Kategori saat kunjungan
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <p className="text-xl font-bold text-ink tabular-nums">
+                    {liveImt.toString().replace(".", ",")}{" "}
+                    <span className="text-xs font-normal text-ink-2">kg/m²</span>
+                  </p>
+                  <Badge
+                    variant={liveKategori === "Normal" ? "success" : "warning"}
+                    icon={
+                      liveKategori === "Normal" ? (
+                        <CheckCircle2 size={12} />
+                      ) : (
+                        <AlertCircle size={12} />
+                      )
+                    }
+                  >
+                    {liveKategori}
+                  </Badge>
+                </div>
+              </div>
+            )}
 
             {/* TFU & DJJ (Opsional) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -500,6 +600,57 @@ export function AncForm({
               )}
             </div>
 
+            {/* Status Imunisasi Td */}
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-line">
+              <label
+                htmlFor="anc-statusTd"
+                className="text-sm font-medium text-ink leading-tight"
+              >
+                Status Imunisasi Td (Tetanus difteri)
+              </label>
+              <select
+                id="anc-statusTd"
+                aria-invalid={!!errors.statusTd}
+                className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors cursor-pointer"
+                {...register("statusTd")}
+              >
+                <option value="">Pilih status imunisasi Td (opsional)</option>
+                {STATUS_TD_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              {errors.statusTd && (
+                <p className="text-xs text-danger leading-tight">
+                  {errors.statusTd.message}
+                </p>
+              )}
+
+              {/* Keterangan perlindungan dan selang dosis berikutnya sesuai pilihan */}
+              {selectedTdInfo && (selectedTdInfo.selangMinimal || selectedTdInfo.lamaPerlindungan || selectedTdInfo.keterangan) && (
+                <div className="p-3.5 rounded-sm bg-sunken border border-line text-xs space-y-1 mt-1">
+                  {selectedTdInfo.lamaPerlindungan && (
+                    <p className="text-ink">
+                      <span className="font-semibold">Masa Perlindungan:</span>{" "}
+                      {selectedTdInfo.lamaPerlindungan}
+                    </p>
+                  )}
+                  {selectedTdInfo.selangMinimal && (
+                    <p className="text-ink-2">
+                      <span className="font-semibold text-ink">Selang Minimal ke Dosis Ini:</span>{" "}
+                      {selectedTdInfo.selangMinimal}
+                    </p>
+                  )}
+                  {selectedTdInfo.keterangan && (
+                    <p className="text-ink-2 italic mt-0.5">
+                      {selectedTdInfo.keterangan}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Tombol Navigasi Langkah 2 */}
             <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
               <Button
@@ -541,9 +692,29 @@ export function AncForm({
                 />
                 <ValueTile
                   label="Berat Badan"
-                  value={formValues.beratBadanKg}
-                  unit="kg"
+                  value={formValues.beratBadanKg || "—"}
+                  unit={formValues.beratBadanKg ? "kg" : undefined}
                   icon={<Weight size={16} />}
+                />
+                <ValueTile
+                  label="Tinggi Badan"
+                  value={formValues.tinggiBadanCm || "—"}
+                  unit={formValues.tinggiBadanCm ? "cm" : undefined}
+                />
+                <ValueTile
+                  label="IMT"
+                  value={liveImt !== null ? liveImt.toString().replace(".", ",") : "—"}
+                  unit={liveImt !== null ? "kg/m²" : undefined}
+                  subtext={liveKategori ? `Kategori: ${liveKategori}` : undefined}
+                />
+                <ValueTile
+                  label="LILA"
+                  value={formValues.lilaCm || "—"}
+                  unit={formValues.lilaCm ? "cm" : undefined}
+                />
+                <ValueTile
+                  label="Status Td"
+                  value={formatStatusTd(formValues.statusTd)}
                 />
                 <ValueTile
                   label="Usia Kehamilan"
@@ -571,6 +742,14 @@ export function AncForm({
                 />
               </div>
 
+              {/* Diagnosis Risiko KEK bila LILA < 23.5 */}
+              {liveRisikoKek && (
+                <div className="flex items-center gap-2 p-3 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-semibold">
+                  <AlertTriangle size={16} aria-hidden />
+                  <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
+                </div>
+              )}
+
               {/* HPL Banner di Tinjauan */}
               {calculatedResults && (
                 <div className="p-3.5 rounded-md bg-sunken border border-line flex items-center justify-between text-xs">
@@ -581,6 +760,7 @@ export function AncForm({
                 </div>
               )}
             </div>
+
 
             {/* Isian Tindakan & Catatan Bidan */}
             <div className="space-y-4 pt-4 border-t border-line">

@@ -97,12 +97,22 @@ export default async function DetailPasienPage({
           sistolik: rec.anc.sistolik,
           diastolik: rec.anc.diastolik,
           beratBadanKg: Number(rec.anc.beratBadanKg),
+          tinggiBadanCm:
+            rec.anc.tinggiBadanCm !== null && rec.anc.tinggiBadanCm !== undefined
+              ? Number(rec.anc.tinggiBadanCm)
+              : null,
+          lilaCm:
+            rec.anc.lilaCm !== null && rec.anc.lilaCm !== undefined
+              ? Number(rec.anc.lilaCm)
+              : null,
+          statusTd: rec.anc.statusTd,
           tinggiFundusCm:
             rec.anc.tinggiFundusCm !== null ? Number(rec.anc.tinggiFundusCm) : null,
           djj: rec.anc.djj,
         }
       : null,
   }));
+
 
   // Tab 1: Riwayat Kunjungan
   const riwayatContent = (

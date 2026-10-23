@@ -28,6 +28,9 @@ export async function createAncVisitAction(
     sistolik: formData.get("sistolik"),
     diastolik: formData.get("diastolik"),
     beratBadanKg: formData.get("beratBadanKg"),
+    tinggiBadanCm: formData.get("tinggiBadanCm"),
+    lilaCm: formData.get("lilaCm") || undefined,
+    statusTd: formData.get("statusTd") || undefined,
     tinggiFundusCm: formData.get("tinggiFundusCm") || undefined,
     djj: formData.get("djj") || undefined,
     keluhan: formData.get("keluhan") || undefined,
@@ -86,6 +89,9 @@ export async function createAncVisitAction(
             sistolik: parseInt(parsed.data.sistolik, 10),
             diastolik: parseInt(parsed.data.diastolik, 10),
             beratBadanKg: parseFloat(parsed.data.beratBadanKg),
+            tinggiBadanCm: parseFloat(parsed.data.tinggiBadanCm),
+            lilaCm: parsed.data.lilaCm ? parseFloat(parsed.data.lilaCm) : null,
+            statusTd: parsed.data.statusTd || null,
             tinggiFundusCm: parsed.data.tinggiFundusCm
               ? parseFloat(parsed.data.tinggiFundusCm)
               : null,
@@ -97,6 +103,7 @@ export async function createAncVisitAction(
     });
     newRecordId = record.id;
   } catch {
+
     return {
       errors: ["Gagal menyimpan kunjungan ANC ke database. Silakan coba lagi."],
     };

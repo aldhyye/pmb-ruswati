@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRm, formatTanggal } from "@/lib/format";
-import { CheckCircle2, ArrowRight, Calendar, Baby, Activity } from "lucide-react";
+import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
+import { formatStatusTd } from "@/lib/td";
+import { CheckCircle2, ArrowRight, Calendar, Baby, Activity, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export const metadata = { title: "Kunjungan ANC Berhasil Disimpan" };
@@ -46,6 +48,12 @@ export default async function AncSuccessPage({
   }
 
   const { anc, patient } = record;
+  const bbNum = Number(anc.beratBadanKg);
+  const tbNum = anc.tinggiBadanCm !== null ? Number(anc.tinggiBadanCm) : null;
+  const lilaNum = anc.lilaCm !== null ? Number(anc.lilaCm) : null;
+  const imt = hitungImt(bbNum, tbNum);
+  const kategori = imt !== null ? kategoriImt(imt) : null;
+  const risikoKek = isRisikoKek(lilaNum);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-lg mx-auto min-h-[70vh] flex items-center justify-center">
@@ -68,10 +76,18 @@ export default async function AncSuccessPage({
           </p>
         </div>
 
-        {/* Ringkasan HPL & Usia Gestasi */}
-        <div className="bg-sunken border border-line rounded-md p-4 text-left divide-y divide-line">
+        {/* Diagnosis Risiko KEK bila LILA < 23.5 */}
+        {risikoKek && (
+          <div className="flex items-center gap-2 p-3 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-semibold text-left">
+            <AlertTriangle size={16} className="shrink-0" aria-hidden />
+            <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
+          </div>
+        )}
+
+        {/* Ringkasan HPL & Usia Gestasi & Pengukuran */}
+        <div className="bg-sunken border border-line rounded-md p-4 text-left divide-y divide-line text-xs">
           <div className="flex items-center justify-between pb-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-ink-2">
+            <div className="flex items-center gap-2 font-medium text-ink-2">
               <Baby size={16} className="text-teal-700" aria-hidden />
               <span>Usia Kehamilan Saat Kunjungan</span>
             </div>
@@ -81,7 +97,7 @@ export default async function AncSuccessPage({
           </div>
 
           <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-ink-2">
+            <div className="flex items-center gap-2 font-medium text-ink-2">
               <Calendar size={16} className="text-teal-700" aria-hidden />
               <span>Hari Perkiraan Lahir (HPL)</span>
             </div>
@@ -90,16 +106,32 @@ export default async function AncSuccessPage({
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-ink-2">
+          <div className="flex items-center justify-between py-3">
+            <div className="flex items-center gap-2 font-medium text-ink-2">
               <Activity size={16} className="text-teal-700" aria-hidden />
-              <span>Tanda Vital</span>
+              <span>Tanda Vital & Berat Badan</span>
             </div>
-            <span className="text-xs font-semibold text-ink tabular-nums">
+            <span className="font-semibold text-ink tabular-nums">
               TD {anc.sistolik}/{anc.diastolik} mmHg • BB {anc.beratBadanKg.toString()} kg
             </span>
           </div>
+
+          <div className="flex items-center justify-between py-3">
+            <span className="font-medium text-ink-2">Tinggi Badan & IMT</span>
+            <span className="font-semibold text-ink tabular-nums">
+              TB {tbNum ? `${tbNum} cm` : "—"} • IMT{" "}
+              {imt !== null ? `${imt.toString().replace(".", ",")} kg/m² (${kategori})` : "—"}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between pt-3">
+            <span className="font-medium text-ink-2">LILA & Status Imunisasi Td</span>
+            <span className="font-semibold text-ink tabular-nums">
+              LILA {lilaNum ? `${lilaNum} cm` : "—"} • Td: {formatStatusTd(anc.statusTd)}
+            </span>
+          </div>
         </div>
+
 
         {/* Tombol Aksi Kembali ke Pasien */}
         <div>
