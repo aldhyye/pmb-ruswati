@@ -4,6 +4,8 @@ import { BidanNav } from "@/components/navigation/BidanNav";
 import { keluarAction } from "./actions";
 import { LogOut, UserCheck } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: {
     template: "%s | PMB Ruswati",
