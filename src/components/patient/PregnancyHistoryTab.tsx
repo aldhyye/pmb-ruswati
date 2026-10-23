@@ -14,6 +14,8 @@ import {
   type HasilKehamilan,
 } from "@/lib/pregnancy-history-utils";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
+import { hitungGpa } from "@/lib/gpa";
+import { GpaBadge } from "@/components/patient/GpaBadge";
 import {
   Baby,
   Plus,
@@ -26,17 +28,24 @@ import {
 interface PregnancyHistoryTabProps {
   patientId: string;
   patientTahunLahir?: number;
+  sedangHamil?: boolean;
   initialHistories: PregnancyHistoryRecordItem[];
 }
 
 export function PregnancyHistoryTab({
   patientId,
   patientTahunLahir,
+  sedangHamil = false,
   initialHistories,
 }: PregnancyHistoryTabProps) {
   const [histories, setHistories] = useState<PregnancyHistoryRecordItem[]>(initialHistories);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedHistory, setSelectedHistory] = useState<PregnancyHistoryRecordItem | null>(null);
+
+  const gpa =
+    histories.length > 0 || sedangHamil
+      ? hitungGpa(histories, sedangHamil)
+      : null;
 
   const handleOpenAdd = () => {
     setSelectedHistory(null);
@@ -89,9 +98,12 @@ export function PregnancyHistoryTab({
       {/* Header Tab & Tombol Tambah */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-line">
         <div>
-          <h2 className="text-base font-semibold text-ink">
-            Riwayat Kehamilan & Persalinan
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold text-ink">
+              Riwayat Kehamilan & Persalinan
+            </h2>
+            {gpa && <GpaBadge gpa={gpa} />}
+          </div>
           <p className="text-xs sm:text-sm text-ink-2 mt-0.5">
             Catatan kehamilan, persalinan, atau keguguran masa lalu pasien
           </p>

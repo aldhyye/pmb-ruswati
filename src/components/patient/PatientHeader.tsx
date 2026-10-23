@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { formatRm, formatUmur, formatTanggal, hitungUsiaTahun } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
+import { GpaBadge } from "@/components/patient/GpaBadge";
+import type { GpaResult } from "@/lib/gpa";
 import { ArrowLeft, UserCheck, UserX, Edit3, CalendarPlus, HeartPulse } from "lucide-react";
 
 interface PatientHeaderProps {
@@ -14,11 +16,12 @@ interface PatientHeaderProps {
     usiaMinggu: number;
     hpl: Date | string;
   } | null;
+  gpa?: GpaResult | null;
 }
 
 /**
  * PatientHeader: header informasi pasien yang menempel di bagian atas (sticky).
- * Berisi Nama, No. RM, Umur, Badge Akun, Badge Kehamilan (jika ada), dan Tombol Kunjungan baru.
+ * Berisi Nama, No. RM, Umur, Badge Akun, Badge Kehamilan (jika ada), GPA (jika ada), dan Tombol Kunjungan baru.
  */
 export function PatientHeader({
   id,
@@ -28,6 +31,7 @@ export function PatientHeader({
   userId,
   namaOrangTua,
   kehamilanAktif,
+  gpa,
 }: PatientHeaderProps) {
   const ageYears = hitungUsiaTahun(tanggalLahir);
   const isUnderFive = ageYears >= 0 && ageYears < 5;
@@ -69,6 +73,7 @@ export function PatientHeader({
                     Hamil {kehamilanAktif.usiaMinggu} minggu, HPL {formatTanggal(kehamilanAktif.hpl)}
                   </Badge>
                 )}
+                {gpa && <GpaBadge gpa={gpa} />}
               </div>
 
               <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight mt-1">

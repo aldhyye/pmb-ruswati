@@ -4,6 +4,7 @@ import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatTanggal, formatUmur } from "@/lib/format";
 import { hitungUsiaKehamilan, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { hitungGpa, isSedangHamil } from "@/lib/gpa";
 import { PatientHeader } from "@/components/patient/PatientHeader";
 import { DeactivatePatientButton } from "@/components/patient/DeactivatePatientButton";
 import { TimelineItem } from "@/components/patient/TimelineItem";
@@ -86,6 +87,15 @@ export default async function DetailPasienPage({
       };
     }
   }
+
+  // Hitung status kehamilan & GPA (Gravida, Para, Abortus)
+  // sedangHamil = ANC terakhir punya HPL >= (hari ini zona Asia/Jakarta dikurangi 14 hari)
+  const sedangHamil = isSedangHamil(lastAncRecord?.anc?.hpl);
+  const hasHistory = patient.pregnancyHistory.length > 0;
+  const gpaResult =
+    hasHistory || sedangHamil
+      ? hitungGpa(patient.pregnancyHistory, sedangHamil)
+      : null;
 
   // Serialisasikan objek records agar tidak ada class instance (seperti Prisma Decimal) yang dikirim ke Client Component
   const records = patient.records.map((rec) => ({
@@ -280,6 +290,7 @@ export default async function DetailPasienPage({
         userId={patient.userId}
         namaOrangTua={patient.namaOrangTua}
         kehamilanAktif={kehamilanAktif}
+        gpa={gpaResult}
       />
 
       {/* Tabs Riwayat Kunjungan, Riwayat Kehamilan, & Identitas */}
@@ -299,6 +310,7 @@ export default async function DetailPasienPage({
               <PregnancyHistoryTab
                 patientId={patient.id}
                 patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
+                sedangHamil={sedangHamil}
                 initialHistories={patient.pregnancyHistory.map((h) => ({
                   id: h.id,
                   patientId: h.patientId,

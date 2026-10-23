@@ -43,6 +43,8 @@ import {
 import { PregnancyHistoryDialog } from "@/components/patient/PregnancyHistoryDialog";
 import { formatHasilKehamilan } from "@/lib/pregnancy-history-utils";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
+import { hitungGpa } from "@/lib/gpa";
+import { GpaBadge } from "@/components/patient/GpaBadge";
 
 interface AncFormProps {
   patientId: string;
@@ -96,6 +98,9 @@ export function AncForm({
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [selectedHistory, setSelectedHistory] =
     useState<PregnancyHistoryRecordItem | null>(null);
+
+  // Status GPA terkini (pasien sedang hamil untuk kunjungan ANC ini)
+  const gpaResult = hitungGpa(pregnancyHistories, true);
 
   const draftKey = `pmb_anc_draft_${patientId}`;
   const [draftRestored, setDraftRestored] = useState(() => {
@@ -671,9 +676,12 @@ export function AncForm({
             <div className="p-4 rounded-md border border-line bg-card space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-ink">
-                    Riwayat kehamilan sebelumnya ({pregnancyHistories.length})
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-semibold text-ink">
+                      Riwayat kehamilan sebelumnya ({pregnancyHistories.length})
+                    </h3>
+                    <GpaBadge gpa={gpaResult} />
+                  </div>
                   <p className="text-xs text-ink-2">
                     Catatan kelahiran atau keguguran masa lalu yang tercatat
                   </p>
