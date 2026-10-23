@@ -24,7 +24,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor={id}
-          className="text-sm font-medium text-[#1E2A28] leading-tight"
+          className="text-sm font-medium text-ink leading-tight"
         >
           {label}
         </label>
@@ -36,14 +36,14 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : undefined}
             className={`
-              w-full min-h-12 px-3 py-2 text-sm text-[#1E2A28]
-              bg-white border border-[#E4DDD0] rounded-[8px]
-              placeholder:text-[#8A948F]
+              w-full min-h-12 px-3 py-2 text-sm text-ink
+              bg-white border border-line rounded-sm
+              placeholder:text-line-strong
               focus-visible:outline-none
-              focus-visible:ring-[3px] focus-visible:ring-[#0F5C55]
+              focus-visible:ring-[3px] focus-visible:ring-teal-700
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
-              aria-[invalid=true]:border-[#B3261E]
-              disabled:bg-[#F3EEE6] disabled:cursor-not-allowed
+              aria-invalid:border-danger
+              disabled:bg-sunken disabled:cursor-not-allowed
               ${suffix ? "pr-12" : ""}
               ${className}
             `}
@@ -60,7 +60,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs text-[#B3261E] leading-tight"
+            className="text-xs text-danger leading-tight"
           >
             {error}
           </p>

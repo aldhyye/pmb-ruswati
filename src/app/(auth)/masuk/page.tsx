@@ -14,21 +14,21 @@ export default function MasukPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-[#FBF8F3]">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
       <div className="w-full max-w-sm">
         {/* Kop */}
         <div className="mb-8 text-center">
-          <p className="text-xs font-medium tracking-widest uppercase text-[#55625F] mb-1">
+          <p className="text-xs font-medium tracking-widest uppercase text-ink-2 mb-1">
             Praktik Mandiri Bidan
           </p>
-          <h1 className="text-2xl font-semibold text-[#1E2A28]">
+          <h1 className="text-2xl font-semibold text-ink">
             PMB Ruswati
           </h1>
         </div>
 
         {/* Kartu */}
-        <div className="bg-white border border-[#E4DDD0] rounded-[16px] p-6">
-          <h2 className="text-base font-semibold text-[#1E2A28] mb-6">
+        <div className="bg-white border border-line rounded-lg p-6">
+          <h2 className="text-base font-semibold text-ink mb-6">
             Masuk ke akun Anda
           </h2>
 
@@ -36,11 +36,11 @@ export default function MasukPage() {
           {state.errors && state.errors.length > 0 && (
             <div
               role="alert"
-              className="mb-5 rounded-[8px] border border-[#B3261E] bg-[#FCE8E6] px-4 py-3"
+              className="mb-5 rounded-sm border border-danger bg-danger-bg px-4 py-3"
             >
               <ul className="list-none space-y-1">
                 {state.errors.map((err) => (
-                  <li key={err} className="text-sm text-[#B3261E]">
+                  <li key={err} className="text-sm text-danger">
                     {err}
                   </li>
                 ))}
@@ -72,7 +72,7 @@ export default function MasukPage() {
                   type="button"
                   aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="flex items-center justify-center w-10 h-10 rounded-[6px] text-[#55625F] hover:text-[#1E2A28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C55]"
+                  className="flex items-center justify-center w-10 h-10 rounded-[6px] text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                 >
                   {showPassword ? (
                     <EyeOff size={16} aria-hidden />
@@ -86,7 +86,7 @@ export default function MasukPage() {
             <div className="flex justify-end">
               <Link
                 href="/lupa-sandi"
-                className="text-xs text-[#0F5C55] hover:text-[#0B4540] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C55] rounded"
+                className="text-xs text-teal-700 hover:text-teal-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
               >
                 Lupa kata sandi?
               </Link>
@@ -106,11 +106,11 @@ export default function MasukPage() {
         </div>
 
         {/* Tautan daftar */}
-        <p className="mt-5 text-center text-sm text-[#55625F]">
+        <p className="mt-5 text-center text-sm text-ink-2">
           Belum punya akun?{" "}
           <Link
             href="/daftar"
-            className="font-medium text-[#0F5C55] hover:text-[#0B4540] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C55] rounded"
+            className="font-medium text-teal-700 hover:text-teal-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
           >
             Daftar sekarang
           </Link>
