@@ -209,14 +209,16 @@ model ImmunizationRecord {
 }
 
 model KbRecord {
-  recordId       String          @id @db.Uuid
-  record         MedicalRecord   @relation(fields: [recordId], references: [id], onDelete: Cascade)
-  metode         String
-  statusAkseptor StatusAkseptor?
-  sistolik       Int?
-  diastolik      Int?
-  beratBadanKg   Decimal?        @db.Decimal(5, 2)
-  tanggalKembali DateTime?       @db.Date
+  recordId             String          @id @db.Uuid
+  record               MedicalRecord   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  metode               String
+  statusAkseptor       StatusAkseptor?
+  sistolik             Int?
+  diastolik            Int?
+  beratBadanKg         Decimal?        @db.Decimal(5, 2)
+  tanggalKembali       DateTime?       @db.Date
+  hphtTerakhir         DateTime?       @db.Date
+  dipastikanTidakHamil Boolean         @default(false)
 
   @@map("kb_records")
 }
