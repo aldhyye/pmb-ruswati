@@ -102,11 +102,15 @@ export function AncForm({
   // Status GPA terkini (pasien sedang hamil untuk kunjungan ANC ini)
   const gpaResult = hitungGpa(pregnancyHistories, true);
 
+  const DRAFT_VERSION = 2;
   const draftKey = `pmb_anc_draft_${patientId}`;
   const [draftRestored, setDraftRestored] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
-      return !!localStorage.getItem(`pmb_anc_draft_${patientId}`);
+      const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
+      if (!saved) return false;
+      const parsed = JSON.parse(saved);
+      return parsed?.version === DRAFT_VERSION && !!parsed?.formValues;
     } catch {
       return false;
     }
@@ -152,27 +156,51 @@ export function AncForm({
     ? STATUS_TD_LIST[formValues.statusTd as StatusTdCode]
     : null;
 
-  // Pulihkan data draf ke form saat komponen mount
+  // Pulihkan data draf ke form saat komponen mount dengan pengecekan nomor versi
   useEffect(() => {
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        reset(parsed);
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          parsed.version === DRAFT_VERSION &&
+          parsed.formValues
+        ) {
+          reset(parsed.formValues);
+        } else {
+          // Versi lama atau struktur tidak cocok: buang dengan aman tanpa error
+          localStorage.removeItem(draftKey);
+        }
       }
     } catch {
-      // Abaikan bila ada galat parsing
+      // Abaikan bila ada galat parsing dan buang draf yang rusak
+      localStorage.removeItem(draftKey);
     }
   }, [draftKey, reset]);
 
-  // Simpan draf otomatis ke localStorage per pasien
+  // Simpan draf otomatis berversi ke localStorage per pasien
   useEffect(() => {
     try {
-      localStorage.setItem(draftKey, JSON.stringify(formValues));
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          version: DRAFT_VERSION,
+          formValues,
+        }),
+      );
     } catch {
       // Abaikan kuota storage penuh
     }
   }, [formValues, draftKey]);
+
+  // Validasi ulang HPHT otomatis saat tanggal kunjungan diubah
+  useEffect(() => {
+    if (kunjunganVal && hphtVal) {
+      trigger("hpht");
+    }
+  }, [kunjunganVal, hphtVal, trigger]);
 
   // Hitung HPL dan Usia Kehamilan secara live
   const calculatedResults = React.useMemo(() => {
@@ -194,13 +222,12 @@ export function AncForm({
   const handleNextStep1 = async () => {
     const valid = await trigger([
       "tanggalKunjungan",
+      "hpht",
       "sistolik",
       "diastolik",
       "beratBadanKg",
       "tinggiBadanCm",
       "lilaCm",
-      "tinggiFundusCm",
-      "djj",
       "keluhan",
     ]);
     if (valid) {
@@ -210,7 +237,7 @@ export function AncForm({
   };
 
   const handleNextStep2 = async () => {
-    const valid = await trigger(["hpht", "statusTd"]);
+    const valid = await trigger(["tinggiFundusCm", "djj", "statusTd"]);
     if (valid) {
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -328,12 +355,12 @@ export function AncForm({
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
             {step === 1 && "Pemeriksaan Fisik"}
-            {step === 2 && "Data Kehamilan & HPL"}
+            {step === 2 && "Pemeriksaan Kehamilan"}
             {step === 3 && "Tinjau & Simpan Kunjungan"}
           </h1>
           <p className="text-xs sm:text-sm text-ink-2 mt-0.5">
-            {step === 1 && "Catat tanda vital ibu hamil dan hasil pemeriksaan fisik"}
-            {step === 2 && "Tentukan HPHT untuk perhitungan otomatis usia gestasi dan HPL"}
+            {step === 1 && "Catat tanggal kunjungan, HPHT, tanda vital, dan hasil pemeriksaan fisik"}
+            {step === 2 && "Catat tinggi fundus, DJJ, status imunisasi Td, dan riwayat kehamilan"}
             {step === 3 && "Periksa kelengkapan seluruh data sebelum disimpan ke rekam medis"}
           </p>
         </div>
@@ -401,6 +428,70 @@ export function AncForm({
               error={errors.tanggalKunjungan?.message}
               {...register("tanggalKunjungan")}
             />
+
+            {/* HPHT tepat di bawah tanggal kunjungan */}
+            <div>
+              <FormField
+                id="anc-hpht"
+                label="Hari Pertama Haid Terakhir (HPHT)"
+                type="date"
+                error={errors.hpht?.message}
+                {...register("hpht")}
+              />
+              {lastHpht && (
+                <p className="text-xs text-ink-2 mt-1">
+                  HPHT terisi otomatis dari pemeriksaan sebelumnya dan dapat Anda ubah bila perlu.
+                </p>
+              )}
+            </div>
+
+            {/* ResultPanel (Live Automatic Calculation) */}
+            <div
+              role="region"
+              aria-live="polite"
+              aria-label="Hasil perhitungan otomatis kehamilan"
+              className="p-5 rounded-md border border-teal-700/30 bg-teal-50 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-teal-800">
+                  <Sparkles size={18} aria-hidden />
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    Hasil Kalkulasi Rumus Naegele
+                  </span>
+                </div>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-white text-teal-700 border border-teal-700/20">
+                  dihitung otomatis
+                </span>
+              </div>
+
+              {calculatedResults ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div className="bg-white border border-line rounded-sm p-3.5">
+                    <p className="text-xs font-medium text-ink-2">Usia Kehamilan</p>
+                    <p className="text-xl font-bold text-teal-700 tabular-nums mt-0.5">
+                      {calculatedResults.usiaText}
+                    </p>
+                    <p className="text-[11px] text-ink-2 mt-1">
+                      Per {formatTanggal(kunjunganVal)}
+                    </p>
+                  </div>
+
+                  <div className="bg-white border border-line rounded-sm p-3.5">
+                    <p className="text-xs font-medium text-ink-2">Hari Perkiraan Lahir (HPL)</p>
+                    <p className="text-lg font-bold text-ink tabular-nums mt-0.5">
+                      {calculatedResults.hplText}
+                    </p>
+                    <p className="text-[11px] text-ink-2 mt-1">
+                      Standar Naegele (+7 hari, -3/+9 bulan)
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-ink-2 italic">
+                  Masukkan tanggal HPHT yang valid untuk melihat usia gestasi dan perkiraan lahir secara instan.
+                </p>
+              )}
+            </div>
 
             {/* Tekanan Darah: Sistolik & Diastolik */}
             <div className="grid grid-cols-2 gap-4">
@@ -501,27 +592,6 @@ export function AncForm({
               </div>
             )}
 
-            {/* TFU & DJJ (Opsional) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                id="anc-tinggiFundusCm"
-                label="Tinggi Fundus Uteri / TFU (cm, opsional)"
-                type="number"
-                step="0.5"
-                placeholder="Contoh: 24"
-                error={errors.tinggiFundusCm?.message}
-                {...register("tinggiFundusCm")}
-              />
-              <FormField
-                id="anc-djj"
-                label="Denyut Jantung Janin / DJJ (bpm, opsional)"
-                type="number"
-                placeholder="Contoh: 140"
-                error={errors.djj?.message}
-                {...register("djj")}
-              />
-            </div>
-
             {/* Keluhan */}
             <div className="flex flex-col gap-1.5">
               <label
@@ -547,7 +617,7 @@ export function AncForm({
                 onClick={handleNextStep1}
                 className="w-full sm:w-auto"
               >
-                <span>Lanjut: Data Kehamilan</span>
+                <span>Lanjut: Pemeriksaan Kehamilan</span>
                 <ArrowRight size={16} aria-hidden />
               </Button>
             </div>
@@ -557,67 +627,25 @@ export function AncForm({
         {/* ===================== LANGKAH 2 ===================== */}
         {step === 2 && (
           <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
-            <div>
+            {/* TFU & DJJ */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
-                id="anc-hpht"
-                label="Hari Pertama Haid Terakhir (HPHT)"
-                type="date"
-                error={errors.hpht?.message}
-                {...register("hpht")}
+                id="anc-tinggiFundusCm"
+                label="Tinggi Fundus Uteri / TFU (cm, opsional)"
+                type="number"
+                step="0.5"
+                placeholder="Contoh: 24"
+                error={errors.tinggiFundusCm?.message}
+                {...register("tinggiFundusCm")}
               />
-              {lastHpht && (
-                <p className="text-xs text-ink-2 mt-1">
-                  HPHT terisi otomatis dari pemeriksaan sebelumnya dan dapat Anda ubah bila perlu.
-                </p>
-              )}
-            </div>
-
-            {/* ResultPanel (Live Automatic Calculation) */}
-            <div
-              role="region"
-              aria-live="polite"
-              aria-label="Hasil perhitungan otomatis kehamilan"
-              className="p-5 rounded-md border border-teal-700/30 bg-teal-50 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-teal-800">
-                  <Sparkles size={18} aria-hidden />
-                  <span className="text-xs font-semibold uppercase tracking-wider">
-                    Hasil Kalkulasi Rumus Naegele
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-white text-teal-700 border border-teal-700/20">
-                  dihitung otomatis
-                </span>
-              </div>
-
-              {calculatedResults ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div className="bg-white border border-line rounded-sm p-3.5">
-                    <p className="text-xs font-medium text-ink-2">Usia Kehamilan</p>
-                    <p className="text-xl font-bold text-teal-700 tabular-nums mt-0.5">
-                      {calculatedResults.usiaText}
-                    </p>
-                    <p className="text-[11px] text-ink-2 mt-1">
-                      Per {formatTanggal(kunjunganVal)}
-                    </p>
-                  </div>
-
-                  <div className="bg-white border border-line rounded-sm p-3.5">
-                    <p className="text-xs font-medium text-ink-2">Hari Perkiraan Lahir (HPL)</p>
-                    <p className="text-lg font-bold text-ink tabular-nums mt-0.5">
-                      {calculatedResults.hplText}
-                    </p>
-                    <p className="text-[11px] text-ink-2 mt-1">
-                      Standar Naegele (+7 hari, -3/+9 bulan)
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-ink-2 italic">
-                  Masukkan tanggal HPHT yang valid untuk melihat usia gestasi dan perkiraan lahir secara instan.
-                </p>
-              )}
+              <FormField
+                id="anc-djj"
+                label="Denyut Jantung Janin / DJJ (bpm, opsional)"
+                type="number"
+                placeholder="Contoh: 140"
+                error={errors.djj?.message}
+                {...register("djj")}
+              />
             </div>
 
             {/* Status Imunisasi Td */}

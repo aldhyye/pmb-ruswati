@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parsePureUtcDate } from "@/lib/pregnancy";
+import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
 export const ancVisitSchema = z
   .object({
@@ -9,7 +9,11 @@ export const ancVisitSchema = z
       .refine((val) => {
         const date = parsePureUtcDate(val);
         return !isNaN(date.getTime());
-      }, "Format tanggal kunjungan tidak valid."),
+      }, "Format tanggal kunjungan tidak valid.")
+      .refine((val) => {
+        const today = getTodayJakartaYmd();
+        return val <= today;
+      }, "Tanggal kunjungan tidak boleh di masa depan."),
     sistolik: z
       .string()
       .min(1, "Tekanan darah sistolik wajib diisi.")
@@ -88,31 +92,29 @@ export const ancVisitSchema = z
       path: ["sistolik"],
     },
   )
-  .refine(
-    (data) => {
-      const hpht = parsePureUtcDate(data.hpht);
-      const kunjungan = parsePureUtcDate(data.tanggalKunjungan);
-      if (isNaN(hpht.getTime()) || isNaN(kunjungan.getTime())) return true;
-      return hpht <= kunjungan;
-    },
-    {
-      message: "HPHT tidak boleh lebih baru dari tanggal kunjungan.",
-      path: ["hpht"],
-    },
-  )
-  .refine(
-    (data) => {
-      const hpht = parsePureUtcDate(data.hpht);
-      const kunjungan = parsePureUtcDate(data.tanggalKunjungan);
-      if (isNaN(hpht.getTime()) || isNaN(kunjungan.getTime())) return true;
-      const MS_PER_DAY = 24 * 60 * 60 * 1000;
-      const selisihHari = (kunjungan.getTime() - hpht.getTime()) / MS_PER_DAY;
-      return selisihHari <= 300;
-    },
-    {
-      message: "HPHT tidak boleh lebih dari 300 hari sebelum tanggal kunjungan.",
-      path: ["hpht"],
-    },
-  );
+  .superRefine((data, ctx) => {
+    const hpht = parsePureUtcDate(data.hpht);
+    const kunjungan = parsePureUtcDate(data.tanggalKunjungan);
+    if (isNaN(hpht.getTime()) || isNaN(kunjungan.getTime())) return;
+
+    if (hpht.getTime() >= kunjungan.getTime()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "HPHT harus sebelum tanggal kunjungan.",
+        path: ["hpht"],
+      });
+      return;
+    }
+
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    const selisihHari = Math.round((kunjungan.getTime() - hpht.getTime()) / MS_PER_DAY);
+    if (selisihHari > 300) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "HPHT tidak boleh lebih dari 300 hari sebelum tanggal kunjungan.",
+        path: ["hpht"],
+      });
+    }
+  });
 
 export type AncVisitInput = z.infer<typeof ancVisitSchema>;
