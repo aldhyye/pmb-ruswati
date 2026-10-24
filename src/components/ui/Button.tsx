@@ -2,7 +2,7 @@
 
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "ghost";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -10,7 +10,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Tombol utama/sekunder.
+ * Tombol utama/sekunder/ghost.
  * - Target sentuh minimal 48px (min-h-12).
  * - Cincin fokus: 2px putih lalu 2px teal-700.
  * - Tidak ada gradien atau bayangan, sesuai Design Brief.
@@ -25,6 +25,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-teal-700 text-white border-transparent hover:bg-teal-800 active:bg-teal-800",
       secondary:
         "bg-white text-teal-700 border-line hover:bg-teal-50 active:bg-teal-50",
+      ghost:
+        "bg-transparent text-ink-2 border-transparent hover:text-ink hover:bg-sunken active:bg-sunken",
     };
 
     return (

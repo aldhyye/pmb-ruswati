@@ -27,15 +27,12 @@ import { ValueTile } from "@/components/ui/ValueTile";
 import {
   ArrowLeft,
   ArrowRight,
-  HeartPulse,
   AlertCircle,
   AlertTriangle,
   WifiOff,
   RotateCcw,
   CheckCircle2,
   Calendar,
-  Activity,
-  Weight,
   Baby,
   Plus,
 } from "lucide-react";
@@ -114,7 +111,9 @@ export function AncForm({
   const DRAFT_VERSION = 3;
   const draftKey = `pmb_anc_draft_${patientId}`;
 
-  const savedHistories = initialPregnancyHistories;
+  const [savedHistories, setSavedHistories] = useState<PregnancyHistoryRecordItem[]>(
+    initialPregnancyHistories || [],
+  );
   const [draftHistories, setDraftHistories] = useState<
     PregnancyHistoryRecordItem[]
   >(() => {
@@ -1103,149 +1102,322 @@ export function AncForm({
         {/* ===================== LANGKAH 3 ===================== */}
         {step === 3 && (
           <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
-            {/* Ringkasan Nilai Pemeriksaan (ValueTile) */}
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
-                Ringkasan Hasil Pemeriksaan
-              </h2>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <ValueTile
-                  label="Tekanan Darah"
-                  value={`${formValues.sistolik}/${formValues.diastolik}`}
-                  unit="mmHg"
-                  icon={<Activity size={16} />}
-                />
-                <ValueTile
-                  label="Berat Badan"
-                  value={formValues.beratBadanKg || "—"}
-                  unit={formValues.beratBadanKg ? "kg" : undefined}
-                  icon={<Weight size={16} />}
-                />
-                <ValueTile
-                  label="Tinggi Badan"
-                  value={formValues.tinggiBadanCm || "—"}
-                  unit={formValues.tinggiBadanCm ? "cm" : undefined}
-                />
-                <ValueTile
-                  label="IMT"
-                  value={liveImt !== null ? liveImt.toString().replace(".", ",") : "—"}
-                  unit={liveImt !== null ? "kg/m²" : undefined}
-                  subtext={liveKategori ? `Kategori: ${liveKategori}` : undefined}
-                />
-                <ValueTile
-                  label="LILA"
-                  value={formValues.lilaCm || "—"}
-                  unit={formValues.lilaCm ? "cm" : undefined}
-                />
-                <ValueTile
-                  label="Status Td"
-                  value={formatStatusTd(formValues.statusTd)}
-                />
-                <ValueTile
-                  label="Usia Kehamilan"
-                  value={calculatedResults?.usia.minggu ?? "—"}
-                  unit="minggu"
-                  icon={<Baby size={16} />}
-                  subtext={calculatedResults ? `${calculatedResults.usia.hari} hari` : undefined}
-                />
-                <ValueTile
-                  label="TFU"
-                  value={formValues.tinggiFundusCm || "—"}
-                  unit={formValues.tinggiFundusCm ? "cm" : undefined}
-                />
-                <ValueTile
-                  label="DJJ"
-                  value={formValues.djj || "—"}
-                  unit={formValues.djj ? "bpm" : undefined}
-                  icon={<HeartPulse size={16} />}
-                />
-                <ValueTile
-                  label="Tanggal Kunjungan"
-                  value={formValues.tanggalKunjungan ? formatTanggal(formValues.tanggalKunjungan).split(" ")[0] : "—"}
-                  unit={formValues.tanggalKunjungan ? formatTanggal(formValues.tanggalKunjungan).split(" ").slice(1).join(" ") : undefined}
-                  icon={<Calendar size={16} />}
-                />
-                <ValueTile
-                  label="Riwayat Kehamilan"
-                  value={
-                    isFirstAnc && riwayatPilihan === "PERTAMA"
-                      ? "G1 P0 A0"
-                      : gpaResult.formatted
-                  }
-                  subtext={
-                    isFirstAnc && riwayatPilihan === "PERTAMA"
-                      ? "Kehamilan pertama"
-                      : `${activeHistories.length} riwayat lampau`
-                  }
-                />
-              </div>
-
-              {/* Diagnosis Risiko KEK bila LILA < 23.5 */}
-              {liveRisikoKek && (
-                <div className="flex items-center gap-2 p-3 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-semibold">
-                  <AlertTriangle size={16} aria-hidden />
-                  <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
-                </div>
-              )}
-
-              {/* HPL Banner di Tinjauan */}
-              {calculatedResults && (
-                <div className="p-3.5 rounded-md bg-sunken border border-line flex items-center justify-between text-xs">
-                  <span className="font-medium text-ink-2">Hari Perkiraan Lahir (HPL):</span>
-                  <span className="font-bold text-teal-700 text-sm">
-                    {calculatedResults.hplText}
-                  </span>
-                </div>
-              )}
+            {/* Puncak: dua angka besar saja, Usia kehamilan dan HPL (ValueTile) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <ValueTile
+                label="Usia Kehamilan"
+                value={calculatedResults ? calculatedResults.usia.minggu : "-"}
+                unit={calculatedResults ? "minggu" : undefined}
+                subtext={
+                  calculatedResults
+                    ? `${calculatedResults.usia.hari} hari (${calculatedResults.usiaText})`
+                    : undefined
+                }
+                icon={<Baby size={18} />}
+              />
+              <ValueTile
+                label="Hari Perkiraan Lahir (HPL)"
+                value={calculatedResults ? calculatedResults.hplText : "-"}
+                icon={<Calendar size={18} />}
+              />
             </div>
 
-
-            {/* Isian Tindakan & Catatan Bidan */}
-            <div className="space-y-4 pt-4 border-t border-line">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="anc-tindakan"
-                  className="text-sm font-medium text-ink leading-tight"
-                >
-                  Tindakan & Konseling (Opsional)
-                </label>
-                <textarea
-                  id="anc-tindakan"
-                  rows={2}
-                  placeholder="Contoh: Pemberian vitamin penambah darah (Fe), edukasi gizi seimbang"
-                  className="w-full px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
-                  {...register("tindakan")}
-                />
+            {/* Empat kelompok baris 'label : nilai' (daftar definisi, bukan tile) */}
+            <div className="space-y-4">
+              {/* Kelompok 1: Kunjungan dan kehamilan */}
+              <div className="rounded-xl border border-line bg-card p-4 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                    Kunjungan dan kehamilan
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="text-xs font-semibold text-teal-700 hover:underline min-h-8 px-1 cursor-pointer"
+                  >
+                    Ubah
+                  </button>
+                </div>
+                <dl className="divide-y divide-line/60 text-xs">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Tanggal kunjungan</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.tanggalKunjungan ? (
+                        formatTanggal(formValues.tanggalKunjungan)
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Hari Pertama Haid Terakhir (HPHT)</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.hpht ? (
+                        formatTanggal(formValues.hpht)
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
+              {/* Kelompok 2: Pemeriksaan fisik */}
+              <div className="rounded-xl border border-line bg-card p-4 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                    Pemeriksaan fisik
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="text-xs font-semibold text-teal-700 hover:underline min-h-8 px-1 cursor-pointer"
+                  >
+                    Ubah
+                  </button>
+                </div>
+                <dl className="divide-y divide-line/60 text-xs">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Tekanan darah</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.sistolik && formValues.diastolik ? (
+                        `${formValues.sistolik}/${formValues.diastolik} mmHg`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Berat badan</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.beratBadanKg ? (
+                        `${formValues.beratBadanKg} kg`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Tinggi badan</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.tinggiBadanCm ? (
+                        `${formValues.tinggiBadanCm} cm`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Lingkar Lengan Atas (LILA)</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.lilaCm ? (
+                        `${formValues.lilaCm} cm`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Indeks Massa Tubuh (IMT)</dt>
+                    <dd>
+                      {liveImt !== null && liveKategori !== null ? (
+                        <div className="flex items-center gap-2">
+                          <span className="tabular-nums font-medium text-ink">
+                            {liveImt.toString().replace(".", ",")} kg/m²
+                          </span>
+                          <Badge
+                            variant={liveKategori === "Normal" ? "success" : "warning"}
+                            icon={
+                              liveKategori === "Normal" ? (
+                                <CheckCircle2 size={12} />
+                              ) : (
+                                <AlertCircle size={12} />
+                              )
+                            }
+                          >
+                            {liveKategori}
+                          </Badge>
+                        </div>
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  {/* Diagnosis: Risiko KEK tampil sebagai satu baris Badge Peringatan di kelompok Pemeriksaan fisik, hanya bila LILA < 23,5 */}
+                  {liveRisikoKek && (
+                    <div className="flex items-center justify-between py-2">
+                      <dt className="text-ink-2 font-medium">Diagnosis</dt>
+                      <dd>
+                        <Badge variant="warning" icon={<AlertTriangle size={12} />}>
+                          Risiko KEK (LILA &lt; 23,5 cm)
+                        </Badge>
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Keluhan</dt>
+                    <dd className="font-medium text-ink max-w-xs text-right">
+                      {formValues.keluhan && formValues.keluhan.trim() !== "" ? (
+                        formValues.keluhan
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Kelompok 3: Pemeriksaan kandungan */}
+              <div className="rounded-xl border border-line bg-card p-4 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                    Pemeriksaan kandungan
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(2);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="text-xs font-semibold text-teal-700 hover:underline min-h-8 px-1 cursor-pointer"
+                  >
+                    Ubah
+                  </button>
+                </div>
+                <dl className="divide-y divide-line/60 text-xs">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Tinggi fundus (TFU)</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.tinggiFundusCm ? (
+                        `${formValues.tinggiFundusCm} cm`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">DJJ</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {formValues.djj ? (
+                        `${formValues.djj} per menit`
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Status imunisasi Td</dt>
+                    <dd className="text-right">
+                      {formValues.statusTd ? (
+                        <div>
+                          <span className="font-semibold text-ink">
+                            {formatStatusTd(formValues.statusTd)}
+                          </span>
+                          <p className="text-[11px] text-ink-2 mt-0.5 max-w-xs text-right">
+                            {getStatusTdKeterangan(formValues.statusTd)}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-ink-2">-</span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Kelompok 4: Riwayat kehamilan */}
+              <div className="rounded-xl border border-line bg-card p-4 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                    Riwayat kehamilan
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(2);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="text-xs font-semibold text-teal-700 hover:underline min-h-8 px-1 cursor-pointer"
+                  >
+                    Ubah
+                  </button>
+                </div>
+                <dl className="divide-y divide-line/60 text-xs">
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Status obstetri (G P A)</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {isFirstAnc && riwayatPilihan === "PERTAMA"
+                        ? "G1 P0 A0"
+                        : gpaResult.formatted}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-ink-2">Jumlah entri riwayat lampau</dt>
+                    <dd className="font-medium text-ink tabular-nums">
+                      {isFirstAnc && riwayatPilihan === "PERTAMA"
+                        ? "0 entri"
+                        : `${activeHistories.length} entri`}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            {/* Kolom Catatan Bidan (opsional) */}
+            <div className="pt-4 border-t border-line space-y-4">
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="anc-catatan"
                   className="text-sm font-medium text-ink leading-tight"
                 >
-                  Catatan Tambahan Bidan (Opsional)
+                  Catatan bidan (opsional)
                 </label>
                 <textarea
                   id="anc-catatan"
-                  rows={2}
+                  rows={3}
                   placeholder="Catatan khusus kondisi ibu atau anjuran kontrol kembali"
-                  className="w-full px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
+                  className="w-full px-3 py-2 text-sm text-ink bg-white border border-line rounded-lg placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
                   {...register("catatan")}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="anc-tindakan"
+                  className="text-sm font-medium text-ink leading-tight"
+                >
+                  Tindakan & konseling (opsional)
+                </label>
+                <textarea
+                  id="anc-tindakan"
+                  rows={2}
+                  placeholder="Contoh: Pemberian vitamin penambah darah (Fe), edukasi gizi seimbang"
+                  className="w-full px-3 py-2 text-sm text-ink bg-white border border-line rounded-lg placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
+                  {...register("tindakan")}
                 />
               </div>
             </div>
 
-            {/* Tombol Navigasi Langkah 3 / Simpan */}
-            <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
+            {/* Tombol Navigasi Langkah 3 / Simpan: menempel di bawah layar pada HP */}
+            <div className="sticky bottom-0 bg-card border-t border-line -mx-5 -mb-5 sm:static sm:mx-0 sm:mb-0 sm:border-0 p-4 sm:p-0 sm:pt-6 sm:border-t sm:border-line flex items-center justify-between z-10">
               <Button
                 type="button"
-                variant="secondary"
-                onClick={() => setStep(2)}
+                variant="ghost"
+                onClick={() => {
+                  setStep(2);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
                 disabled={isPending}
+                className="min-h-12 px-4 text-xs font-semibold"
               >
-                <ArrowLeft size={16} aria-hidden />
-                <span>Sebelumnya</span>
+                <ArrowLeft size={16} className="mr-1.5" aria-hidden />
+                <span>Kembali</span>
               </Button>
 
               <Button
@@ -1254,12 +1426,13 @@ export function AncForm({
                 variant="primary"
                 disabled={!isOnline || isPending}
                 aria-busy={isPending}
+                className="min-h-12 w-auto"
               >
                 {!isOnline
                   ? "Simpan saat online"
                   : isPending
                   ? "Menyimpan pemeriksaan…"
-                  : "Simpan Kunjungan ANC"}
+                  : "Simpan kunjungan"}
               </Button>
             </div>
           </div>
