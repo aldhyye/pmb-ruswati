@@ -1,0 +1,47 @@
+import { createAncVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/anc/actions";
+import type { AncVisitInput } from "@/lib/validation/anc";
+import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
+
+interface SubmitAncVisitParams {
+  patientId: string;
+  data: AncVisitInput;
+  isFirstAnc: boolean;
+  riwayatPilihan: "" | "PERTAMA" | "ADA_RIWAYAT";
+  draftHistories: PregnancyHistoryRecordItem[];
+}
+
+export async function submitAncVisit({
+  patientId,
+  data,
+  isFirstAnc,
+  riwayatPilihan,
+  draftHistories,
+}: SubmitAncVisitParams) {
+  const formData = new FormData();
+  formData.set("tanggalKunjungan", data.tanggalKunjungan);
+  formData.set("sistolik", String(data.sistolik));
+  formData.set("diastolik", String(data.diastolik));
+  formData.set("beratBadanKg", String(data.beratBadanKg));
+  formData.set("tinggiBadanCm", String(data.tinggiBadanCm));
+  if (data.lilaCm) formData.set("lilaCm", String(data.lilaCm));
+  if (data.statusTd) formData.set("statusTd", String(data.statusTd));
+  if (data.tinggiFundusCm !== undefined && data.tinggiFundusCm !== null) {
+    formData.set("tinggiFundusCm", String(data.tinggiFundusCm));
+  }
+  if (data.djj !== undefined && data.djj !== null) {
+    formData.set("djj", String(data.djj));
+  }
+  if (data.keluhan) formData.set("keluhan", data.keluhan);
+  formData.set("hpht", data.hpht);
+  if (data.tindakan) formData.set("tindakan", data.tindakan);
+  if (data.catatan) formData.set("catatan", data.catatan);
+
+  if (isFirstAnc) {
+    formData.set("riwayatPilihan", riwayatPilihan);
+    if (draftHistories.length > 0) {
+      formData.set("draftHistories", JSON.stringify(draftHistories));
+    }
+  }
+
+  return await createAncVisitAction(patientId, {}, formData);
+}
