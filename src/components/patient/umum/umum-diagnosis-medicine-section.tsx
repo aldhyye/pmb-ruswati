@@ -54,7 +54,7 @@ export function UmumDiagnosisMedicineSection({
               rows={2}
               placeholder="mis. ISPA ringan, Gastritis, Mialgia..."
               {...register("diagnosis")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
             />
           </div>
 
@@ -67,7 +67,7 @@ export function UmumDiagnosisMedicineSection({
               rows={2}
               placeholder="mis. Edukasi hidrasi, kompres hangat, nebulizer..."
               {...register("tindakan")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
             />
           </div>
         </div>
@@ -91,7 +91,7 @@ export function UmumDiagnosisMedicineSection({
           <button
             type="button"
             onClick={handleAddMedicine}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100/80 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100/80 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
           >
             <Plus size={15} aria-hidden />
             <span>Tambah Obat</span>
@@ -113,7 +113,7 @@ export function UmumDiagnosisMedicineSection({
                   key={field.id}
                   className="p-3.5 bg-sunken/40 border border-line rounded-lg flex flex-wrap sm:flex-nowrap items-start gap-3"
                 >
-                  <div className="flex-1 min-w-[180px]">
+                  <div className="flex-1 min-w-45">
                     <label
                       htmlFor={`medicines.${index}.namaObat`}
                       className="block text-xs font-semibold text-ink mb-1"
@@ -125,7 +125,7 @@ export function UmumDiagnosisMedicineSection({
                       type="text"
                       placeholder="mis. Paracetamol 500mg"
                       {...register(`medicines.${index}.namaObat` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     />
                     {medError?.namaObat?.message && (
                       <p className="text-xs text-danger mt-1 font-medium">
@@ -146,7 +146,7 @@ export function UmumDiagnosisMedicineSection({
                       type="text"
                       placeholder="mis. 10 tablet"
                       {...register(`medicines.${index}.jumlah` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     />
                   </div>
 
@@ -162,7 +162,7 @@ export function UmumDiagnosisMedicineSection({
                       type="text"
                       placeholder="mis. 3x1 tablet sesudah makan"
                       {...register(`medicines.${index}.aturanPakai` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     />
                   </div>
 
@@ -171,7 +171,7 @@ export function UmumDiagnosisMedicineSection({
                       type="button"
                       onClick={() => remove(index)}
                       aria-label={`Hapus obat baris ke-${index + 1}`}
-                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11 min-w-11 flex items-center justify-center"
                     >
                       <Trash2 size={16} aria-hidden />
                     </button>
@@ -196,7 +196,7 @@ export function UmumDiagnosisMedicineSection({
           rows={2}
           placeholder="mis. Pasien dianjurkan kontrol kembali bila keluhan memberat dalam 3 hari..."
           {...register("catatan")}
-          className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+          className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
         />
       </div>
     </section>

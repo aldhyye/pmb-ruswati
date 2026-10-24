@@ -50,7 +50,7 @@ export function KbVitalsScheduleSection({
               max="260"
               placeholder="120"
               {...register("sistolik")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.sistolik?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
@@ -73,7 +73,7 @@ export function KbVitalsScheduleSection({
               max="160"
               placeholder="80"
               {...register("diastolik")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.diastolik?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
@@ -97,7 +97,7 @@ export function KbVitalsScheduleSection({
               max="200"
               placeholder="55,0"
               {...register("beratBadanKg")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.beratBadanKg?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
@@ -136,7 +136,7 @@ export function KbVitalsScheduleSection({
             {...register("tanggalKembali", {
               onChange: () => onTanggalKembaliChange(),
             })}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {isAutoSuggested && (
             <p className="text-[11px] text-teal-800 mt-1 font-medium">
@@ -162,7 +162,7 @@ export function KbVitalsScheduleSection({
             rows={2}
             placeholder="mis. Flek kecokelatan, pusing, kenaikan berat badan..."
             {...register("keluhan")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
           />
         </div>
 
@@ -178,7 +178,7 @@ export function KbVitalsScheduleSection({
             rows={2}
             placeholder="mis. Edukasi waktu kembali sebelum obat habis, pola makan seimbang..."
             {...register("catatan")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
           />
         </div>
       </div>

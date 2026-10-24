@@ -42,7 +42,7 @@ export function ImunisasiNextScheduleSection({
             type="date"
             min={tanggalKunjungan}
             {...register("tanggalBerikutnya")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.tanggalBerikutnya?.message && (
             <p className="text-xs text-danger mt-1 font-medium">
@@ -63,7 +63,7 @@ export function ImunisasiNextScheduleSection({
             rows={2}
             placeholder="mis. Demam ringan setelah imunisasi sebelumnya, nafsu makan berkurang..."
             {...register("keluhan")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
           />
         </div>
 
@@ -79,7 +79,7 @@ export function ImunisasiNextScheduleSection({
             rows={2}
             placeholder="mis. Edukasi kompres air hangat bila demam paska vaksin, ASI eksklusif..."
             {...register("catatan")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[64px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-16"
           />
         </div>
       </div>

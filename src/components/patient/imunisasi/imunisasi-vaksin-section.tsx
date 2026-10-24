@@ -49,7 +49,7 @@ export function ImunisasiVaksinSection({
         <button
           type="button"
           onClick={handleAdd}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100/80 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[40px]"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100/80 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
         >
           <Plus size={15} aria-hidden />
           <span>Tambah Vaksin</span>
@@ -76,7 +76,7 @@ export function ImunisasiVaksinSection({
               >
                 <div className="flex flex-wrap sm:flex-nowrap items-start gap-3">
                   {/* Select Vaksin */}
-                  <div className="flex-1 min-w-[200px]">
+                  <div className="flex-1 min-w-50">
                     <label
                       htmlFor={`doses.${index}.jenisVaksin`}
                       className="block text-xs font-semibold text-ink mb-1"
@@ -86,7 +86,7 @@ export function ImunisasiVaksinSection({
                     <select
                       id={`doses.${index}.jenisVaksin`}
                       {...register(`doses.${index}.jenisVaksin` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     >
                       <option value="">-- Pilih Jenis Vaksin --</option>
                       {DAFTAR_VAKSIN.map((v) => (
@@ -113,7 +113,7 @@ export function ImunisasiVaksinSection({
                     <select
                       id={`doses.${index}.dosisKe`}
                       {...register(`doses.${index}.dosisKe` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     >
                       <option value="">Dosis Tunggal / -</option>
                       {DOSIS_OPTIONS.map((d) => (
@@ -130,7 +130,7 @@ export function ImunisasiVaksinSection({
                       type="button"
                       onClick={() => remove(index)}
                       aria-label={`Hapus baris vaksin ke-${index + 1}`}
-                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11 min-w-11 flex items-center justify-center"
                     >
                       <Trash2 size={16} aria-hidden />
                     </button>
@@ -151,7 +151,7 @@ export function ImunisasiVaksinSection({
                       type="text"
                       placeholder="Masukkan nama vaksin..."
                       {...register(`doses.${index}.namaVaksinLainnya` as const)}
-                      className="w-full max-w-md px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+                      className="w-full max-w-md px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
                     />
                   </div>
                 )}

@@ -67,7 +67,7 @@ export function ImunisasiGrowthSection({
             max="80"
             placeholder="mis. 5,2"
             {...register("beratBadanKg")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {lastGrowth?.beratBadanKg && (
             <p className="text-xs text-ink-2 mt-1">
@@ -97,7 +97,7 @@ export function ImunisasiGrowthSection({
             max="180"
             placeholder={isBayi ? "mis. 58,5" : "mis. 95,0"}
             {...register("tinggiBadanCm")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {lastGrowth?.tinggiBadanCm && (
             <p className="text-xs text-ink-2 mt-1">
@@ -128,7 +128,7 @@ export function ImunisasiGrowthSection({
               max="65"
               placeholder="mis. 39,0"
               {...register("lingkarKepalaCm")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {lastGrowth?.lingkarKepalaCm && (
               <p className="text-xs text-ink-2 mt-1">

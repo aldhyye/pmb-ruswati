@@ -37,7 +37,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="260"
             placeholder="mis. 120"
             {...register("sistolik")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.sistolik?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.sistolik.message}</p>
@@ -56,7 +56,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="160"
             placeholder="mis. 80"
             {...register("diastolik")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.diastolik?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.diastolik.message}</p>
@@ -76,7 +76,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="45"
             placeholder="mis. 36,5"
             {...register("suhuC")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.suhuC?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.suhuC.message}</p>
@@ -95,7 +95,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="220"
             placeholder="mis. 80"
             {...register("nadi")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.nadi?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.nadi.message}</p>
@@ -114,7 +114,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="80"
             placeholder="mis. 20"
             {...register("napas")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.napas?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.napas.message}</p>
@@ -134,7 +134,7 @@ export function UmumVitalsSection({ register, errors }: UmumVitalsSectionProps) 
             max="250"
             placeholder="mis. 60,0"
             {...register("beratBadanKg")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.beratBadanKg?.message && (
             <p className="text-xs text-danger mt-1 font-medium">{errors.beratBadanKg.message}</p>

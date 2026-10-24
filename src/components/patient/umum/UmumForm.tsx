@@ -191,7 +191,7 @@ export function UmumForm({ patient }: UmumFormProps) {
                 min={patient.tanggalLahir}
                 max={maxDate}
                 {...register("tanggalKunjungan")}
-                className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+                className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
               />
               {errors.tanggalKunjungan?.message && (
                 <p className="text-xs text-danger mt-1 font-medium">
@@ -210,7 +210,7 @@ export function UmumForm({ patient }: UmumFormProps) {
               rows={3}
               placeholder="Jelaskan keluhan yang dirasakan pasien, sejak kapan, dan gejala yang menyertai..."
               {...register("keluhan")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-[76px]"
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-19"
             />
             {errors.keluhan?.message && (
               <p className="text-xs text-danger mt-1 font-medium">{errors.keluhan.message}</p>
@@ -225,14 +225,14 @@ export function UmumForm({ patient }: UmumFormProps) {
         <div className="flex items-center justify-end gap-3 pt-2">
           <Link
             href={`/bidan/pasien/${patient.id}`}
-            className="px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink bg-sunken rounded-xl border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px] flex items-center"
+            className="px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink bg-sunken rounded-xl border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 flex items-center"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={isPending || !isOnline}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
           >
             <Save size={16} aria-hidden />
             <span>{isPending ? "Menyimpan..." : "Simpan Rekam Medis Umum"}</span>

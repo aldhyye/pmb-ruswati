@@ -73,7 +73,7 @@ export function KbStatusMetodeSection({
             min={patient.tanggalLahir}
             max={maxDate}
             {...register("tanggalKunjungan")}
-            className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-[44px]"
+            className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
           {errors.tanggalKunjungan?.message && (
             <p className="text-xs text-danger mt-1 font-medium">
@@ -96,7 +96,7 @@ export function KbStatusMetodeSection({
                 key={opt.value}
                 type="button"
                 onClick={() => handleStatusClick(opt.value)}
-                className={`py-2 px-3 text-xs rounded-lg transition-colors min-h-[40px] font-medium flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                className={`py-2 px-3 text-xs rounded-lg transition-colors min-h-10 font-medium flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
                   active
                     ? "bg-card text-teal-800 font-semibold border border-line shadow-none"
                     : "text-ink-2 hover:text-ink hover:bg-card/50"
@@ -132,7 +132,7 @@ export function KbStatusMetodeSection({
                 key={m.value}
                 type="button"
                 onClick={() => handleMetodeClick(m.value)}
-                className={`px-3.5 py-2 text-xs rounded-lg border transition-colors min-h-[40px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                className={`px-3.5 py-2 text-xs rounded-lg border transition-colors min-h-10 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
                   active
                     ? "bg-teal-50 border-teal-700 text-teal-800 font-semibold"
                     : "bg-paper border-line text-ink hover:border-line-strong hover:bg-card"
@@ -161,7 +161,7 @@ export function KbStatusMetodeSection({
               type="text"
               placeholder="Ketik metode kontrasepsi lainnya..."
               {...register("metodeLainnya")}
-              className="w-full max-w-md px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-[44px]"
+              className="w-full max-w-md px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
             />
             {errors.metodeLainnya?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
