@@ -76,6 +76,14 @@ enum StatusAkseptor {
   CABUT
 }
 
+enum AlasanStok {
+  STOK_AWAL
+  PEMBELIAN
+  PEMAKAIAN_PASIEN
+  KOREKSI
+  RUSAK_KEDALUWARSA
+}
+
 model PregnancyHistory {
   id                  String              @id @default(uuid()) @db.Uuid
   patientId           String              @db.Uuid
@@ -248,41 +256,69 @@ model GeneralExamRecord {
   @@map("general_exam_records")
 }
 
-model RecordMedicine {
-  id          String        @id @default(uuid()) @db.Uuid
-  recordId    String        @db.Uuid
-  record      MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
-  namaObat    String
-  jumlah      String?
-  aturanPakai String?
-
-  @@index([recordId])
-  @@map("record_medicines")
-}
-
 // ---------- Inventaris obat ----------
+
 model Medicine {
-  id           String          @id @default(uuid()) @db.Uuid
-  nama         String          @unique
-  satuan       String
-  stok         Int             @default(0)
-  batasMinimum Int             @default(0)
-  kedaluwarsa  DateTime?       @db.Date // tanggal kedaluwarsa terdekat, diperbarui saat stok masuk
-  movements    StockMovement[]
+  id              String           @id @default(uuid()) @db.Uuid
+  nama            String           @unique
+  satuan          String
+  stok            Int              @default(0)
+  batasMinimum    Int              @default(0)
+  kedaluwarsa     DateTime?        @db.Date // tidak dipakai lagi; kedaluwarsa kini per batch
+  aktif           Boolean          @default(true)
+  batches         StockBatch[]
+  movements       StockMovement[]
+  recordMedicines RecordMedicine[]
 
   @@map("medicines")
 }
 
 model StockMovement {
-  id          String    @id @default(uuid()) @db.Uuid
-  medicineId  String    @db.Uuid
-  medicine    Medicine  @relation(fields: [medicineId], references: [id], onDelete: Restrict)
-  tipe        TipeStok
-  jumlah      Int
-  kedaluwarsa DateTime? @db.Date
-  catatan     String?
-  createdAt   DateTime  @default(now())
+  id               String          @id @default(uuid()) @db.Uuid
+  medicineId       String          @db.Uuid
+  medicine         Medicine        @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batchId          String?         @db.Uuid
+  batch            StockBatch?     @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  recordMedicineId String?         @db.Uuid
+  recordMedicine   RecordMedicine? @relation(fields: [recordMedicineId], references: [id], onDelete: Restrict)
+  tipe             TipeStok
+  alasan           AlasanStok      @default(PEMBELIAN)
+  jumlah           Int
+  kedaluwarsa      DateTime?       @db.Date
+  catatan          String?
+  createdAt        DateTime        @default(now())
 
   @@index([medicineId, createdAt])
+  @@index([batchId])
   @@map("stock_movements")
+}
+
+model RecordMedicine {
+  id           String          @id @default(uuid()) @db.Uuid
+  recordId     String          @db.Uuid
+  record       MedicalRecord   @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  medicineId   String?         @db.Uuid
+  medicine     Medicine?       @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  jumlahKeluar Int?
+  namaObat     String
+  jumlah       String?
+  aturanPakai  String?
+  movements    StockMovement[]
+
+  @@index([recordId])
+  @@map("record_medicines")
+}
+
+model StockBatch {
+  id          String          @id @default(uuid()) @db.Uuid
+  medicineId  String          @db.Uuid
+  medicine    Medicine        @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  kedaluwarsa DateTime?       @db.Date
+  jumlahAwal  Int
+  jumlahSisa  Int
+  createdAt   DateTime        @default(now())
+  movements   StockMovement[]
+
+  @@index([medicineId, kedaluwarsa])
+  @@map("stock_batches")
 }
