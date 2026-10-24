@@ -38,6 +38,56 @@ enum TipeStok {
   KELUAR
 }
 
+enum HasilKehamilan {
+  LAHIR_HIDUP
+  LAHIR_MATI
+  KEGUGURAN
+}
+
+enum CaraPersalinan {
+  NORMAL
+  SECTIO_CAESAREA
+  VAKUM
+  FORCEPS
+  LAINNYA
+}
+
+enum PenolongPersalinan {
+  BIDAN
+  DOKTER
+  DUKUN
+  LAINNYA
+}
+
+enum StatusTd {
+  BELUM
+  T1
+  T2
+  T3
+  T4
+  T5
+  TIDAK_TAHU
+}
+
+model PregnancyHistory {
+  id                  String              @id @default(uuid()) @db.Uuid
+  patientId           String              @db.Uuid
+  patient             Patient             @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  tahun               Int
+  hasil               HasilKehamilan
+  usiaKehamilanMinggu Int?
+  kembar              Boolean             @default(false)
+  beratLahirGram      Int?
+  caraPersalinan      CaraPersalinan?
+  penolong            PenolongPersalinan?
+  masalah             String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([patientId, tahun])
+  @@map("pregnancy_histories")
+}
+
 // ---------- Akun ----------
 // id sama dengan id pengguna di Supabase Auth
 model Profile {
@@ -53,20 +103,22 @@ model Profile {
 // ---------- Pasien ----------
 // Pasien boleh tanpa akun (userId kosong), akun ditautkan belakangan
 model Patient {
-  id           String          @id @default(uuid()) @db.Uuid
-  rmSeq        Int             @unique @default(autoincrement()) // tampil sebagai nomor RM, mis. RM-000123
-  nama         String
-  tanggalLahir DateTime        @db.Date
-  jenisKelamin JenisKelamin
-  alamat       String
-  telepon      String?
-  aktif        Boolean         @default(true) // nonaktifkan, jangan hapus
-  userId       String?         @unique @db.Uuid
-  profile      Profile?        @relation(fields: [userId], references: [id], onDelete: SetNull)
-  appointments Appointment[]
-  records      MedicalRecord[]
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id               String             @id @default(uuid()) @db.Uuid
+  rmSeq            Int                @unique @default(autoincrement()) // tampil sebagai nomor RM, mis. RM-000123
+  nama             String
+  tanggalLahir     DateTime           @db.Date
+  jenisKelamin     JenisKelamin
+  alamat           String
+  telepon          String?
+  namaOrangTua     String?
+  pregnancyHistory PregnancyHistory[]
+  aktif            Boolean            @default(true) // nonaktifkan, jangan hapus
+  userId           String?            @unique @db.Uuid
+  profile          Profile?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments     Appointment[]
+  records          MedicalRecord[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
 
   @@index([nama])
   @@map("patients")
@@ -124,6 +176,9 @@ model AncRecord {
   sistolik            Int
   diastolik           Int
   beratBadanKg        Decimal       @db.Decimal(5, 2)
+  tinggiBadanCm       Decimal?      @db.Decimal(4, 1)
+  lilaCm              Decimal?      @db.Decimal(3, 1)
+  statusTd            StatusTd?
   tinggiFundusCm      Decimal?      @db.Decimal(4, 1)
   djj                 Int? // denyut jantung janin, per menit
 
