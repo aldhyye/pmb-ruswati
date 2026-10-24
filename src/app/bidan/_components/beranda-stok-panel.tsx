@@ -59,7 +59,7 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
         </div>
 
         <Link
-          href="/bidan/obat"
+          href={denganKembali("/bidan/obat", "/bidan")}
           className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded py-1 px-1.5"
         >
           <span>Lihat semua</span>

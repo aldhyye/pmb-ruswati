@@ -33,12 +33,9 @@ export default async function BidanLayout({
 
       {/* Header Mobile (di atas) */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-card border-b border-line">
-        <div>
-          <p className="text-[10px] uppercase tracking-wider font-semibold text-ink-2">
-            Praktik Mandiri Bidan
-          </p>
-          <p className="text-base font-semibold text-ink">PMB Ruswati</p>
-        </div>
+        <h1 className="text-base font-semibold text-ink truncate">
+          PMB Ruswati
+        </h1>
         <form action={keluarAction}>
           <LogoutButton variant="mobile" />
         </form>
@@ -51,10 +48,7 @@ export default async function BidanLayout({
       >
         {/* Brand Bidan */}
         <div className="p-4 border-b border-line">
-          <p className="text-xs font-medium uppercase tracking-wider text-ink-2">
-            Praktik Mandiri Bidan
-          </p>
-          <h2 className="text-lg font-semibold text-ink leading-tight">
+          <h2 className="text-base font-semibold text-ink truncate leading-tight">
             PMB Ruswati
           </h2>
         </div>

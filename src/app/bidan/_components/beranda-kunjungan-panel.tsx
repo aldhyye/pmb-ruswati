@@ -13,7 +13,10 @@ interface BerandaKunjunganPanelProps {
 
 export function BerandaKunjunganPanel({ items }: BerandaKunjunganPanelProps) {
   const todayYmd = getTodayJakartaYmd();
-  const seeAllUrl = `/bidan/kunjungan?dari=${todayYmd}&sampai=${todayYmd}`;
+  const seeAllUrl = denganKembali(
+    `/bidan/kunjungan?dari=${todayYmd}&sampai=${todayYmd}`,
+    "/bidan",
+  );
 
   return (
     <div className="bg-card border border-line rounded-xl overflow-hidden flex flex-col justify-between h-full">
