@@ -200,6 +200,7 @@ model MedicalRecord {
   obat      RecordMedicine[]
 
   @@index([patientId, tanggal(sort: Desc)])
+  @@index([tanggal, jenis])
   @@map("medical_records")
 }
 
@@ -290,6 +291,7 @@ model StockMovement {
 
   @@index([medicineId, createdAt])
   @@index([batchId])
+  @@index([createdAt])
   @@map("stock_movements")
 }
 
