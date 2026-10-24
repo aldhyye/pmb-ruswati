@@ -57,7 +57,7 @@ export function AncStep1({
           id="anc-sistolik"
           label="Sistolik (mmHg)"
           type="number"
-          placeholder="120"
+          placeholder="mis. 120"
           error={errors.sistolik?.message}
           {...register("sistolik")}
         />
@@ -65,7 +65,7 @@ export function AncStep1({
           id="anc-diastolik"
           label="Diastolik (mmHg)"
           type="number"
-          placeholder="80"
+          placeholder="mis. 80"
           error={errors.diastolik?.message}
           {...register("diastolik")}
         />

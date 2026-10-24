@@ -36,7 +36,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : undefined}
             className={`
-              w-full min-h-12 px-3 py-2 text-sm text-ink
+              w-full min-h-12 px-3 py-2 text-base text-ink
               bg-white border border-line rounded-sm
               placeholder:text-line-strong
               focus-visible:outline-none
@@ -44,7 +44,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
               aria-invalid:border-danger
               disabled:bg-sunken disabled:cursor-not-allowed
-              ${suffix ? "pr-12" : ""}
+              ${suffix ? "pr-14" : ""}
               ${className}
             `}
             {...props}

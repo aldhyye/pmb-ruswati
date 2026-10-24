@@ -50,9 +50,9 @@ export function KbVitalsScheduleSection({
               type="number"
               min="60"
               max="260"
-              placeholder="120"
+              placeholder="mis. 120"
               {...register("sistolik")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+              className="w-full px-3 py-2 text-base text-ink bg-paper border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.sistolik?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
@@ -73,9 +73,9 @@ export function KbVitalsScheduleSection({
               type="number"
               min="30"
               max="160"
-              placeholder="80"
+              placeholder="mis. 80"
               {...register("diastolik")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+              className="w-full px-3 py-2 text-base text-ink bg-paper border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.diastolik?.message && (
               <p className="text-xs text-danger mt-1 font-medium">
@@ -97,9 +97,9 @@ export function KbVitalsScheduleSection({
               step="0.1"
               min="20"
               max="200"
-              placeholder="55,0"
+              placeholder="mis. 55"
               {...register("beratBadanKg")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+              className="w-full px-3 py-2 text-base text-ink bg-paper border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
             />
             {errors.beratBadanKg?.message && (
               <p className="text-xs text-danger mt-1 font-medium">

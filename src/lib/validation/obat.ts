@@ -1,17 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
-export const SATUAN_OBAT_SARAN = [
-  "tablet",
-  "kapsul",
-  "botol",
-  "sachet",
-  "ampul",
-  "vial",
-  "tube",
-  "strip",
-] as const;
-
 export const obatFormSchema = z
   .object({
     nama: z
@@ -23,7 +12,7 @@ export const obatFormSchema = z
       .string()
       .trim()
       .min(1, "Satuan obat wajib diisi")
-      .max(30, "Satuan obat maksimal 30 karakter"),
+      .max(20, "Satuan obat maksimal 20 karakter"),
     batasMinimum: z.coerce
       .number({ message: "Batas minimum harus berupa angka" })
       .int("Batas minimum harus bilangan bulat")

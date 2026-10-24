@@ -90,7 +90,7 @@ function StokMasukFormContent({
           value={jumlah}
           onChange={(e) => setJumlah(e.target.value)}
           placeholder="Contoh: 100"
-          className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
+          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
         />
       </div>
 

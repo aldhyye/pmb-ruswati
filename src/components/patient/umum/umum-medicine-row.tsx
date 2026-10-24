@@ -112,7 +112,7 @@ export function UmumMedicineRow({
         </div>
 
         {/* Kolom Jumlah */}
-        <div className="w-full sm:w-36">
+        <div className="w-full sm:w-44">
           <label
             htmlFor={`medicines.${index}.jumlah`}
             className="block text-xs font-semibold text-ink mb-1"
@@ -121,13 +121,12 @@ export function UmumMedicineRow({
           </label>
           {isFromStock ? (
             <div>
-              <div className="relative flex items-center">
+              <div className="flex items-center gap-2">
                 <input
                   id={`medicines.${index}.jumlahKeluar`}
                   type="number"
                   min={1}
                   max={selectedMed?.stokTersedia}
-                  placeholder="1"
                   {...register(`medicines.${index}.jumlahKeluar` as const, {
                     valueAsNumber: true,
                     onChange: (e) => {
@@ -140,10 +139,10 @@ export function UmumMedicineRow({
                       }
                     },
                   })}
-                  className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 tabular-nums"
+                  className="w-24 px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 tabular-nums"
                 />
                 {selectedMed && (
-                  <span className="absolute right-2.5 text-xs text-ink-2 pointer-events-none">
+                  <span className="text-xs text-ink-2 font-medium shrink-0">
                     {selectedMed.satuan}
                   </span>
                 )}
@@ -160,7 +159,7 @@ export function UmumMedicineRow({
               type="text"
               placeholder="mis. 1 botol"
               {...register(`medicines.${index}.jumlah` as const)}
-              className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+              className="w-full px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
             />
           )}
         </div>
