@@ -9,14 +9,15 @@ import type { UmumFormProps, GeneralVisitInput } from "./types";
 import { useUmumDraft } from "./use-umum-draft";
 import { useOnlineStatus } from "@/components/patient/anc/use-online-status";
 import { UmumVitalsSection } from "./umum-vitals-section";
-import { UmumDiagnosisMedicineSection } from "./umum-diagnosis-medicine-section";
+import { UmumDiagnosisTindakanSection } from "./umum-diagnosis-tindakan-section";
+import { UmumMedicinesSection } from "./umum-medicines-section";
 import { UmumHeader } from "./umum-header";
 import { createGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { extractAlertErrors } from "@/lib/validation/helpers";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
-export function UmumForm({ patient }: UmumFormProps) {
+export function UmumForm({ patient, activeMedicines = [] }: UmumFormProps) {
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
@@ -27,6 +28,8 @@ export function UmumForm({ patient }: UmumFormProps) {
     control,
     reset,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<GeneralVisitInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -206,7 +209,16 @@ export function UmumForm({ patient }: UmumFormProps) {
 
         <UmumVitalsSection register={register} errors={errors} />
 
-        <UmumDiagnosisMedicineSection control={control} register={register} errors={errors} />
+        <UmumDiagnosisTindakanSection register={register} />
+
+        <UmumMedicinesSection
+          control={control}
+          register={register}
+          setValue={setValue}
+          watch={watch}
+          errors={errors}
+          activeMedicines={activeMedicines}
+        />
 
         <div className="flex items-center justify-end gap-3 pt-2">
           <Link

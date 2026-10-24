@@ -5,6 +5,7 @@ import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { parsePureUtcDate } from "@/lib/pregnancy";
+import { keluarkanStok } from "@/lib/queries/stok";
 
 export interface GeneralActionState {
   errors?: string[];
@@ -70,12 +71,14 @@ export async function createGeneralVisitAction(
   }
 
   const kunjunganDate = parsePureUtcDate(parsed.data.tanggalKunjungan);
-  const validMedicines = parsed.data.medicines.filter((m) => Boolean(m.namaObat?.trim()));
+  const validMedicines = parsed.data.medicines.filter((m) =>
+    Boolean(m.namaObat?.trim()),
+  );
 
-  // 5. Simpan transaksi MedicalRecord + GeneralExamRecord + RecordMedicine[]
+  // 5. Simpan transaksi MedicalRecord + GeneralExamRecord + RecordMedicine + keluarkanStok
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.medicalRecord.create({
+      const record = await tx.medicalRecord.create({
         data: {
           patientId,
           jenis: "UMUM",
@@ -106,20 +109,67 @@ export async function createGeneralVisitAction(
               diagnosis: parsed.data.diagnosis || null,
             },
           },
-          obat: {
-            create: validMedicines.map((m) => ({
-              namaObat: m.namaObat.trim(),
-              jumlah: m.jumlah?.trim() || null,
-              aturanPakai: m.aturanPakai?.trim() || null,
-            })),
-          },
         },
         select: { id: true },
       });
+
+      for (const m of validMedicines) {
+        if (m.medicineId) {
+          // Obat dari inventaris
+          const med = await tx.medicine.findUnique({
+            where: { id: m.medicineId },
+            select: { id: true, nama: true, satuan: true, aktif: true },
+          });
+
+          if (!med || !med.aktif) {
+            throw new Error(
+              `Obat "${m.namaObat}" tidak ditemukan atau sudah tidak aktif.`,
+            );
+          }
+
+          const jumlahKeluar = m.jumlahKeluar ? Number(m.jumlahKeluar) : 1;
+          const namaObat = med.nama;
+          const jumlahText = `${jumlahKeluar} ${med.satuan}`;
+
+          const recMed = await tx.recordMedicine.create({
+            data: {
+              recordId: record.id,
+              medicineId: med.id,
+              jumlahKeluar,
+              namaObat,
+              jumlah: jumlahText,
+              aturanPakai: m.aturanPakai?.trim() || null,
+            },
+            select: { id: true },
+          });
+
+          // Keluarkan stok FEFO di dalam transaksi ini
+          await keluarkanStok(tx, med.id, jumlahKeluar, recMed.id);
+        } else {
+          // Obat lain (tidak mengurangi stok)
+          await tx.recordMedicine.create({
+            data: {
+              recordId: record.id,
+              medicineId: null,
+              jumlahKeluar: null,
+              namaObat: m.namaObat.trim(),
+              jumlah: m.jumlah?.trim() || null,
+              aturanPakai: m.aturanPakai?.trim() || null,
+            },
+          });
+        }
+      }
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error) {
+      return {
+        errors: [error.message],
+      };
+    }
     return {
-      errors: ["Gagal menyimpan data rekam medis pemeriksaan umum. Silakan coba lagi."],
+      errors: [
+        "Gagal menyimpan data rekam medis pemeriksaan umum. Silakan coba lagi.",
+      ],
     };
   }
 

@@ -8,8 +8,16 @@ export interface PatientUmumProps {
   jenisKelamin: string;
 }
 
+export interface ActiveMedicineOption {
+  id: string;
+  nama: string;
+  satuan: string;
+  stokTersedia: number;
+}
+
 export interface UmumFormProps {
   patient: PatientUmumProps;
+  activeMedicines?: ActiveMedicineOption[];
 }
 
 export type { GeneralVisitInput, MedicineInput };

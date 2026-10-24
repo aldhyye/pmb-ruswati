@@ -69,6 +69,7 @@ export function serializePatientRecords(records: any[]): TimelineRecordItem[] {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     obat: (rec.obat || []).map((o: any) => ({
       id: o.id,
+      medicineId: o.medicineId,
       namaObat: o.namaObat,
       jumlah: o.jumlah,
       aturanPakai: o.aturanPakai,

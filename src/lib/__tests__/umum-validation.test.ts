@@ -73,4 +73,53 @@ describe("Validasi Kunjungan Pemeriksaan Umum", () => {
     });
     expect(res.success).toBe(false);
   });
+
+  it("menolak duplikat obat yang sama dari stok dalam satu kunjungan", () => {
+    const medId = "123e4567-e89b-12d3-a456-426614174000";
+    const res = generalVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      keluhan: "Batuk",
+      medicines: [
+        {
+          medicineId: medId,
+          namaObat: "Paracetamol",
+          jumlahKeluar: 10,
+        },
+        {
+          medicineId: medId,
+          namaObat: "Paracetamol",
+          jumlahKeluar: 5,
+        },
+      ],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(
+        res.error.issues.some((i) =>
+          i.message.includes("Obat ini sudah ada di baris lain"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("menerima baris obat lain tanpa medicineId (tidak mengurangi stok)", () => {
+    const res = generalVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      keluhan: "Sakit kepala",
+      medicines: [
+        {
+          medicineId: "123e4567-e89b-12d3-a456-426614174000",
+          namaObat: "Paracetamol 500mg",
+          jumlahKeluar: 10,
+          aturanPakai: "3x1",
+        },
+        {
+          namaObat: "Obat Luar Racikan",
+          jumlah: "1 botol",
+          aturanPakai: "Oles 2x sehari",
+        },
+      ],
+    });
+    expect(res.success).toBe(true);
+  });
 });

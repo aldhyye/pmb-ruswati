@@ -78,9 +78,16 @@ export function TimelineSummaryUmum({
                 key={idx}
                 className="p-2 bg-sunken rounded flex flex-wrap items-center justify-between gap-1 text-xs"
               >
-                <span className="font-medium text-ink">{m.namaObat}</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-medium text-ink">{m.namaObat}</span>
+                  {!m.medicineId && (
+                    <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line">
+                      tidak mengurangi stok
+                    </span>
+                  )}
+                </div>
                 <span className="text-ink-2">
-                  {m.jumlah && <span className="tabular-nums mr-2">{m.jumlah}</span>}
+                  {m.jumlah && <span className="tabular-nums mr-2 font-medium text-ink">{m.jumlah}</span>}
                   {m.aturanPakai && <span>({m.aturanPakai})</span>}
                 </span>
               </div>

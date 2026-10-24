@@ -3,6 +3,7 @@ import { Stethoscope, Activity, Pill } from "lucide-react";
 
 interface MedicineItem {
   id: string;
+  medicineId?: string | null;
   namaObat: string;
   jumlah?: string | null;
   aturanPakai?: string | null;
@@ -115,9 +116,18 @@ export function VisitDetailUmum({
             {obat.map((m, idx) => (
               <div key={m.id || idx} className="p-3 flex flex-wrap items-center justify-between gap-2 bg-card">
                 <div>
-                  <span className="font-semibold text-ink block">{m.namaObat}</span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-ink">{m.namaObat}</span>
+                    {!m.medicineId && (
+                      <span className="text-[10px] text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
+                        tidak mengurangi stok
+                      </span>
+                    )}
+                  </div>
                   {m.aturanPakai && (
-                    <span className="text-ink-2 text-[11px]">Aturan: {m.aturanPakai}</span>
+                    <span className="text-ink-2 text-[11px] block mt-0.5">
+                      Aturan: {m.aturanPakai}
+                    </span>
                   )}
                 </div>
                 {m.jumlah && (

@@ -6,6 +6,7 @@ export interface VaccineDoseItem {
 
 export interface MedicineRecordItem {
   id?: string;
+  medicineId?: string | null;
   namaObat: string;
   jumlah?: string | null;
   aturanPakai?: string | null;
