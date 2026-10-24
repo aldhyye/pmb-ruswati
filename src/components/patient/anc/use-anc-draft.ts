@@ -6,6 +6,7 @@ import type { AncVisitInput } from "@/lib/validation/anc";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import type { StatusTdCode } from "@/lib/td";
+import { useIsDraftRestored, dismissDraft } from "@/lib/draft";
 
 export const DRAFT_VERSION = 3;
 
@@ -69,18 +70,7 @@ export function useAncDraft({
   });
 
   const [riwayatError, setRiwayatError] = useState<string | null>(null);
-
-  const [draftRestored, setDraftRestored] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
-      if (!saved) return false;
-      const parsed = JSON.parse(saved);
-      return parsed?.version === DRAFT_VERSION && !!parsed?.formValues;
-    } catch {
-      return false;
-    }
-  });
+  const draftRestored = useIsDraftRestored(draftKey, DRAFT_VERSION);
 
   // Pulihkan data draf ke form saat komponen mount dengan pengecekan nomor versi
   useEffect(() => {
@@ -97,12 +87,12 @@ export function useAncDraft({
           reset(parsed.formValues);
         } else {
           // Versi lama atau struktur tidak cocok: buang dengan aman tanpa error
-          localStorage.removeItem(draftKey);
+          dismissDraft(draftKey);
         }
       }
     } catch {
       // Abaikan bila ada galat parsing dan buang draf yang rusak
-      localStorage.removeItem(draftKey);
+      dismissDraft(draftKey);
     }
   }, [draftKey, reset]);
 
@@ -124,7 +114,7 @@ export function useAncDraft({
   }, [formValues, draftKey, riwayatPilihan, draftHistories]);
 
   const handleResetDraft = () => {
-    localStorage.removeItem(draftKey);
+    dismissDraft(draftKey);
     reset({
       tanggalKunjungan: getTodayJakartaYmd(),
       sistolik: "",
@@ -143,11 +133,10 @@ export function useAncDraft({
     setDraftHistories([]);
     setRiwayatPilihan(savedHistories.length > 0 ? "ADA_RIWAYAT" : "");
     setRiwayatError(null);
-    setDraftRestored(false);
   };
 
   const clearDraft = () => {
-    localStorage.removeItem(draftKey);
+    dismissDraft(draftKey);
   };
 
   return {

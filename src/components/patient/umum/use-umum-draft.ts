@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { UseFormReset } from "react-hook-form";
 import type { GeneralVisitInput } from "./types";
+import { useIsDraftRestored, dismissDraft } from "@/lib/draft";
 
 export const UMUM_DRAFT_VERSION = 1;
 
@@ -18,19 +19,10 @@ export function useUmumDraft({
   reset,
 }: UseUmumDraftProps) {
   const draftKey = `pmb_umum_draft_${patientId}`;
+  const draftRestored = useIsDraftRestored(draftKey, UMUM_DRAFT_VERSION);
+  const isLoadedRef = useRef(false);
 
-  const [draftRestored, setDraftRestored] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const saved = localStorage.getItem(draftKey);
-      if (!saved) return false;
-      const parsed = JSON.parse(saved);
-      return parsed?.version === UMUM_DRAFT_VERSION && !!parsed?.formValues;
-    } catch {
-      return false;
-    }
-  });
-
+  // Pulihkan draf ke form sekali saat mount
   useEffect(() => {
     try {
       const saved = localStorage.getItem(draftKey);
@@ -44,17 +36,19 @@ export function useUmumDraft({
         ) {
           reset(parsed.formValues);
         } else {
-          localStorage.removeItem(draftKey);
+          dismissDraft(draftKey);
         }
       }
     } catch {
-      // ignore
+      dismissDraft(draftKey);
+    } finally {
+      isLoadedRef.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftKey]);
+  }, [draftKey, reset]);
 
+  // Simpan otomatis ke localStorage saat isian berubah setelah mount
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!isLoadedRef.current) return;
     try {
       const payload = {
         version: UMUM_DRAFT_VERSION,
@@ -68,12 +62,7 @@ export function useUmumDraft({
   }, [draftKey, formValues]);
 
   const clearDraft = () => {
-    try {
-      localStorage.removeItem(draftKey);
-      setDraftRestored(false);
-    } catch {
-      // ignore
-    }
+    dismissDraft(draftKey);
   };
 
   return {

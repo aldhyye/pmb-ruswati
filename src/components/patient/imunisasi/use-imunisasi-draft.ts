@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { UseFormReset } from "react-hook-form";
 import type { ImmunizationVisitInput } from "./types";
+import { useIsDraftRestored, dismissDraft } from "@/lib/draft";
 
 export const IMUNISASI_DRAFT_VERSION = 1;
 
@@ -18,18 +19,8 @@ export function useImunisasiDraft({
   reset,
 }: UseImunisasiDraftProps) {
   const draftKey = `pmb_imunisasi_draft_${patientId}`;
-
-  const [draftRestored, setDraftRestored] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const saved = localStorage.getItem(`pmb_imunisasi_draft_${patientId}`);
-      if (!saved) return false;
-      const parsed = JSON.parse(saved);
-      return parsed?.version === IMUNISASI_DRAFT_VERSION && !!parsed?.formValues;
-    } catch {
-      return false;
-    }
-  });
+  const draftRestored = useIsDraftRestored(draftKey, IMUNISASI_DRAFT_VERSION);
+  const isLoadedRef = useRef(false);
 
   // Pulihkan data draf saat komponen mount
   useEffect(() => {
@@ -45,18 +36,19 @@ export function useImunisasiDraft({
         ) {
           reset(parsed.formValues);
         } else {
-          localStorage.removeItem(draftKey);
+          dismissDraft(draftKey);
         }
       }
     } catch {
-      // ignore
+      dismissDraft(draftKey);
+    } finally {
+      isLoadedRef.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftKey]);
+  }, [draftKey, reset]);
 
-  // Simpan berkala ke localStorage
+  // Simpan berkala ke localStorage setelah draf awal dicek
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!isLoadedRef.current) return;
     try {
       const payload = {
         version: IMUNISASI_DRAFT_VERSION,
@@ -70,12 +62,7 @@ export function useImunisasiDraft({
   }, [draftKey, formValues]);
 
   const clearDraft = () => {
-    try {
-      localStorage.removeItem(draftKey);
-      setDraftRestored(false);
-    } catch {
-      // ignore
-    }
+    dismissDraft(draftKey);
   };
 
   return {
