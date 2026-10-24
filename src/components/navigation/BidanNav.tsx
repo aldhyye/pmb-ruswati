@@ -32,10 +32,9 @@ const navItems: NavItem[] = [
     icon: Users,
   },
   {
-    label: "Jadwal",
-    href: "#",
+    label: "Kunjungan",
+    href: "/bidan/kunjungan",
     icon: Calendar,
-    disabled: true,
   },
   {
     label: "Obat",

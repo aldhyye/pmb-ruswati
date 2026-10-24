@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
-import { Users, Pill, ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Users, Pill, Calendar, ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { getMedicineStockSummary } from "@/lib/queries/obat";
+import { getKunjunganHariIni } from "@/lib/queries/kunjungan";
+import { getTodayJakartaYmd } from "@/lib/periode";
+import { KunjunganHariIniSection } from "./_components/kunjungan-hari-ini";
 
 export const metadata = { title: "Beranda Bidan" };
 
 export default async function BidanPage() {
   const { user } = await requireBidan();
-  const stockSummary = await getMedicineStockSummary();
+  const todayYmd = getTodayJakartaYmd();
+
+  const [stockSummary, kunjunganHariIni] = await Promise.all([
+    getMedicineStockSummary(),
+    getKunjunganHariIni(5),
+  ]);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
@@ -23,6 +31,13 @@ export default async function BidanPage() {
           Masuk sebagai <span className="font-medium text-ink">{user.email}</span>
         </p>
       </div>
+
+      {/* Kunjungan Hari Ini */}
+      <KunjunganHariIniSection
+        total={kunjunganHariIni.totalHariIni}
+        items={kunjunganHariIni.items}
+        todayYmd={todayYmd}
+      />
 
       {/* Kartu Peringatan Stok Data Nyata */}
       <div className="bg-card border border-line rounded-lg p-5 space-y-3">
@@ -55,7 +70,7 @@ export default async function BidanPage() {
 
           <Link
             href="/bidan/obat"
-            className="text-xs font-medium text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
+            className="text-xs font-medium text-teal-700 hover:text-teal-800 inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
           >
             Lihat semua
             <ArrowRight size={14} aria-hidden />
@@ -103,27 +118,51 @@ export default async function BidanPage() {
       {/* Pintasan Cepat Layanan Utama */}
       <div>
         <h2 className="text-base font-semibold text-ink mb-3">Layanan Utama</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link
             href="/bidan/pasien"
             className="flex items-center justify-between p-5 bg-card border border-line rounded-lg hover:border-teal-700 transition-colors group focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-md bg-teal-50 flex items-center justify-center text-teal-700">
-                <Users size={24} aria-hidden />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-md bg-teal-50 flex items-center justify-center text-teal-700 shrink-0">
+                <Users size={22} aria-hidden />
               </div>
               <div>
                 <p className="font-semibold text-ink group-hover:text-teal-700 transition-colors">
                   Data Pasien
                 </p>
                 <p className="text-xs text-ink-2 mt-0.5">
-                  Kelola rekam data pasien dan riwayat
+                  Rekam data pasien
                 </p>
               </div>
             </div>
             <ArrowRight
-              size={18}
-              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all"
+              size={16}
+              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all shrink-0"
+              aria-hidden
+            />
+          </Link>
+
+          <Link
+            href="/bidan/kunjungan"
+            className="flex items-center justify-between p-5 bg-card border border-line rounded-lg hover:border-teal-700 transition-colors group focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-md bg-teal-50 flex items-center justify-center text-teal-700 shrink-0">
+                <Calendar size={22} aria-hidden />
+              </div>
+              <div>
+                <p className="font-semibold text-ink group-hover:text-teal-700 transition-colors">
+                  Kunjungan
+                </p>
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Register pelayanan
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              size={16}
+              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all shrink-0"
               aria-hidden
             />
           </Link>
@@ -132,22 +171,22 @@ export default async function BidanPage() {
             href="/bidan/obat"
             className="flex items-center justify-between p-5 bg-card border border-line rounded-lg hover:border-teal-700 transition-colors group focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-md bg-teal-50 flex items-center justify-center text-teal-700">
-                <Pill size={24} aria-hidden />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-md bg-teal-50 flex items-center justify-center text-teal-700 shrink-0">
+                <Pill size={22} aria-hidden />
               </div>
               <div>
                 <p className="font-semibold text-ink group-hover:text-teal-700 transition-colors">
                   Inventaris Obat
                 </p>
                 <p className="text-xs text-ink-2 mt-0.5">
-                  Kelola stok, batch, dan kedaluwarsa
+                  Stok & batch obat
                 </p>
               </div>
             </div>
             <ArrowRight
-              size={18}
-              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all"
+              size={16}
+              className="text-ink-2 group-hover:text-teal-700 group-hover:translate-x-1 transition-all shrink-0"
               aria-hidden
             />
           </Link>

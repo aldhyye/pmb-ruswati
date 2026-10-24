@@ -126,3 +126,17 @@ export function formatDateForInput(date: Date | string): string {
   const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/**
+ * Format jam dan menit dalam zona waktu Asia/Jakarta (WIB): "14:30 WIB"
+ */
+export function formatJamWib(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const formatted = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }).format(d).replace(".", ":");
+  return `${formatted} WIB`;
+}
