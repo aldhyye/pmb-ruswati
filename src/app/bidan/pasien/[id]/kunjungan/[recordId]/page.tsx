@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatTanggal, formatRm } from "@/lib/format";
+import { formatTanggal } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 import { Badge } from "@/components/ui/Badge";
 import { ArrowLeft, HeartPulse, Syringe, ShieldCheck, Stethoscope } from "lucide-react";
 import { VisitDetailAnc } from "./_components/visit-detail-anc";
@@ -92,7 +93,7 @@ export default async function VisitDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
-              {formatRm(record.patient.rmSeq)}
+              {formatNomorRm(record.patient.rmSeq)}
             </span>
             <span className="text-xs font-medium text-ink-2">Pasien:</span>
             <span className="text-xs font-semibold text-ink">{record.patient.nama}</span>

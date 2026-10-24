@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { formatRm, formatUmur, formatTanggal, hitungUsiaTahun } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
+import { formatUmur, formatTanggal, hitungUsiaTahun } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { GpaBadge } from "@/components/patient/GpaBadge";
 import type { GpaResult } from "@/lib/gpa";
@@ -53,7 +54,7 @@ export function PatientHeader({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
-                  {formatRm(rmSeq)}
+                  {formatNomorRm(rmSeq)}
                 </span>
                 {userId ? (
                   <Badge variant="success" icon={<UserCheck size={12} />}>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
 import { ShieldCheck, AlertCircle } from "lucide-react";
-import { formatRm } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 import {
   DAFTAR_METODE_KB,
   STATUS_AKSEPTOR_OPTIONS,
@@ -64,7 +64,7 @@ export function KbStatusMetodeSection({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
-              {formatRm(patient.rmSeq)}
+              {formatNomorRm(patient.rmSeq)}
             </span>
             <h2 className="text-base font-semibold text-ink">{patient.nama}</h2>
           </div>

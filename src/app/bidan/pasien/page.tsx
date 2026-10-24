@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { parseRmQuery } from "@/lib/format";
+import { parseSearchRm } from "@/lib/nomor-rm";
 import { SearchField } from "@/components/ui/SearchField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { UserPlus, Users, SearchX } from "lucide-react";
@@ -28,7 +28,7 @@ export default async function PasienListPage({
   const skip = (currentPage - 1) * pageSize;
 
   // 2. Filter pencarian
-  const rmSeqNum = q ? parseRmQuery(q) : null;
+  const rmSeqNum = q ? parseSearchRm(q) : null;
   const where = q
     ? {
         aktif: true,

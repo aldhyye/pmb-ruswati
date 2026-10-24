@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { formatRm, formatUmur } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
+import { formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { UserCheck, UserX, ChevronRight } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
               className="hover:bg-sunken/50 transition-colors group"
             >
               <td className="px-4 py-3.5 font-semibold text-teal-700 tabular-nums">
-                {formatRm(p.rmSeq)}
+                {formatNomorRm(p.rmSeq)}
               </td>
               <td className="px-4 py-3.5 font-medium text-ink">
                 <Link

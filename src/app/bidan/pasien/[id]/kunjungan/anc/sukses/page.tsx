@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatRm, formatTanggal } from "@/lib/format";
+import { formatTanggal } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
 import { formatStatusTd } from "@/lib/td";
 import { CheckCircle2, ArrowRight, Calendar, Baby, Activity, AlertTriangle } from "lucide-react";
@@ -66,7 +67,7 @@ export default async function AncSuccessPage({
         {/* Judul & Pasien */}
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            {formatRm(patient.rmSeq)} • {patient.nama}
+            {formatNomorRm(patient.rmSeq)} • {patient.nama}
           </p>
           <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
             Pemeriksaan ANC Tersimpan

@@ -3,26 +3,23 @@
  * Mengikuti pedoman bahasa Indonesia dan angka tabular.
  */
 
+import { formatNomorRm, parseSearchRm } from "./nomor-rm";
+
+export { formatNomorRm, parseSearchRm };
+
 /**
- * Format nomor urut rekam medis menjadi format resmi PMB Ruswati: RM-000123
+ * Format nomor urut rekam medis menjadi format resmi: "00-00-01"
  */
 export function formatRm(rmSeq: number): string {
-  return `RM-${String(rmSeq).padStart(6, "0")}`;
+  return formatNomorRm(rmSeq);
 }
 
 /**
  * Parsing input pencarian apakah menyerupai nomor RM.
- * Menangani input seperti "RM-000123", "RM-123", "rm123", atau angka murni "123".
- * Mengembalikan angka seq jika valid, atau null jika bukan.
+ * Menangani input seperti "1234", "001234", "00-12-34", atau "RM-00-12-34".
  */
 export function parseRmQuery(query: string): number | null {
-  const clean = query.trim().toUpperCase();
-  const rmMatch = clean.match(/^(?:RM-?|RM\s*)?(\d+)$/);
-  if (rmMatch && rmMatch[1]) {
-    const num = parseInt(rmMatch[1], 10);
-    return isNaN(num) ? null : num;
-  }
-  return null;
+  return parseSearchRm(query);
 }
 
 /**

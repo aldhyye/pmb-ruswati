@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { formatRm, formatUmur } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
+import { formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { UserCheck, UserX, ChevronRight } from "lucide-react";
 import type { PatientListItem } from "./patient-table-desktop";
@@ -24,7 +25,7 @@ export function PatientListMobile({ patients }: PatientListMobileProps) {
             </p>
             <p className="text-xs text-ink-2 tabular-nums mt-0.5">
               <span className="font-medium text-teal-700">
-                {formatRm(p.rmSeq)}
+                {formatNomorRm(p.rmSeq)}
               </span>{" "}
               • {formatUmur(p.tanggalLahir)}
               {p.namaOrangTua ? ` • Ortu: ${p.namaOrangTua}` : ""}

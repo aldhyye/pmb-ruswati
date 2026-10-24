@@ -1,6 +1,6 @@
 import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { GeneralVisitInput } from "./types";
-import { formatRm } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 
 interface PatientInfo {
   id: string;
@@ -28,7 +28,7 @@ export function UmumHeader({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
-              {formatRm(patient.rmSeq)}
+              {formatNomorRm(patient.rmSeq)}
             </span>
             <h2 className="text-base font-semibold text-ink">{patient.nama}</h2>
           </div>

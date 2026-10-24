@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatRm } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 import {
   bolehAnc,
   bolehImunisasi,
@@ -139,7 +139,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
       <div className="bg-card border border-line rounded-lg p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
-            {formatRm(patient.rmSeq)}
+            {formatNomorRm(patient.rmSeq)}
           </span>
           <span className="text-xs font-medium text-ink-2">Pasien:</span>
           <span className="text-xs font-semibold text-ink">{patient.nama}</span>

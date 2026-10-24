@@ -18,7 +18,7 @@ interface SearchFieldProps {
  * - Target sentuh min 48px, cincin fokus teal-700
  */
 export function SearchField({
-  placeholder = "Cari nama atau No. RM (mis. RM-000123)...",
+  placeholder = "Cari nama atau No. RM (mis. 00-00-01)...",
   className = "",
   defaultValue = "",
 }: SearchFieldProps) {

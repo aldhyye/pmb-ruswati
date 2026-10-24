@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { AlertTriangle, ExternalLink } from "lucide-react";
-import { formatRm } from "@/lib/format";
+import { formatNomorRm } from "@/lib/nomor-rm";
 
 interface DuplicateWarningData {
   id: string;
@@ -38,7 +38,7 @@ export function DuplicatePatientAlert({
             </span>{" "}
             (No. RM:{" "}
             <span className="font-semibold text-teal-700">
-              {formatRm(duplicateWarning.rmSeq)}
+              {formatNomorRm(duplicateWarning.rmSeq)}
             </span>
             ).
           </p>
