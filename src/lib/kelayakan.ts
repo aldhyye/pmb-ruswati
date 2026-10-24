@@ -1,6 +1,8 @@
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
 export const MIN_UMUR_ANC = 10;
+export const MAX_UMUR_IMUNISASI = 12;
+export const MIN_UMUR_KB = 15;
 
 export interface PasienKelayakanInput {
   jenisKelamin: string;
@@ -45,4 +47,33 @@ export function bolehAnc(
   }
   const umur = hitungUmurTahun(pasien.tanggalLahir, hariIniJakarta);
   return umur >= MIN_UMUR_ANC;
+}
+
+/**
+ * Fungsi murni untuk mengecek apakah pasien berhak/layak mendapatkan layanan Imunisasi:
+ * - umur < MAX_UMUR_IMUNISASI (bawaan 12 tahun)
+ * - semua jenis kelamin
+ */
+export function bolehImunisasi(
+  pasien: { tanggalLahir: Date | string },
+  hariIniJakarta?: string,
+): boolean {
+  const umur = hitungUmurTahun(pasien.tanggalLahir, hariIniJakarta);
+  return umur < MAX_UMUR_IMUNISASI;
+}
+
+/**
+ * Fungsi murni untuk mengecek apakah pasien berhak/layak mendapatkan layanan KB:
+ * - jenisKelamin harus PEREMPUAN
+ * - umur >= MIN_UMUR_KB (bawaan 15 tahun)
+ */
+export function bolehKb(
+  pasien: PasienKelayakanInput,
+  hariIniJakarta?: string,
+): boolean {
+  if (pasien.jenisKelamin !== "PEREMPUAN") {
+    return false;
+  }
+  const umur = hitungUmurTahun(pasien.tanggalLahir, hariIniJakarta);
+  return umur >= MIN_UMUR_KB;
 }

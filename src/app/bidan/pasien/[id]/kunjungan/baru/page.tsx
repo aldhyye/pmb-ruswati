@@ -3,7 +3,14 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRm } from "@/lib/format";
-import { bolehAnc, MIN_UMUR_ANC } from "@/lib/kelayakan";
+import {
+  bolehAnc,
+  bolehImunisasi,
+  bolehKb,
+  MIN_UMUR_ANC,
+  MAX_UMUR_IMUNISASI,
+  MIN_UMUR_KB,
+} from "@/lib/kelayakan";
 import {
   ArrowLeft,
   HeartPulse,
@@ -46,6 +53,13 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
     jenisKelamin: patient.jenisKelamin,
     tanggalLahir: patient.tanggalLahir,
   });
+  const eligibleImunisasi = bolehImunisasi({
+    tanggalLahir: patient.tanggalLahir,
+  });
+  const eligibleKb = bolehKb({
+    jenisKelamin: patient.jenisKelamin,
+    tanggalLahir: patient.tanggalLahir,
+  });
 
   const layananList = [
     // Pasien LAKI_LAKI: opsi ANC TIDAK ditampilkan
@@ -70,28 +84,42 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
       id: "imunisasi",
       nama: "Imunisasi Bayi / Anak",
       deskripsi:
-        "Pencatatan jenis vaksin, berat/tinggi badan, dan riwayat imunisasi dasar lengkap.",
+        "Pencatatan jenis vaksin, berat/tinggi badan, dan pemantauan tumbuh kembang anak.",
       icon: Syringe,
-      aktif: false,
-      badgeLabel: "Segera",
+      aktif: eligibleImunisasi,
+      href: eligibleImunisasi ? `/bidan/pasien/${patient.id}/kunjungan/imunisasi` : undefined,
+      badgeLabel: eligibleImunisasi ? "Tersedia" : "Tidak Memenuhi Syarat",
+      alasanNonaktif: !eligibleImunisasi
+        ? `Layanan imunisasi ditujukan untuk bayi dan anak usia di bawah ${MAX_UMUR_IMUNISASI} tahun.`
+        : undefined,
     },
-    {
-      id: "kb",
-      nama: "Keluarga Berencana (KB)",
-      deskripsi:
-        "Pelayanan kontrasepsi, suntik, pil, implan, dan jadwal kunjungan ulang.",
-      icon: ShieldCheck,
-      aktif: false,
-      badgeLabel: "Segera",
-    },
+    // Pasien LAKI_LAKI: opsi KB TIDAK ditampilkan (seperti ANC)
+    ...(!isLaki
+      ? [
+          {
+            id: "kb",
+            nama: "Keluarga Berencana (KB)",
+            deskripsi:
+              "Pelayanan kontrasepsi suntik, pil, implan, IUD, dan jadwal kunjungan ulang.",
+            icon: ShieldCheck,
+            aktif: eligibleKb,
+            href: eligibleKb ? `/bidan/pasien/${patient.id}/kunjungan/kb` : undefined,
+            badgeLabel: eligibleKb ? "Tersedia" : "Tidak Memenuhi Syarat",
+            alasanNonaktif: !eligibleKb
+              ? `Kunjungan KB tersedia untuk pasien perempuan usia ${MIN_UMUR_KB} tahun ke atas. Periksa tanggal lahir bila salah.`
+              : undefined,
+          },
+        ]
+      : []),
     {
       id: "umum",
       nama: "Pemeriksaan Umum",
       deskripsi:
-        "Keluhan kesehatan umum, pengobatan dasar, atau rujukan fasilitas kesehatan.",
+        "Keluhan kesehatan umum, pemeriksaan tanda vital, diagnosis, dan terapi obat.",
       icon: Stethoscope,
-      aktif: false,
-      badgeLabel: "Segera",
+      aktif: true,
+      href: `/bidan/pasien/${patient.id}/kunjungan/umum`,
+      badgeLabel: "Tersedia",
     },
   ];
 
