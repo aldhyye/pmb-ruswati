@@ -30,6 +30,7 @@ interface PregnancyHistoryDialogProps {
   patientTahunLahir?: number;
   initialData?: PregnancyHistoryRecordItem | null;
   onSuccess?: (savedRecord: PregnancyHistoryRecordItem) => void;
+  onSaveDraft?: (draftRecord: PregnancyHistoryRecordItem) => void;
 }
 
 export function PregnancyHistoryDialog({
@@ -39,6 +40,7 @@ export function PregnancyHistoryDialog({
   patientTahunLahir,
   initialData,
   onSuccess,
+  onSaveDraft,
 }: PregnancyHistoryDialogProps) {
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<PregnancyHistoryActionState>({});
@@ -102,6 +104,28 @@ export function PregnancyHistoryDialog({
   if (!isOpen) return null;
 
   const onSubmit = (data: PregnancyHistoryInput) => {
+    if (onSaveDraft) {
+      const draftRecord: PregnancyHistoryRecordItem = {
+        id: initialData?.id || crypto.randomUUID(),
+        patientId,
+        tahun: parseInt(data.tahun, 10),
+        hasil: data.hasil,
+        usiaKehamilanMinggu: data.usiaKehamilanMinggu
+          ? parseInt(data.usiaKehamilanMinggu, 10)
+          : null,
+        kembar: Boolean(data.kembar),
+        beratLahirGram: data.beratLahirGram
+          ? parseInt(data.beratLahirGram, 10)
+          : null,
+        caraPersalinan: data.caraPersalinan || null,
+        penolong: data.penolong || null,
+        masalah: data.masalah || null,
+      };
+      onSaveDraft(draftRecord);
+      onClose();
+      return;
+    }
+
     startTransition(async () => {
       const formData = new FormData();
       formData.set("tahun", data.tahun);

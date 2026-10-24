@@ -40,8 +40,8 @@ export default async function AncPage({ params }: PageProps) {
     notFound();
   }
 
-  // Ambil riwayat kehamilan dan ANC terakhir
-  const [lastAnc, pregnancyHistories] = await Promise.all([
+  // Ambil riwayat kehamilan, ANC terakhir, dan cek apakah ini kunjungan ANC pertama
+  const [lastAnc, pregnancyHistories, ancCount] = await Promise.all([
     prisma.ancRecord.findFirst({
       where: {
         record: {
@@ -64,7 +64,15 @@ export default async function AncPage({ params }: PageProps) {
       where: { patientId: id },
       orderBy: { tahun: "asc" },
     }),
+    prisma.medicalRecord.count({
+      where: {
+        patientId: id,
+        jenis: "ANC",
+      },
+    }),
   ]);
+
+  const isFirstAnc = ancCount === 0;
 
   const lastHpht = lastAnc ? formatUtcToYmd(lastAnc.hpht) : null;
   const lastTb =
@@ -83,6 +91,7 @@ export default async function AncPage({ params }: PageProps) {
         lastHpht={lastHpht}
         lastTb={lastTb}
         lastStatusTd={lastStatusTd}
+        isFirstAnc={isFirstAnc}
         initialPregnancyHistories={pregnancyHistories.map((h) => ({
           id: h.id,
           patientId: h.patientId,

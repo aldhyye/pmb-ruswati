@@ -55,6 +55,7 @@ interface AncFormProps {
   lastTb?: number | null;
   lastStatusTd?: StatusTdCode | string | null;
   initialPregnancyHistories?: PregnancyHistoryRecordItem[];
+  isFirstAnc?: boolean;
 }
 
 function subscribeOnline(callback: () => void) {
@@ -82,6 +83,7 @@ export function AncForm({
   lastTb,
   lastStatusTd,
   initialPregnancyHistories = [],
+  isFirstAnc = false,
 }: AncFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const isOnline = React.useSyncExternalStore(
@@ -92,18 +94,61 @@ export function AncForm({
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<AncActionState>({});
 
-  const [pregnancyHistories, setPregnancyHistories] = useState<
-    PregnancyHistoryRecordItem[]
-  >(initialPregnancyHistories);
-  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
-  const [selectedHistory, setSelectedHistory] =
-    useState<PregnancyHistoryRecordItem | null>(null);
-
-  // Status GPA terkini (pasien sedang hamil untuk kunjungan ANC ini)
-  const gpaResult = hitungGpa(pregnancyHistories, true);
-
-  const DRAFT_VERSION = 2;
+  const DRAFT_VERSION = 3;
   const draftKey = `pmb_anc_draft_${patientId}`;
+
+  const savedHistories = initialPregnancyHistories;
+  const [draftHistories, setDraftHistories] = useState<
+    PregnancyHistoryRecordItem[]
+  >(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (
+        parsed?.version === DRAFT_VERSION &&
+        Array.isArray(parsed?.draftHistories)
+      ) {
+        return parsed.draftHistories;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+
+  const [riwayatPilihan, setRiwayatPilihan] = useState<
+    "" | "PERTAMA" | "ADA_RIWAYAT"
+  >(() => {
+    if (savedHistories.length > 0) return "ADA_RIWAYAT";
+    if (typeof window === "undefined") return "";
+    try {
+      const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
+      if (!saved) return "";
+      const parsed = JSON.parse(saved);
+      if (parsed?.version === DRAFT_VERSION && parsed?.riwayatPilihan) {
+        return parsed.riwayatPilihan;
+      }
+    } catch {
+      // ignore
+    }
+    return "";
+  });
+  const [riwayatError, setRiwayatError] = useState<string | null>(null);
+
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
+
+  // Status GPA:
+  // Pada ANC pertama, dihitung dari entri draf (+ riwayat tersimpan), ditambah satu untuk kehamilan yang sedang diperiksa.
+  // Bila "PERTAMA", past entries = 0, gpa = G1 P0 A0.
+  const activeHistories = isFirstAnc
+    ? riwayatPilihan === "PERTAMA"
+      ? []
+      : [...savedHistories, ...draftHistories]
+    : savedHistories;
+  const gpaResult = hitungGpa(activeHistories, true);
+
   const [draftRestored, setDraftRestored] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -188,12 +233,14 @@ export function AncForm({
         JSON.stringify({
           version: DRAFT_VERSION,
           formValues,
+          riwayatPilihan,
+          draftHistories,
         }),
       );
     } catch {
       // Abaikan kuota storage penuh
     }
-  }, [formValues, draftKey]);
+  }, [formValues, draftKey, riwayatPilihan, draftHistories]);
 
   // Validasi ulang HPHT otomatis saat tanggal kunjungan diubah
   useEffect(() => {
@@ -238,10 +285,26 @@ export function AncForm({
 
   const handleNextStep2 = async () => {
     const valid = await trigger(["tinggiFundusCm", "djj", "statusTd"]);
-    if (valid) {
-      setStep(3);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!valid) return;
+
+    if (isFirstAnc) {
+      if (!riwayatPilihan) {
+        setRiwayatError(
+          "Pilih apakah pasien memiliki riwayat kehamilan sebelumnya atau merupakan kehamilan pertama.",
+        );
+        return;
+      }
+      if (riwayatPilihan === "ADA_RIWAYAT" && activeHistories.length === 0) {
+        setRiwayatError(
+          "Tambahkan minimal satu riwayat kehamilan sebelumnya atau pilih kehamilan pertama.",
+        );
+        return;
+      }
     }
+
+    setRiwayatError(null);
+    setStep(3);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleResetDraft = () => {
@@ -261,6 +324,9 @@ export function AncForm({
       tindakan: "",
       catatan: "",
     });
+    setDraftHistories([]);
+    setRiwayatPilihan(savedHistories.length > 0 ? "ADA_RIWAYAT" : "");
+    setRiwayatError(null);
     setDraftRestored(false);
     setStep(1);
   };
@@ -287,6 +353,13 @@ export function AncForm({
       formData.set("hpht", data.hpht);
       if (data.tindakan) formData.set("tindakan", data.tindakan);
       if (data.catatan) formData.set("catatan", data.catatan);
+
+      if (isFirstAnc) {
+        formData.set("riwayatPilihan", riwayatPilihan);
+        if (draftHistories.length > 0) {
+          formData.set("draftHistories", JSON.stringify(draftHistories));
+        }
+      }
 
       const result = await createAncVisitAction(patientId, {}, formData);
       if (result) {
@@ -705,83 +778,269 @@ export function AncForm({
               )}
             </div>
 
-            {/* Ringkasan Riwayat Kehamilan Sebelumnya (n) */}
-
-            <div className="p-4 rounded-md border border-line bg-card space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            {/* ================= Bagian Riwayat Kehamilan ================= */}
+            {isFirstAnc ? (
+              /* ANC Pertama: Bagian WAJIB dengan dua pilihan */
+              <div className="p-4 sm:p-5 rounded-md border border-line bg-card space-y-4 pt-3">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-ink">
-                      Riwayat kehamilan sebelumnya ({pregnancyHistories.length})
+                      Riwayat Kehamilan Sebelumnya <span className="text-danger">*</span>
                     </h3>
-                    <GpaBadge gpa={gpaResult} />
+                    {riwayatPilihan === "ADA_RIWAYAT" && (
+                      <GpaBadge gpa={gpaResult} />
+                    )}
                   </div>
-                  <p className="text-xs text-ink-2">
-                    Catatan kelahiran atau keguguran masa lalu yang tercatat
+                  <p className="text-xs text-ink-2 mt-0.5">
+                    Tentukan apakah kehamilan ini merupakan kehamilan pertama atau pernah hamil sebelumnya.
                   </p>
                 </div>
 
-                <Button
-                  id="anc-tambah-ubah-riwayat-btn"
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setSelectedHistory(null);
-                    setIsHistoryDialogOpen(true);
-                  }}
-                  className="self-start sm:self-auto text-xs"
-                >
-                  <Plus size={14} aria-hidden />
-                  <span>Tambah atau ubah riwayat</span>
-                </Button>
-              </div>
+                {/* Dua Pilihan Radio */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label
+                    className={`flex items-start gap-3 p-3.5 rounded-md border cursor-pointer transition-colors ${
+                      riwayatPilihan === "PERTAMA"
+                        ? "border-teal-700 bg-teal-50"
+                        : "border-line bg-card hover:bg-sunken/40"
+                    } ${savedHistories.length > 0 ? "opacity-60 cursor-not-allowed" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="riwayatPilihan"
+                      value="PERTAMA"
+                      checked={riwayatPilihan === "PERTAMA"}
+                      disabled={savedHistories.length > 0}
+                      onChange={() => {
+                        setRiwayatPilihan("PERTAMA");
+                        setRiwayatError(null);
+                      }}
+                      className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
+                    />
+                    <div>
+                      <p className="text-xs font-semibold text-ink">
+                        Kehamilan pertama (tidak ada riwayat sebelumnya)
+                      </p>
+                      <p className="text-[11px] text-ink-2 mt-0.5">
+                        {savedHistories.length > 0
+                          ? "Dinonaktifkan karena pasien sudah memiliki riwayat tersimpan"
+                          : "Pasien belum pernah melahirkan atau keguguran (G1 P0 A0)"}
+                      </p>
+                    </div>
+                  </label>
 
-              {pregnancyHistories.length === 0 ? (
-                <p className="text-xs text-ink-2 italic pt-1">
-                  Belum ada riwayat kehamilan sebelumnya tercatat.
-                </p>
-              ) : (
-                <div className="divide-y divide-line pt-1 text-xs">
-                  {pregnancyHistories.map((h) => (
-                    <div
-                      key={h.id}
-                      className="py-2 flex items-center justify-between gap-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-ink tabular-nums">
-                          {h.tahun}
-                        </span>
-                        <span className="text-ink-2">•</span>
-                        <span className="font-medium text-ink">
-                          {formatHasilKehamilan(h.hasil)}
-                        </span>
-                        {h.usiaKehamilanMinggu && (
-                          <span className="text-ink-2">
-                            ({h.usiaKehamilanMinggu} minggu)
-                          </span>
-                        )}
-                        {h.kembar && (
-                          <span className="text-teal-700 font-medium">
-                            (Kembar)
-                          </span>
-                        )}
+                  <label
+                    className={`flex items-start gap-3 p-3.5 rounded-md border cursor-pointer transition-colors ${
+                      riwayatPilihan === "ADA_RIWAYAT"
+                        ? "border-teal-700 bg-teal-50"
+                        : "border-line bg-card hover:bg-sunken/40"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="riwayatPilihan"
+                      value="ADA_RIWAYAT"
+                      checked={riwayatPilihan === "ADA_RIWAYAT"}
+                      onChange={() => {
+                        setRiwayatPilihan("ADA_RIWAYAT");
+                        setRiwayatError(null);
+                      }}
+                      className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
+                    />
+                    <div>
+                      <p className="text-xs font-semibold text-ink">
+                        Ada riwayat kehamilan sebelumnya
+                      </p>
+                      <p className="text-[11px] text-ink-2 mt-0.5">
+                        Pernah melahirkan (hidup/mati) atau mengalami keguguran
+                      </p>
+                    </div>
+                  </label>
+                </div>
+
+                {/* Tampilan jika memilih Ada Riwayat */}
+                {riwayatPilihan === "ADA_RIWAYAT" && (
+                  <div className="space-y-3 pt-3 border-t border-line">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs font-semibold text-ink">
+                          Daftar Riwayat ({activeHistories.length})
+                        </p>
+                        <p className="text-[11px] text-ink-2">
+                          Status obstetri saat ini: <strong className="text-ink">{gpaResult.formatted}</strong> (dihitung dari entri + kehamilan saat ini)
+                        </p>
                       </div>
 
-                      <button
+                      <Button
+                        id="anc-tambah-riwayat-draf-btn"
                         type="button"
+                        variant="secondary"
                         onClick={() => {
-                          setSelectedHistory(h);
                           setIsHistoryDialogOpen(true);
                         }}
-                        className="text-teal-700 hover:text-teal-800 font-semibold underline underline-offset-2 p-1"
+                        className="text-xs"
                       >
-                        Ubah
-                      </button>
+                        <Plus size={14} aria-hidden />
+                        <span>Tambah riwayat</span>
+                      </Button>
                     </div>
-                  ))}
+
+                    {activeHistories.length === 0 ? (
+                      <div className="p-3 rounded-md bg-sunken/60 border border-dashed border-line text-xs text-ink-2 text-center">
+                        Belum ada entri riwayat. Klik tombol <strong className="text-ink">Tambah riwayat</strong> untuk mencatat kehamilan lampau.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-line border border-line rounded-md bg-white text-xs overflow-hidden">
+                        {/* Entri Tersimpan Sebelumnya (Baca-Saja) */}
+                        {savedHistories.map((h) => (
+                          <div
+                            key={h.id}
+                            className="p-3 flex items-center justify-between gap-2 bg-sunken/20"
+                          >
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                              <span className="font-bold text-ink tabular-nums">
+                                {h.tahun}
+                              </span>
+                              <span className="text-ink-2">•</span>
+                              <span className="font-medium text-ink">
+                                {formatHasilKehamilan(h.hasil)}
+                              </span>
+                              {h.usiaKehamilanMinggu && (
+                                <span className="text-ink-2">
+                                  ({h.usiaKehamilanMinggu} mg)
+                                </span>
+                              )}
+                              {h.kembar && (
+                                <span className="text-teal-700 font-medium">
+                                  (Kembar)
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] px-2 py-0.5 rounded bg-sunken text-ink-2 border border-line">
+                              Tersimpan (profil)
+                            </span>
+                          </div>
+                        ))}
+
+                        {/* Entri Draf Baru (Bisa Dihapus) */}
+                        {draftHistories.map((h) => (
+                          <div
+                            key={h.id}
+                            className="p-3 flex items-center justify-between gap-2"
+                          >
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                              <span className="font-bold text-ink tabular-nums">
+                                {h.tahun}
+                              </span>
+                              <span className="text-ink-2">•</span>
+                              <span className="font-medium text-ink">
+                                {formatHasilKehamilan(h.hasil)}
+                              </span>
+                              {h.usiaKehamilanMinggu && (
+                                <span className="text-ink-2">
+                                  ({h.usiaKehamilanMinggu} mg)
+                                </span>
+                              )}
+                              {h.kembar && (
+                                <span className="text-teal-700 font-medium">
+                                  (Kembar)
+                                </span>
+                              )}
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-medium border border-teal-700/20">
+                                Draf baru
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDraftHistories((prev) =>
+                                  prev.filter((d) => d.id !== h.id),
+                                );
+                              }}
+                              className="text-xs text-danger hover:underline font-medium p-1 cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Pesan Kesalahan Bagian Riwayat */}
+                {riwayatError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-md border border-danger/40 bg-danger-bg text-danger text-xs flex items-center gap-2"
+                  >
+                    <AlertCircle size={15} className="shrink-0" aria-hidden />
+                    <span>{riwayatError}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* ANC Kedua dan Seterusnya: Ringkasan Baca-Saja */
+              <div className="p-4 sm:p-5 rounded-md border border-line bg-card space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-ink">
+                      Riwayat kehamilan sebelumnya: {gpaResult.formatted}
+                    </h3>
+                    <GpaBadge gpa={gpaResult} />
+                  </div>
                 </div>
-              )}
-            </div>
+
+                {savedHistories.length === 0 ? (
+                  <p className="text-xs text-ink-2 italic">
+                    Tidak ada catatan riwayat kehamilan sebelumnya.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-line border border-line rounded-md bg-white text-xs">
+                    {savedHistories.map((h) => (
+                      <li
+                        key={h.id}
+                        className="p-2.5 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-ink tabular-nums">
+                            {h.tahun}:
+                          </span>
+                          <span className="text-ink">
+                            {formatHasilKehamilan(h.hasil)}
+                          </span>
+                          {h.usiaKehamilanMinggu && (
+                            <span className="text-ink-2">
+                              ({h.usiaKehamilanMinggu} minggu)
+                            </span>
+                          )}
+                          {h.kembar && (
+                            <span className="text-teal-700 font-medium">
+                              (Kembar)
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="pt-2">
+                  <a
+                    href={`/bidan/pasien/${patientId}?tab=kehamilan`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2"
+                  >
+                    <span>Ubah riwayat lewat tab Riwayat kehamilan di profil pasien</span>
+                    <span className="text-[11px] text-ink-2 no-underline">
+                      (buka di tab baru)
+                    </span>
+                  </a>
+                </div>
+              </div>
+            )}
 
             {/* Tombol Navigasi Langkah 2 */}
             <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
@@ -873,6 +1132,19 @@ export function AncForm({
                   unit={formValues.tanggalKunjungan ? formatTanggal(formValues.tanggalKunjungan).split(" ").slice(1).join(" ") : undefined}
                   icon={<Calendar size={16} />}
                 />
+                <ValueTile
+                  label="Riwayat Kehamilan"
+                  value={
+                    isFirstAnc && riwayatPilihan === "PERTAMA"
+                      ? "G1 P0 A0"
+                      : gpaResult.formatted
+                  }
+                  subtext={
+                    isFirstAnc && riwayatPilihan === "PERTAMA"
+                      ? "Kehamilan pertama"
+                      : `${activeHistories.length} riwayat lampau`
+                  }
+                />
               </div>
 
               {/* Diagnosis Risiko KEK bila LILA < 23.5 */}
@@ -960,21 +1232,17 @@ export function AncForm({
         )}
       </form>
 
-      {/* Modal Dialog Tambah/Ubah Riwayat Kehamilan */}
+      {/* Modal Dialog Tambah Riwayat Kehamilan (Draft mode) */}
       <PregnancyHistoryDialog
         isOpen={isHistoryDialogOpen}
         onClose={() => setIsHistoryDialogOpen(false)}
         patientId={patientId}
         patientTahunLahir={patientTahunLahir}
-        initialData={selectedHistory}
-        onSuccess={(saved) => {
-          setPregnancyHistories((prev) => {
-            const exists = prev.some((h) => h.id === saved.id);
-            const updated = exists
-              ? prev.map((h) => (h.id === saved.id ? saved : h))
-              : [...prev, saved];
-            return updated.sort((a, b) => a.tahun - b.tahun);
-          });
+        onSaveDraft={(newDraft) => {
+          setDraftHistories((prev) =>
+            [...prev, newDraft].sort((a, b) => a.tahun - b.tahun),
+          );
+          setRiwayatError(null);
         }}
       />
     </div>
