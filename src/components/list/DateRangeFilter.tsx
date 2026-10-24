@@ -8,6 +8,7 @@ import { Calendar } from "lucide-react";
 interface DateRangeFilterProps {
   currentDari?: string;
   currentSampai?: string;
+  defaultPreset?: PresetPeriode;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ const PRESETS: { id: PresetPeriode; label: string }[] = [
 export function DateRangeFilter({
   currentDari = "",
   currentSampai = "",
+  defaultPreset,
   className = "",
 }: DateRangeFilterProps) {
   const router = useRouter();
@@ -31,13 +33,18 @@ export function DateRangeFilter({
 
   const today = getTodayJakartaYmd();
 
+  // Ambil dari searchParams jika prop tidak diisi
+  const dariVal = currentDari || searchParams.get("dari") || "";
+  const sampaiVal = currentSampai || searchParams.get("sampai") || "";
+
   // Deteksi preset aktif
-  const activePreset = PRESETS.find((p) => {
+  const detectedPreset = PRESETS.find((p) => {
     const range = presetPeriode(p.id, today);
-    return range.dari === currentDari && range.sampai === currentSampai;
+    return range.dari === dariVal && range.sampai === sampaiVal;
   })?.id;
 
-  const isCustom = !activePreset && (Boolean(currentDari) || Boolean(currentSampai));
+  const activePreset = detectedPreset || (!dariVal && !sampaiVal ? defaultPreset : undefined);
+  const isCustom = !activePreset && (Boolean(dariVal) || Boolean(sampaiVal));
 
   const applyRange = (dari?: string, sampai?: string) => {
     const params = new URLSearchParams(searchParams.toString());

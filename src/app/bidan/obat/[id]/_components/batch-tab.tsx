@@ -85,7 +85,7 @@ export function BatchTab({
             {batches.map((batch, idx) => {
               const expStatus = statusKedaluwarsa(batch.kedaluwarsa);
               const isHabis = batch.jumlahSisa <= 0;
-              const nomorUrut = (paginasi.halaman - 1) * paginasi.ukuran + idx + 1;
+              const nomorUrut = (paginasi.halaman - 1) * paginasi.take + idx + 1;
 
               return (
                 <div

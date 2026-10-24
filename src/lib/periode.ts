@@ -4,6 +4,8 @@
 
 import { parsePureUtcDate, getTodayJakartaYmd, formatUtcToYmd } from "@/lib/pregnancy";
 
+export { getTodayJakartaYmd, parsePureUtcDate, formatUtcToYmd };
+
 export type PresetPeriode =
   | "hari-ini"
   | "7-hari"

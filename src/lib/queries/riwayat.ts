@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, type PaginasiResult } from "@/lib/paginasi";
 import { rentangTanggalMurni } from "@/lib/periode";
 import type { TimelineRecordItem } from "@/components/patient/timeline/types";
 import { serializePatientRecords } from "@/app/bidan/pasien/[id]/_components/record-serializer";
@@ -190,11 +190,13 @@ export async function getPatientRecordsHistory({
  */
 export async function getPatientGrowthHistory(
   patientId: string,
-  halaman = 1,
-  ukuran = 10,
+  halaman: number | string = 1,
+  ukuran: number | string = 10,
   dari?: string,
   sampai?: string,
 ) {
+  const pageNum = parseHalaman(halaman);
+  const pageSize = parseUkuran(ukuran, 10);
   const tanggalFilter = rentangTanggalMurni(dari, sampai);
 
   const whereClause = {
@@ -216,8 +218,8 @@ export async function getPatientGrowthHistory(
     prisma.medicalRecord.findMany({
       where: whereClause,
       orderBy: { tanggal: "desc" },
-      skip: (hitungPaginasi({ total: 1, halaman, ukuran }).halaman - 1) * 10,
-      take: 10,
+      skip: (pageNum - 1) * pageSize,
+      take: pageSize,
       select: {
         id: true,
         tanggal: true,

@@ -5,6 +5,7 @@ import { FolderOpen, RotateCcw } from "lucide-react";
 
 interface EmptyStateProps {
   pesan?: string;
+  message?: string;
   subpesan?: string;
   onReset?: () => void;
   resetUrl?: string;
@@ -12,12 +13,14 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  pesan = "Tidak ada data pada periode ini.",
+  pesan,
+  message,
   subpesan = "Coba ubah rentang tanggal atau kata kunci pencarian Anda.",
   onReset,
   resetUrl,
   className = "",
 }: EmptyStateProps) {
+  const teksPesan = pesan || message || "Tidak ada data pada periode ini.";
   const router = useRouter();
   const pathname = usePathname();
 
@@ -40,7 +43,7 @@ export function EmptyState({
       </div>
 
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-ink">{pesan}</p>
+        <p className="text-sm font-semibold text-ink">{teksPesan}</p>
         {subpesan && <p className="text-xs text-ink-2 max-w-sm">{subpesan}</p>}
       </div>
 
