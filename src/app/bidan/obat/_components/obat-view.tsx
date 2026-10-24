@@ -84,7 +84,7 @@ export function ObatView({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/bidan/obat/pergerakan"
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
           >
             <ArrowUpDown size={15} aria-hidden />
             <span>Riwayat Pergerakan</span>

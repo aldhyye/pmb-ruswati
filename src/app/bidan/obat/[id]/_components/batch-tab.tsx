@@ -60,7 +60,7 @@ export function BatchTab({
           </p>
         </div>
 
-        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs font-medium text-ink min-h-[44px]">
+        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs font-medium text-ink min-h-11">
           <input
             type="checkbox"
             checked={habis}

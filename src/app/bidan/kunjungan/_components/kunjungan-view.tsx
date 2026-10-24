@@ -78,7 +78,7 @@ export function KunjunganView({ data }: KunjunganViewProps) {
           {/* Kolom Pencarian Nama atau RM */}
           <form
             onSubmit={handleSearchSubmit}
-            className="relative flex-1 min-w-[240px]"
+            className="relative flex-1 min-w-60"
           >
             <Search
               size={16}

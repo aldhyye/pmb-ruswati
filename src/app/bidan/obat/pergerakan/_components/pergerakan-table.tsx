@@ -164,7 +164,7 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
                 <div className="pt-1.5 border-t border-line">
                   <Link
                     href={`/bidan/pasien/${patient.id}/kunjungan/${record.id}`}
-                    className="min-h-[44px] flex items-center gap-1.5 text-xs text-teal-700 font-semibold"
+                    className="min-h-11 flex items-center gap-1.5 text-xs text-teal-700 font-semibold"
                   >
                     <User size={14} aria-hidden />
                     <span>

@@ -94,7 +94,7 @@ export function PergerakanView({ data }: PergerakanViewProps) {
         <FilterBar activeCount={activeCount} onReset={handleReset}>
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 w-full">
             {/* Form Pencarian Obat */}
-            <form onSubmit={handleSearchSubmit} className="relative min-w-[200px]">
+            <form onSubmit={handleSearchSubmit} className="relative min-w-50">
               <Search
                 size={16}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2 pointer-events-none"
@@ -144,7 +144,7 @@ export function PergerakanView({ data }: PergerakanViewProps) {
         <a
           href={csvDownloadUrl}
           download
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <Download size={15} aria-hidden />
           <span>Unduh CSV</span>

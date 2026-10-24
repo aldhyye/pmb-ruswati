@@ -52,7 +52,7 @@ export function KunjunganListMobile({ items }: KunjunganListMobileProps) {
           <div className="pt-1 border-t border-line">
             <Link
               href={`/bidan/pasien/${item.patientId}/kunjungan/${item.id}`}
-              className="w-full min-h-[48px] flex items-center justify-between text-xs font-medium text-teal-700 hover:text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-md"
+              className="w-full min-h-12 flex items-center justify-between text-xs font-medium text-teal-700 hover:text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-md"
             >
               <span>Lihat Detail Kunjungan</span>
               <ChevronRight size={16} aria-hidden />
