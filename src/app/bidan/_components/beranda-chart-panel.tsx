@@ -67,7 +67,7 @@ export function BerandaChartPanel({ days }: BerandaChartPanelProps) {
       <div className="w-full overflow-x-auto">
         <svg
           viewBox="0 0 700 200"
-          className="w-full h-48 sm:h-56 min-w-[500px]"
+          className="w-full h-48 sm:h-56 min-w-125"
           aria-label={`Diagram batang kunjungan 7 hari terakhir. ${summaryText}`}
           role="img"
         >

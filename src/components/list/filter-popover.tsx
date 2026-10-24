@@ -77,7 +77,7 @@ export function FilterPopover({
             : "border-line bg-card text-ink hover:bg-sunken"
         }`}
       >
-        <span className="truncate max-w-[200px]">
+        <span className="truncate max-w-50">
           <span className="text-ink-2 font-normal mr-1">{label}:</span>
           <span className="font-semibold text-ink">{value}</span>
         </span>
