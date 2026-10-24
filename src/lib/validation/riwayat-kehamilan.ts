@@ -99,11 +99,11 @@ const lahirMatiSchema = z.object({
   ),
   caraPersalinan: z.preprocess(
     emptyToUndefined,
-    caraPersalinanEnum,
+    caraPersalinanEnum.optional(),
   ),
   penolong: z.preprocess(
     emptyToUndefined,
-    penolongPersalinanEnum,
+    penolongPersalinanEnum.optional(),
   ),
   masalah: masalahField,
   tahunLahirPasien: tahunLahirPasienField,

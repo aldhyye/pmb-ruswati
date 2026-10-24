@@ -102,7 +102,21 @@ describe("Validasi Riwayat Kehamilan & Persalinan (Discriminated Union)", () => 
     }
   });
 
-  it("Lahir mati tanpa berat lahir LOLOS", () => {
+  it("Lahir mati tanpa berat lahir, cara persalinan, dan penolong LOLOS", () => {
+    const res = pregnancyHistorySchema.safeParse({
+      tahun: "2022",
+      hasil: "LAHIR_MATI",
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.beratLahirGram).toBeUndefined();
+      expect(res.data.caraPersalinan).toBeUndefined();
+      expect(res.data.penolong).toBeUndefined();
+    }
+  });
+
+  it("Lahir mati dengan cara persalinan dan penolong tetap LOLOS", () => {
     const res = pregnancyHistorySchema.safeParse({
       tahun: "2022",
       hasil: "LAHIR_MATI",
@@ -112,7 +126,8 @@ describe("Validasi Riwayat Kehamilan & Persalinan (Discriminated Union)", () => 
 
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data.beratLahirGram).toBeUndefined();
+      expect(res.data.caraPersalinan).toBe("NORMAL");
+      expect(res.data.penolong).toBe("BIDAN");
     }
   });
 

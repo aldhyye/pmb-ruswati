@@ -55,13 +55,13 @@ export function PregnancyHistoryFieldsBirth({
         {...register("beratLahirGram")}
       />
 
-      {/* Cara Persalinan (WAJIB untuk Lahir Hidup & Lahir Mati) */}
+      {/* Cara Persalinan (WAJIB untuk Lahir Hidup, OPSIONAL untuk Lahir Mati) */}
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="hist-caraPersalinan"
           className="text-sm font-medium text-ink leading-tight"
         >
-          Cara Persalinan <span className="text-danger">*</span>
+          Cara Persalinan {isLahirHidup ? <span className="text-danger">*</span> : <span className="text-xs text-ink-2 font-normal">(opsional)</span>}
         </label>
         <select
           id="hist-caraPersalinan"
@@ -83,13 +83,13 @@ export function PregnancyHistoryFieldsBirth({
         )}
       </div>
 
-      {/* Penolong Persalinan (WAJIB untuk Lahir Hidup & Lahir Mati) */}
+      {/* Penolong Persalinan (WAJIB untuk Lahir Hidup, OPSIONAL untuk Lahir Mati) */}
       <div className="flex flex-col gap-1.5 pt-2 border-t border-line">
         <label
           htmlFor="hist-penolong"
           className="text-sm font-medium text-ink leading-tight"
         >
-          Penolong Persalinan / Tindakan <span className="text-danger">*</span>
+          Penolong Persalinan / Tindakan {isLahirHidup ? <span className="text-danger">*</span> : <span className="text-xs text-ink-2 font-normal">(opsional)</span>}
         </label>
         <select
           id="hist-penolong"
