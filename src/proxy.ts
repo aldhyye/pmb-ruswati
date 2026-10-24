@@ -73,11 +73,10 @@ export const config = {
   matcher: [
     /*
      * Cocokkan semua path kecuali:
-     * - _next/static  (berkas statis)
-     * - _next/image   (optimasi gambar)
+     * - _next/       (semua internal Next.js: static, image, HMR, data)
      * - favicon.ico, sitemap.xml, robots.txt (metadata)
      * - berkas publik dengan ekstensi (mis. .png, .svg)
      */
-    "/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.\\w+$).*)",
+    "/((?!_next/|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.\\w+$).*)",
   ],
 };

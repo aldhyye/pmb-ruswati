@@ -41,6 +41,13 @@ export function SearchField({
   useEffect(() => {
     const timer = setTimeout(() => {
       const trimmed = value.trim();
+      const currentQ = searchParams.get("q") ?? "";
+
+      // Hanya proses bila kata kunci benar-benar berbeda dari query saat ini
+      if (trimmed === currentQ) {
+        return;
+      }
+
       const params = new URLSearchParams(searchParams.toString());
 
       if (trimmed) {
@@ -54,12 +61,9 @@ export function SearchField({
       const queryString = params.toString();
       const targetUrl = queryString ? `${pathname}?${queryString}` : pathname;
 
-      // Hanya update jika query string berbeda
-      if (`${pathname}?${searchParams.toString()}` !== `${pathname}?${queryString}`) {
-        startTransition(() => {
-          router.replace(targetUrl, { scroll: false });
-        });
-      }
+      startTransition(() => {
+        router.replace(targetUrl, { scroll: false });
+      });
     }, 300);
 
     return () => clearTimeout(timer);
