@@ -8,7 +8,6 @@ import {
   bolehImunisasi,
   bolehKb,
   MIN_UMUR_ANC,
-  MAX_UMUR_IMUNISASI,
   MIN_UMUR_KB,
 } from "@/lib/kelayakan";
 import {
@@ -90,7 +89,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
       href: eligibleImunisasi ? `/bidan/pasien/${patient.id}/kunjungan/imunisasi` : undefined,
       badgeLabel: eligibleImunisasi ? "Tersedia" : "Tidak Memenuhi Syarat",
       alasanNonaktif: !eligibleImunisasi
-        ? `Layanan imunisasi ditujukan untuk bayi dan anak usia di bawah ${MAX_UMUR_IMUNISASI} tahun.`
+        ? "Modul imunisasi tersedia untuk anak sampai usia 18 bulan. Gunakan Pemeriksaan umum untuk kunjungan lain."
         : undefined,
     },
     // Pasien LAKI_LAKI: opsi KB TIDAK ditampilkan (seperti ANC)

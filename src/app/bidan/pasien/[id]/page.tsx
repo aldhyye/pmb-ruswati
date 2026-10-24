@@ -3,7 +3,7 @@ import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hitungUsiaKehamilan, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { hitungGpa, isSedangHamil } from "@/lib/gpa";
-import { bolehAnc, bolehImunisasi } from "@/lib/kelayakan";
+import { bolehAnc } from "@/lib/kelayakan";
 import { PatientHeader } from "@/components/patient/PatientHeader";
 import { Tabs } from "@/components/ui/Tabs";
 import { Toast } from "@/components/ui/Toast";
@@ -105,14 +105,11 @@ export default async function DetailPasienPage({
   const hasAncRecord = patient.records.some((r) => r.jenis === "ANC");
   const showTabKehamilan = eligibleAnc && (hasAncRecord || hasHistory);
 
-  // Tab Tumbuh kembang tampil bila bolehImunisasi dan pasien punya minimal satu catatan imunisasi
-  const eligibleImunisasi = bolehImunisasi({
-    tanggalLahir: patient.tanggalLahir,
-  });
+  // Tab Tumbuh kembang tampil bila pasien punya minimal satu catatan imunisasi
   const imunisasiRecords = patient.records.filter(
     (r) => r.jenis === "IMUNISASI" && r.imunisasi,
   );
-  const showTabTumbuhKembang = eligibleImunisasi && imunisasiRecords.length > 0;
+  const showTabTumbuhKembang = imunisasiRecords.length > 0;
   const growthRecords = imunisasiRecords.map((r) => ({
     id: r.id,
     tanggal: r.tanggal,

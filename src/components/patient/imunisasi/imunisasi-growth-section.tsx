@@ -32,7 +32,6 @@ export function ImunisasiGrowthSection({
 }: ImunisasiGrowthSectionProps) {
   const usia = hitungUsia(tanggalLahir, tanggalKunjungan);
   const isBayi = usia.totalBulan < 24;
-  const isUnder5Years = usia.tahun < 5;
 
   const dateLabel = lastGrowth ? formatShortDate(lastGrowth.tanggal) : "";
 
@@ -111,37 +110,35 @@ export function ImunisasiGrowthSection({
           )}
         </div>
 
-        {/* Lingkar Kepala (hanya jika usia < 5 tahun) */}
-        {isUnder5Years && (
-          <div>
-            <label
-              htmlFor="lingkarKepalaCm"
-              className="block text-xs font-semibold text-ink mb-1.5"
-            >
-              Lingkar Kepala (cm)
-            </label>
-            <input
-              id="lingkarKepalaCm"
-              type="number"
-              step="0.1"
-              min="25"
-              max="65"
-              placeholder="mis. 39,0"
-              {...register("lingkarKepalaCm")}
-              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
-            />
-            {lastGrowth?.lingkarKepalaCm && (
-              <p className="text-xs text-ink-2 mt-1">
-                Terakhir: {formatNumberId(lastGrowth.lingkarKepalaCm)} cm, {dateLabel}
-              </p>
-            )}
-            {errors.lingkarKepalaCm?.message && (
-              <p className="text-xs text-danger mt-1 font-medium">
-                {errors.lingkarKepalaCm.message}
-              </p>
-            )}
-          </div>
-        )}
+        {/* Lingkar Kepala (selalu tampil, opsional) */}
+        <div>
+          <label
+            htmlFor="lingkarKepalaCm"
+            className="block text-xs font-semibold text-ink mb-1.5"
+          >
+            Lingkar Kepala (cm)
+          </label>
+          <input
+            id="lingkarKepalaCm"
+            type="number"
+            step="0.1"
+            min="25"
+            max="65"
+            placeholder="mis. 39,0"
+            {...register("lingkarKepalaCm")}
+            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+          />
+          {lastGrowth?.lingkarKepalaCm && (
+            <p className="text-xs text-ink-2 mt-1">
+              Terakhir: {formatNumberId(lastGrowth.lingkarKepalaCm)} cm, {dateLabel}
+            </p>
+          )}
+          {errors.lingkarKepalaCm?.message && (
+            <p className="text-xs text-danger mt-1 font-medium">
+              {errors.lingkarKepalaCm.message}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

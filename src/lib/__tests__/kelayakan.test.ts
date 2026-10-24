@@ -4,7 +4,7 @@ import {
   bolehImunisasi,
   bolehKb,
   MIN_UMUR_ANC,
-  MAX_UMUR_IMUNISASI,
+  MAX_BULAN_IMUNISASI,
   MIN_UMUR_KB,
 } from "../kelayakan";
 
@@ -62,39 +62,37 @@ describe("bolehAnc", () => {
 describe("bolehImunisasi", () => {
   const refToday = "2026-10-24";
 
-  it("memiliki konstanta bernama MAX_UMUR_IMUNISASI bernilai 12", () => {
-    expect(MAX_UMUR_IMUNISASI).toBe(12);
+  it("memiliki konstanta bernama MAX_BULAN_IMUNISASI bernilai 18", () => {
+    expect(MAX_BULAN_IMUNISASI).toBe(18);
   });
 
-  it("anak 11 tahun imunisasi true", () => {
-    // Lahir 2015-10-24 -> umur 11 tahun pada 2026-10-24
-    const resLaki = bolehImunisasi(
-      { tanggalLahir: "2015-10-24" },
-      refToday,
-    );
-    expect(resLaki).toBe(true);
-
-    const resPerempuan = bolehImunisasi(
-      { tanggalLahir: "2015-10-24" },
-      refToday,
-    );
-    expect(resPerempuan).toBe(true);
+  it("bayi 17 bulan true", () => {
+    // Lahir 2025-05-24 -> 17 bulan pada 2026-10-24
+    const res = bolehImunisasi({ tanggalLahir: "2025-05-24" }, refToday);
+    expect(res).toBe(true);
   });
 
-  it("tepat 12 tahun false", () => {
-    // Lahir 2014-10-24 -> umur tepat 12 tahun pada 2026-10-24
-    const res = bolehImunisasi(
-      { tanggalLahir: "2014-10-24" },
-      refToday,
-    );
+  it("18 bulan 0 hari true", () => {
+    // Lahir 2025-04-24 -> tepat 18 bulan 0 hari pada 2026-10-24
+    const res = bolehImunisasi({ tanggalLahir: "2025-04-24" }, refToday);
+    expect(res).toBe(true);
+  });
+
+  it("18 bulan 29 hari true", () => {
+    // Lahir 2025-03-25 -> 18 bulan 29 hari pada 2026-10-24
+    const res = bolehImunisasi({ tanggalLahir: "2025-03-25" }, refToday);
+    expect(res).toBe(true);
+  });
+
+  it("19 bulan 0 hari false", () => {
+    // Lahir 2025-03-24 -> tepat 19 bulan 0 hari pada 2026-10-24
+    const res = bolehImunisasi({ tanggalLahir: "2025-03-24" }, refToday);
     expect(res).toBe(false);
   });
 
-  it("di atas 12 tahun false", () => {
-    const res = bolehImunisasi(
-      { tanggalLahir: "2010-01-01" },
-      refToday,
-    );
+  it("anak 3 tahun false", () => {
+    // Lahir 2023-10-24 -> 3 tahun pada 2026-10-24
+    const res = bolehImunisasi({ tanggalLahir: "2023-10-24" }, refToday);
     expect(res).toBe(false);
   });
 });

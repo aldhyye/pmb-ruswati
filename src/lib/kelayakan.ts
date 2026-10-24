@@ -1,7 +1,8 @@
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { hitungUsia } from "@/lib/usia";
 
 export const MIN_UMUR_ANC = 10;
-export const MAX_UMUR_IMUNISASI = 12;
+export const MAX_BULAN_IMUNISASI = 18;
 export const MIN_UMUR_KB = 15;
 
 export interface PasienKelayakanInput {
@@ -51,15 +52,15 @@ export function bolehAnc(
 
 /**
  * Fungsi murni untuk mengecek apakah pasien berhak/layak mendapatkan layanan Imunisasi:
- * - umur < MAX_UMUR_IMUNISASI (bawaan 12 tahun)
+ * - totalBulan <= MAX_BULAN_IMUNISASI (18 bulan, artinya sampai 18 bulan 29 hari)
  * - semua jenis kelamin
  */
 export function bolehImunisasi(
   pasien: { tanggalLahir: Date | string },
   hariIniJakarta?: string,
 ): boolean {
-  const umur = hitungUmurTahun(pasien.tanggalLahir, hariIniJakarta);
-  return umur < MAX_UMUR_IMUNISASI;
+  const usia = hitungUsia(pasien.tanggalLahir, hariIniJakarta);
+  return usia.totalBulan <= MAX_BULAN_IMUNISASI;
 }
 
 /**

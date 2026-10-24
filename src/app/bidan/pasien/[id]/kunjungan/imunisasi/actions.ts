@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
-import { bolehImunisasi, MAX_UMUR_IMUNISASI } from "@/lib/kelayakan";
+import { bolehImunisasi } from "@/lib/kelayakan";
 import { parsePureUtcDate } from "@/lib/pregnancy";
 
 export interface ImunisasiActionState {
@@ -39,7 +39,7 @@ export async function createImmunizationVisitAction(
   if (!bolehImunisasi({ tanggalLahir: patient.tanggalLahir })) {
     return {
       errors: [
-        `Pasien tidak memenuhi syarat layanan imunisasi (layanan hanya untuk bayi dan anak usia di bawah ${MAX_UMUR_IMUNISASI} tahun).`,
+        "Modul imunisasi tersedia untuk anak sampai usia 18 bulan. Gunakan Pemeriksaan umum untuk kunjungan lain.",
       ],
     };
   }
