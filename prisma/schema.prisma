@@ -69,6 +69,13 @@ enum StatusTd {
   TIDAK_TAHU
 }
 
+enum StatusAkseptor {
+  BARU
+  ULANG
+  GANTI_CARA
+  CABUT
+}
+
 model PregnancyHistory {
   id                  String              @id @default(uuid()) @db.Uuid
   patientId           String              @db.Uuid
@@ -148,24 +155,6 @@ model ClinicSetting {
 }
 
 // ---------- Rekam medis ----------
-model MedicalRecord {
-  id        String         @id @default(uuid()) @db.Uuid
-  patientId String         @db.Uuid
-  patient   Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
-  jenis     JenisKunjungan
-  tanggal   DateTime       @default(now())
-  keluhan   String?
-  tindakan  String?
-  catatan   String?
-  createdAt DateTime       @default(now())
-
-  anc       AncRecord?
-  imunisasi ImmunizationRecord?
-  kb        KbRecord?
-
-  @@index([patientId, tanggal(sort: Desc)])
-  @@map("medical_records")
-}
 
 model AncRecord {
   recordId            String        @id @db.Uuid
@@ -185,23 +174,88 @@ model AncRecord {
   @@map("anc_records")
 }
 
+model MedicalRecord {
+  id        String         @id @default(uuid()) @db.Uuid
+  patientId String         @db.Uuid
+  patient   Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  jenis     JenisKunjungan
+  tanggal   DateTime       @default(now())
+  keluhan   String?
+  tindakan  String?
+  catatan   String?
+  createdAt DateTime       @default(now())
+
+  anc       AncRecord?
+  imunisasi ImmunizationRecord?
+  kb        KbRecord?
+  umum      GeneralExamRecord?
+  obat      RecordMedicine[]
+
+  @@index([patientId, tanggal(sort: Desc)])
+  @@map("medical_records")
+}
+
 model ImmunizationRecord {
-  recordId      String        @id @db.Uuid
-  record        MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
-  jenisVaksin   String
-  beratBadanKg  Decimal?      @db.Decimal(5, 2)
-  tinggiBadanCm Decimal?      @db.Decimal(5, 1)
+  recordId          String        @id @db.Uuid
+  record            MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  jenisVaksin       String?
+  beratBadanKg      Decimal?      @db.Decimal(5, 2)
+  tinggiBadanCm     Decimal?      @db.Decimal(5, 1)
+  lingkarKepalaCm   Decimal?      @db.Decimal(4, 1)
+  tanggalBerikutnya DateTime?     @db.Date
+  doses             VaccineDose[]
 
   @@map("immunization_records")
 }
 
 model KbRecord {
-  recordId       String        @id @db.Uuid
-  record         MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordId       String          @id @db.Uuid
+  record         MedicalRecord   @relation(fields: [recordId], references: [id], onDelete: Cascade)
   metode         String
-  tanggalKembali DateTime?     @db.Date
+  statusAkseptor StatusAkseptor?
+  sistolik       Int?
+  diastolik      Int?
+  beratBadanKg   Decimal?        @db.Decimal(5, 2)
+  tanggalKembali DateTime?       @db.Date
 
   @@map("kb_records")
+}
+
+model VaccineDose {
+  id          String             @id @default(uuid()) @db.Uuid
+  recordId    String             @db.Uuid
+  imunisasi   ImmunizationRecord @relation(fields: [recordId], references: [recordId], onDelete: Cascade)
+  jenisVaksin String
+  dosisKe     Int?
+
+  @@index([recordId])
+  @@map("vaccine_doses")
+}
+
+model GeneralExamRecord {
+  recordId     String        @id @db.Uuid
+  record       MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  sistolik     Int?
+  diastolik    Int?
+  suhuC        Decimal?      @db.Decimal(3, 1)
+  nadi         Int?
+  napas        Int?
+  beratBadanKg Decimal?      @db.Decimal(5, 2)
+  diagnosis    String?
+
+  @@map("general_exam_records")
+}
+
+model RecordMedicine {
+  id          String        @id @default(uuid()) @db.Uuid
+  recordId    String        @db.Uuid
+  record      MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  namaObat    String
+  jumlah      String?
+  aturanPakai String?
+
+  @@index([recordId])
+  @@map("record_medicines")
 }
 
 // ---------- Inventaris obat ----------
