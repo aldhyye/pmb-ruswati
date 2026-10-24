@@ -1,0 +1,119 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireBidan } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { kbVisitSchema, type StatusAkseptorCode } from "@/lib/validation/kb";
+import { bolehKb, MIN_UMUR_KB } from "@/lib/kelayakan";
+import { parsePureUtcDate } from "@/lib/pregnancy";
+
+export interface KbActionState {
+  errors?: string[];
+  fieldErrors?: Record<string, string[]>;
+}
+
+export async function createKbVisitAction(
+  patientId: string,
+  _prevState: KbActionState,
+  formData: FormData,
+): Promise<KbActionState> {
+  // 1. Keamanan: wajib peran BIDAN di baris pertama
+  await requireBidan();
+
+  // 2. Pastikan pasien valid, aktif, dan memenuhi syarat KB di server
+  const patient = await prisma.patient.findUnique({
+    where: { id: patientId },
+    select: {
+      id: true,
+      jenisKelamin: true,
+      tanggalLahir: true,
+      aktif: true,
+    },
+  });
+
+  if (!patient || !patient.aktif) {
+    return {
+      errors: ["Data pasien tidak ditemukan atau telah dinonaktifkan."],
+    };
+  }
+
+  if (
+    !bolehKb({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
+    return {
+      errors: [
+        `Pasien tidak memenuhi syarat layanan KB (layanan hanya untuk perempuan usia minimal ${MIN_UMUR_KB} tahun).`,
+      ],
+    };
+  }
+
+  // 3. Ekstraksi dan parsing FormData
+  const rawData: Record<string, unknown> = {
+    tanggalKunjungan: formData.get("tanggalKunjungan"),
+    statusAkseptor: formData.get("statusAkseptor") || undefined,
+    metode: formData.get("metode") || undefined,
+    metodeLainnya: formData.get("metodeLainnya") || undefined,
+    sistolik: formData.get("sistolik") || undefined,
+    diastolik: formData.get("diastolik") || undefined,
+    beratBadanKg: formData.get("beratBadanKg") || undefined,
+    tanggalKembali: formData.get("tanggalKembali") || undefined,
+    keluhan: formData.get("keluhan") || undefined,
+    catatan: formData.get("catatan") || undefined,
+  };
+
+  // 4. Validasi Zod di server
+  const parsed = kbVisitSchema.safeParse(rawData);
+  if (!parsed.success) {
+    const flat = parsed.error.flatten();
+    return {
+      errors: flat.formErrors,
+      fieldErrors: flat.fieldErrors as Record<string, string[]>,
+    };
+  }
+
+  const finalMetode =
+    parsed.data.metode === "Lainnya"
+      ? parsed.data.metodeLainnya!.trim()
+      : parsed.data.metode.trim();
+
+  const kunjunganDate = parsePureUtcDate(parsed.data.tanggalKunjungan);
+  const tanggalKembaliDate = parsed.data.tanggalKembali
+    ? parsePureUtcDate(parsed.data.tanggalKembali)
+    : null;
+
+  // 5. Simpan transaksi MedicalRecord + KbRecord
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.medicalRecord.create({
+        data: {
+          patientId,
+          jenis: "KB",
+          tanggal: kunjunganDate,
+          keluhan: parsed.data.keluhan || null,
+          catatan: parsed.data.catatan || null,
+          kb: {
+            create: {
+              metode: finalMetode,
+              statusAkseptor: parsed.data.statusAkseptor as StatusAkseptorCode,
+              sistolik: parsed.data.sistolik ?? null,
+              diastolik: parsed.data.diastolik ?? null,
+              beratBadanKg: parsed.data.beratBadanKg ?? null,
+              tanggalKembali: tanggalKembaliDate,
+            },
+          },
+        },
+        select: { id: true },
+      });
+    });
+  } catch {
+    return {
+      errors: ["Gagal menyimpan data rekam medis KB. Silakan coba lagi."],
+    };
+  }
+
+  // 6. Redirect ke halaman detail pasien setelah berhasil
+  redirect(`/bidan/pasien/${patientId}`);
+}
