@@ -85,6 +85,9 @@ export function UmumDiagnosisMedicineSection({
               <p className="text-xs text-ink-2">
                 Daftar obat, jumlah, dan petunjuk pemakaian obat untuk pasien.
               </p>
+              <p className="text-[11px] text-ink-2 mt-0.5">
+                Pencatatan obat sementara berupa teks. Pengurangan stok otomatis menyusul setelah modul inventaris obat.
+              </p>
             </div>
           </div>
 
