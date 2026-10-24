@@ -37,12 +37,17 @@ describe("bacaKembali", () => {
     expect(bacaKembali("/bidan\\evil", fallback)).toBe(fallback);
   });
 
-  it("membersihkan parameter kembali bersarang", () => {
-    const nested = "/bidan/kunjungan?hal=2&kembali=/bidan";
-    expect(bacaKembali(nested, fallback)).toBe("/bidan/kunjungan?hal=2");
+  it("mengizinkan maksimal 2 tingkat kembali bersarang", () => {
+    const duaTingkat = `/bidan/kunjungan?hal=2&kembali=${encodeURIComponent("/bidan")}`;
+    expect(bacaKembali(duaTingkat, fallback)).toBe("/bidan/kunjungan?hal=2&kembali=%2Fbidan");
 
     const singleNested = "/bidan/kunjungan?kembali=/bidan";
-    expect(bacaKembali(singleNested, fallback)).toBe("/bidan/kunjungan");
+    expect(bacaKembali(singleNested, fallback)).toBe("/bidan/kunjungan?kembali=%2Fbidan");
+  });
+
+  it("memangkas tingkat ke-3 atau lebih dalam dari parameter kembali bersarang", () => {
+    const tigaTingkat = `/bidan/pasien?kembali=${encodeURIComponent("/bidan/kunjungan?kembali=/bidan")}`;
+    expect(bacaKembali(tigaTingkat, fallback)).toBe("/bidan/pasien?kembali=%2Fbidan%2Fkunjungan");
   });
 
   it("menolak input melebihi 500 karakter", () => {
@@ -69,12 +74,24 @@ describe("denganKembali", () => {
     expect(result).toBe("/bidan/kunjungan/123?mode=edit&kembali=%2Fbidan%2Fkunjungan");
   });
 
-  it("membuang kembali bersarang dari alamat asal sebelum di-encode", () => {
+  it("mempertahankan hingga 2 tingkat kembali untuk rantai Beranda -> Register -> Detail", () => {
     const result = denganKembali(
-      "/bidan/kunjungan/123",
-      "/bidan/kunjungan?hal=2&kembali=%2Fbidan",
+      "/bidan/pasien/123/kunjungan/456",
+      `/bidan/kunjungan?hal=2&kembali=${encodeURIComponent("/bidan")}`,
     );
-    expect(result).toBe("/bidan/kunjungan/123?kembali=%2Fbidan%2Fkunjungan%3Fhal%3D2");
+    expect(result).toBe(
+      `/bidan/pasien/123/kunjungan/456?kembali=${encodeURIComponent("/bidan/kunjungan?hal=2&kembali=%2Fbidan")}`,
+    );
+  });
+
+  it("memangkas tingkat ke-3 bila alamat asal sudah memuat kembali bersarang lebih dari 2", () => {
+    const result = denganKembali(
+      "/bidan/pasien/123",
+      `/bidan/kunjungan?kembali=${encodeURIComponent("/bidan/pasien?kembali=/bidan")}`,
+    );
+    expect(result).toBe(
+      `/bidan/pasien/123?kembali=${encodeURIComponent("/bidan/kunjungan?kembali=%2Fbidan%2Fpasien")}`,
+    );
   });
 });
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserPlus, Users, SearchX } from "lucide-react";
 import { DataPanel } from "@/components/list/data-panel";
+import { BackLink } from "@/components/navigation/back-link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PatientTableDesktop } from "./patient-table-desktop";
 import { PatientListMobile } from "./patient-list-mobile";
@@ -53,12 +54,31 @@ export function PatientView({
     skip: (currentPage - 1) * pageSize,
   };
 
+  const handleResetAll = () => {
+    const params = new URLSearchParams(window.location.search);
+    const kembali = params.get("kembali");
+    router.push(
+      kembali
+        ? `/bidan/pasien?kembali=${encodeURIComponent(kembali)}`
+        : "/bidan/pasien",
+    );
+  };
+
   const activeChips = q
     ? [
         {
           key: "q",
           label: `Cari: "${q}"`,
-          onRemove: () => router.push("/bidan/pasien"),
+          onRemove: () => {
+            const params = new URLSearchParams(window.location.search);
+            params.delete("q");
+            params.delete("page");
+            router.push(
+              params.toString()
+                ? `/bidan/pasien?${params.toString()}`
+                : "/bidan/pasien",
+            );
+          },
         },
       ]
     : [];
@@ -75,7 +95,8 @@ export function PatientView({
   );
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-4">
+      <BackLink requireKembali />
       <DataPanel
         title="Data Pasien"
         description="Daftar seluruh pasien aktif Praktik Mandiri Bidan Ruswati"
@@ -84,7 +105,7 @@ export function PatientView({
         searchPlaceholder="Cari nama pasien atau No. RM..."
         searchValue={q}
         activeChips={activeChips}
-        onResetAll={() => router.push("/bidan/pasien")}
+        onResetAll={handleResetAll}
         paginasi={paginasi}
         paginasiParamName="page"
         entityName="pasien"

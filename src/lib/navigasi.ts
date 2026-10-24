@@ -6,12 +6,65 @@ const CONTROL_CHAR_REGEX = /[\x00-\x1F\x7F]/;
 const SCHEME_REGEX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 /**
- * Membersihkan parameter 'kembali' bersarang dari URL string.
+ * Memvalidasi apakah path aman:
+ * - Diawali "/bidan" dan BUKAN "//"
+ * - Tanpa skema URL (http:, https:, javascript:, dsb)
+ * - Tanpa backslash (\) dan traversal (..)
+ * - Tanpa karakter kontrol
+ * - Panjang <= 500 karakter
  */
-function bersihkanKembaliBersarang(pathAndQuery: string): string {
+function isSafePath(path: string): boolean {
+  if (!path || typeof path !== "string") return false;
+  const trimmed = path.trim();
+  if (!trimmed || trimmed.length > 500) return false;
+  if (CONTROL_CHAR_REGEX.test(trimmed)) return false;
+  if (trimmed.includes("\\") || trimmed.includes("..")) return false;
+  if (trimmed.startsWith("//") || !trimmed.startsWith("/bidan")) return false;
+  if (SCHEME_REGEX.test(trimmed)) return false;
+  return true;
+}
+
+/**
+ * Memangkas parameter 'kembali' bersarang agar maksimal 2 tingkat navigasi.
+ * Tingkat 1: path itu sendiri
+ * Tingkat 2: kembali di dalam path
+ * Tingkat 3+: dibuang
+ */
+export function pangkasKembaliBersarang(
+  pathAndQuery: string,
+  maxDepth: number = 2,
+): string {
+  if (!pathAndQuery || maxDepth <= 0) return "";
   try {
     const url = new URL(pathAndQuery, "https://pmb-ruswati.local");
-    url.searchParams.delete("kembali");
+    const kembali = url.searchParams.get("kembali");
+    if (!kembali) {
+      const search = url.searchParams.toString();
+      return `${url.pathname}${search ? `?${search}` : ""}`;
+    }
+
+    // Jika kedalaman tersisa <= 1, maka kembali di dalam URL ini harus dibuang
+    if (maxDepth <= 1) {
+      url.searchParams.delete("kembali");
+      const search = url.searchParams.toString();
+      return `${url.pathname}${search ? `?${search}` : ""}`;
+    }
+
+    // Periksa apakah nilai kembali aman
+    if (!isSafePath(kembali)) {
+      url.searchParams.delete("kembali");
+      const search = url.searchParams.toString();
+      return `${url.pathname}${search ? `?${search}` : ""}`;
+    }
+
+    // Pangkas anak kembali dengan kedalaman sisa (maxDepth - 1)
+    const childKembali = pangkasKembaliBersarang(kembali, maxDepth - 1);
+    if (childKembali) {
+      url.searchParams.set("kembali", childKembali);
+    } else {
+      url.searchParams.delete("kembali");
+    }
+
     const search = url.searchParams.toString();
     return `${url.pathname}${search ? `?${search}` : ""}`;
   } catch {
@@ -21,13 +74,15 @@ function bersihkanKembaliBersarang(pathAndQuery: string): string {
 
 /**
  * Tambahkan parameter 'kembali' ke alamat tujuan dengan URL-encoded.
- * Parameter 'kembali' bersarang di dalam alamat asal akan dibersihkan terlebih dahulu.
+ * Parameter 'kembali' di dalam alamat asal dipangkas maksimal 2 tingkat.
  */
 export function denganKembali(href: string, kembali: string): string {
   if (!kembali) return href;
-  const cleanKembali = bersihkanKembaliBersarang(kembali);
+  const cleanKembali = pangkasKembaliBersarang(kembali, 2);
+  if (!cleanKembali) return href;
   const separator = href.includes("?") ? "&" : "?";
-  return `${href}${separator}kembali=${encodeURIComponent(cleanKembali)}`;
+  const result = `${href}${separator}kembali=${encodeURIComponent(cleanKembali)}`;
+  return result.length <= 500 ? result : href;
 }
 
 /**
@@ -41,7 +96,7 @@ export function denganKembali(href: string, kembali: string): string {
  * 4. Tanpa backslash (\) dan tanpa "..".
  * 5. Diawali "/bidan" dan BUKAN "//".
  * 6. Tanpa skema URL (http:, https:, javascript:, data:, dll).
- * 7. Parameter kembali bersarang dibuang.
+ * 7. Parameter kembali bersarang dibatasi maksimal 2 tingkat.
  */
 export function bacaKembali(
   nilai: string | null | undefined,
@@ -52,37 +107,14 @@ export function bacaKembali(
   }
 
   const trimmed = nilai.trim();
-  if (!trimmed) {
+  if (!isSafePath(trimmed)) {
     return fallback;
   }
 
-  if (trimmed.length > 500) {
-    return fallback;
-  }
+  // Pangkas kembali bersarang maksimal 2 tingkat
+  const bersih = pangkasKembaliBersarang(trimmed, 2);
 
-  if (CONTROL_CHAR_REGEX.test(trimmed)) {
-    return fallback;
-  }
-
-  if (trimmed.includes("\\") || trimmed.includes("..")) {
-    return fallback;
-  }
-
-  // Harus diawali "/bidan" dan BUKAN "//"
-  if (trimmed.startsWith("//") || !trimmed.startsWith("/bidan")) {
-    return fallback;
-  }
-
-  // Tanpa skema
-  if (SCHEME_REGEX.test(trimmed)) {
-    return fallback;
-  }
-
-  // Bersihkan parameter 'kembali' bersarang
-  const bersih = bersihkanKembaliBersarang(trimmed);
-
-  // Pastikan hasil bersih tetap aman diawali /bidan
-  if (!bersih.startsWith("/bidan") || bersih.startsWith("//")) {
+  if (!isSafePath(bersih)) {
     return fallback;
   }
 

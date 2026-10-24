@@ -12,6 +12,8 @@ import { formatLabelPeriode } from "@/lib/periode-label";
 import type { ActiveChipItem } from "@/components/list/active-filter-chips";
 import type { JenisOption } from "@/components/list/filter-jenis-popover";
 
+import { BackLink } from "@/components/navigation/back-link";
+
 interface KunjunganViewProps {
   data: RegisterKunjunganResult;
 }
@@ -76,11 +78,18 @@ export function KunjunganView({ data }: KunjunganViewProps) {
   }
 
   const handleResetAll = () => {
-    router.push("/bidan/kunjungan");
+    const params = new URLSearchParams(window.location.search);
+    const kembali = params.get("kembali");
+    router.push(
+      kembali
+        ? `/bidan/kunjungan?kembali=${encodeURIComponent(kembali)}`
+        : "/bidan/kunjungan",
+    );
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-4">
+      <BackLink requireKembali />
       <DataPanel
         title="Register Kunjungan"
         description="Daftar seluruh pelayanan rekam medis pasien di PMB Ruswati"

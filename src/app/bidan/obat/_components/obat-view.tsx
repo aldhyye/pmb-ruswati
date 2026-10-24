@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Plus, Pill, ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DataPanel } from "@/components/list/data-panel";
+import { BackLink } from "@/components/navigation/back-link";
+import { denganKembali } from "@/lib/navigasi";
 import { ObatTableDesktop } from "./obat-table-desktop";
 import { ObatListMobile } from "./obat-list-mobile";
 import { ObatFormDialog, type ObatEditData } from "./obat-form-dialog";
@@ -44,6 +46,12 @@ export function ObatView({
   filter,
 }: ObatViewProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editItem, setEditItem] = useState<ObatEditData | null>(null);
   const [deactivateItem, setDeactivateItem] = useState<MedicineListItem | null>(null);
@@ -110,13 +118,18 @@ export function ObatView({
   }
 
   const handleResetAll = () => {
-    router.push("/bidan/obat");
+    const kembali = searchParams.get("kembali");
+    router.push(
+      kembali
+        ? `/bidan/obat?kembali=${encodeURIComponent(kembali)}`
+        : "/bidan/obat",
+    );
   };
 
   const actionButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <Link
-        href="/bidan/obat/pergerakan"
+        href={denganKembali("/bidan/obat/pergerakan", currentUrl)}
         className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
       >
         <ArrowUpDown size={15} aria-hidden />
@@ -135,6 +148,7 @@ export function ObatView({
 
   return (
     <div className="space-y-4">
+      <BackLink requireKembali />
       <DataPanel
         title="Inventaris Obat"
         description="Kelola stok obat, pantau tanggal kedaluwarsa, dan pergerakan persediaan."

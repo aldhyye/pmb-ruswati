@@ -3,10 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, ArrowLeft } from "lucide-react";
+import { Download } from "lucide-react";
 import type { GetGlobalPergerakanResult } from "@/lib/queries/pergerakan-stok";
 import { PergerakanTable } from "./pergerakan-table";
 import { DataPanel } from "@/components/list/data-panel";
+import { BackLink } from "@/components/navigation/back-link";
 import { EmptyState } from "@/components/list/EmptyState";
 import { presetPeriode } from "@/lib/periode";
 import { formatLabelPeriode } from "@/lib/periode-label";
@@ -166,15 +167,7 @@ export function PergerakanView({ data }: PergerakanViewProps) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-4">
-      <div>
-        <Link
-          href="/bidan/obat"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 mb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
-        >
-          <ArrowLeft size={14} aria-hidden />
-          <span>Kembali ke Inventaris Obat</span>
-        </Link>
-      </div>
+      <BackLink fallback="/bidan/obat" />
 
       <DataPanel
         title="Riwayat Pergerakan Stok Obat"
