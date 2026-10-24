@@ -28,7 +28,6 @@ import {
   ArrowLeft,
   ArrowRight,
   HeartPulse,
-  Sparkles,
   AlertCircle,
   AlertTriangle,
   WifiOff,
@@ -266,6 +265,31 @@ export function AncForm({
     }
   }, [hphtVal, kunjunganVal]);
 
+  // Debounce 800ms untuk pembaca layar (aria-live="polite") dan kartu hasil otomatis
+  const [debouncedResults, setDebouncedResults] = useState<{
+    calculatedResults: typeof calculatedResults;
+    liveImt: number | null;
+    liveKategori: string | null;
+    liveRisikoKek: boolean;
+  }>({
+    calculatedResults: null,
+    liveImt: null,
+    liveKategori: null,
+    liveRisikoKek: false,
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedResults({
+        calculatedResults,
+        liveImt,
+        liveKategori,
+        liveRisikoKek,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [calculatedResults, liveImt, liveKategori, liveRisikoKek]);
+
   const handleNextStep1 = async () => {
     const valid = await trigger([
       "tanggalKunjungan",
@@ -428,13 +452,13 @@ export function AncForm({
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
             {step === 1 && "Pemeriksaan Fisik"}
-            {step === 2 && "Pemeriksaan Kehamilan"}
-            {step === 3 && "Tinjau & Simpan Kunjungan"}
+            {step === 2 && "Kehamilan"}
+            {step === 3 && "Tinjau"}
           </h1>
           <p className="text-xs sm:text-sm text-ink-2 mt-0.5">
             {step === 1 && "Catat tanggal kunjungan, HPHT, tanda vital, dan hasil pemeriksaan fisik"}
-            {step === 2 && "Catat tinggi fundus, DJJ, status imunisasi Td, dan riwayat kehamilan"}
-            {step === 3 && "Periksa kelengkapan seluruh data sebelum disimpan ke rekam medis"}
+            {step === 2 && "Catat pemeriksaan kandungan, imunisasi Td, dan riwayat kehamilan"}
+            {step === 3 && "Ikhtisar kunjungan dan riwayat sebelum disimpan ke rekam medis"}
           </p>
         </div>
       </div>
@@ -518,54 +542,6 @@ export function AncForm({
               )}
             </div>
 
-            {/* ResultPanel (Live Automatic Calculation) */}
-            <div
-              role="region"
-              aria-live="polite"
-              aria-label="Hasil perhitungan otomatis kehamilan"
-              className="p-5 rounded-md border border-teal-700/30 bg-teal-50 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-teal-800">
-                  <Sparkles size={18} aria-hidden />
-                  <span className="text-xs font-semibold uppercase tracking-wider">
-                    Hasil Kalkulasi Rumus Naegele
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-white text-teal-700 border border-teal-700/20">
-                  dihitung otomatis
-                </span>
-              </div>
-
-              {calculatedResults ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div className="bg-white border border-line rounded-sm p-3.5">
-                    <p className="text-xs font-medium text-ink-2">Usia Kehamilan</p>
-                    <p className="text-xl font-bold text-teal-700 tabular-nums mt-0.5">
-                      {calculatedResults.usiaText}
-                    </p>
-                    <p className="text-[11px] text-ink-2 mt-1">
-                      Per {formatTanggal(kunjunganVal)}
-                    </p>
-                  </div>
-
-                  <div className="bg-white border border-line rounded-sm p-3.5">
-                    <p className="text-xs font-medium text-ink-2">Hari Perkiraan Lahir (HPL)</p>
-                    <p className="text-lg font-bold text-ink tabular-nums mt-0.5">
-                      {calculatedResults.hplText}
-                    </p>
-                    <p className="text-[11px] text-ink-2 mt-1">
-                      Standar Naegele (+7 hari, -3/+9 bulan)
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-ink-2 italic">
-                  Masukkan tanggal HPHT yang valid untuk melihat usia gestasi dan perkiraan lahir secara instan.
-                </p>
-              )}
-            </div>
-
             {/* Tekanan Darah: Sistolik & Diastolik */}
             <div className="grid grid-cols-2 gap-4">
               <FormField
@@ -617,54 +593,6 @@ export function AncForm({
               />
             </div>
 
-            {/* Peringatan Risiko KEK (LILA < 23.5 cm) */}
-            {liveRisikoKek && (
-              <div
-                role="status"
-                className="flex items-center gap-2 p-3 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-semibold"
-              >
-                <AlertTriangle size={16} className="shrink-0" aria-hidden />
-                <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
-              </div>
-            )}
-
-            {/* ValueTile IMT Dihitung Otomatis */}
-            {liveImt !== null && liveKategori !== null && (
-              <div
-                role="region"
-                aria-live="polite"
-                aria-label="Indeks Massa Tubuh"
-                className="p-4 rounded-md border border-line bg-sunken space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-ink-2">
-                    IMT (dihitung otomatis)
-                  </span>
-                  <span className="text-[11px] text-ink-2">
-                    Kategori saat kunjungan
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xl font-bold text-ink tabular-nums">
-                    {liveImt.toString().replace(".", ",")}{" "}
-                    <span className="text-xs font-normal text-ink-2">kg/m²</span>
-                  </p>
-                  <Badge
-                    variant={liveKategori === "Normal" ? "success" : "warning"}
-                    icon={
-                      liveKategori === "Normal" ? (
-                        <CheckCircle2 size={12} />
-                      ) : (
-                        <AlertCircle size={12} />
-                      )
-                    }
-                  >
-                    {liveKategori}
-                  </Badge>
-                </div>
-              </div>
-            )}
-
             {/* Keluhan */}
             <div className="flex flex-col gap-1.5">
               <label
@@ -682,15 +610,103 @@ export function AncForm({
               />
             </div>
 
-            {/* Tombol Lanjut Langkah 1 */}
-            <div className="pt-4 border-t border-line flex justify-end">
+            {/* SATU Kartu Hasil Otomatis di akhir Langkah 1 */}
+            {debouncedResults.calculatedResults || (debouncedResults.liveImt !== null && debouncedResults.liveKategori !== null) || debouncedResults.liveRisikoKek ? (
+              <div
+                role="region"
+                aria-live="polite"
+                aria-label="Hasil otomatis pemeriksaan fisik dan kehamilan"
+                className="p-4 rounded-xl border border-line bg-sunken space-y-3"
+              >
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                    Hasil Otomatis
+                  </h3>
+                  <span className="text-[11px] text-ink-2">Dihitung otomatis</span>
+                </div>
+
+                <div className="space-y-2.5 text-xs">
+                  {/* Usia Kehamilan */}
+                  {debouncedResults.calculatedResults && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-ink-2">Usia kehamilan</span>
+                      <span className="font-semibold text-teal-700 tabular-nums">
+                        {debouncedResults.calculatedResults.usiaText}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* HPL */}
+                  {debouncedResults.calculatedResults && (
+                    <div className="flex items-center justify-between border-t border-line/60 pt-2">
+                      <span className="text-ink-2">Hari Perkiraan Lahir (HPL)</span>
+                      <span className="font-semibold text-ink tabular-nums">
+                        {debouncedResults.calculatedResults.hplText}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* IMT & Kategori */}
+                  {debouncedResults.liveImt !== null && debouncedResults.liveKategori !== null && (
+                    <div className="flex items-center justify-between border-t border-line/60 pt-2">
+                      <div>
+                        <span className="text-ink-2">Indeks Massa Tubuh (IMT)</span>
+                        <p className="text-[10px] text-ink-2">Kategori saat kunjungan</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-ink tabular-nums">
+                          {debouncedResults.liveImt.toString().replace(".", ",")} kg/m²
+                        </span>
+                        <Badge
+                          variant={debouncedResults.liveKategori === "Normal" ? "success" : "warning"}
+                          icon={
+                            debouncedResults.liveKategori === "Normal" ? (
+                              <CheckCircle2 size={12} />
+                            ) : (
+                              <AlertCircle size={12} />
+                            )
+                          }
+                        >
+                          {debouncedResults.liveKategori}
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Diagnosis Risiko KEK (HANYA bila LILA < 23,5) */}
+                  {debouncedResults.liveRisikoKek && (
+                    <div className="flex items-center justify-between border-t border-line/60 pt-2 text-warning">
+                      <span className="font-medium">Diagnosis</span>
+                      <Badge variant="warning" icon={<AlertTriangle size={12} />}>
+                        Risiko KEK (LILA &lt; 23,5 cm)
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-ink-2 py-1">
+                Hasil otomatis akan muncul setelah HPHT dan pemeriksaan diisi.
+              </p>
+            )}
+
+            {/* Tombol Aksi Langkah 1: menempel di bawah layar pada HP */}
+            <div className="sticky bottom-0 bg-card border-t border-line -mx-5 -mb-5 sm:static sm:mx-0 sm:mb-0 sm:border-0 p-4 sm:p-0 sm:pt-4 sm:border-t sm:border-line flex items-center justify-between z-10">
+              <Link
+                href={`/bidan/pasien/${patientId}/kunjungan/baru`}
+                className="inline-flex items-center justify-center min-h-12 px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              >
+                <ArrowLeft size={16} className="mr-1.5" aria-hidden />
+                <span>Kembali</span>
+              </Link>
+
               <Button
                 type="button"
                 variant="primary"
                 onClick={handleNextStep1}
-                className="w-full sm:w-auto"
+                className="min-h-12 w-auto"
               >
-                <span>Lanjut: Pemeriksaan Kehamilan</span>
+                <span>Lanjut: Kehamilan</span>
                 <ArrowRight size={16} aria-hidden />
               </Button>
             </div>
