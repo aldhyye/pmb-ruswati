@@ -169,27 +169,27 @@ export function DataPanelMobileSheet({
                 })}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="space-y-2 pt-1">
                 <div>
-                  <label className="block text-[10px] font-medium text-ink-2 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     Dari Tanggal
                   </label>
                   <input
                     type="date"
                     value={tempDari}
                     onChange={(e) => setTempDari(e.target.value)}
-                    className="w-full h-8 px-2 text-xs rounded border border-line bg-card text-ink"
+                    className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-medium text-ink-2 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     Sampai Tanggal
                   </label>
                   <input
                     type="date"
                     value={tempSampai}
                     onChange={(e) => setTempSampai(e.target.value)}
-                    className="w-full h-8 px-2 text-xs rounded border border-line bg-card text-ink"
+                    className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                   />
                 </div>
               </div>

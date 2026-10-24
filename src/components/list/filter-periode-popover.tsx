@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
-import { FilterPopover } from "./filter-popover";
-import {
-  presetPeriode,
-  type PresetPeriode,
-} from "@/lib/periode";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { Calendar, ChevronDown, Check } from "lucide-react";
+import { presetPeriode, type PresetPeriode } from "@/lib/periode";
 import { formatLabelPeriode } from "@/lib/periode-label";
+import { FilterPeriodeCustomRange } from "./filter-periode-custom-range";
 
 interface FilterPeriodePopoverProps {
   currentDari?: string | null;
@@ -32,124 +31,197 @@ export function FilterPeriodePopover({
   onApply,
   align = "left",
 }: FilterPeriodePopoverProps) {
-  const [localDari, setLocalDari] = useState(currentDari || "");
-  const [localSampai, setLocalSampai] = useState(currentSampai || "");
+  const [isOpen, setIsOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0, width: 320 });
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const defaultRange = presetPeriode(defaultPreset);
   const displayLabel = formatLabelPeriode(
     currentDari,
     currentSampai,
     defaultPreset,
   );
 
-  // Cek apakah berbeda dari preset bawaan
-  const defaultRange = presetPeriode(defaultPreset);
   const isCustomOrNonDefault =
     Boolean(currentDari || currentSampai) &&
     (currentDari !== defaultRange.dari || currentSampai !== defaultRange.sampai);
 
-  const handleShortcutClick = (preset: PresetPeriode, close: () => void) => {
-    const range = presetPeriode(preset);
-    setLocalDari(range.dari);
-    setLocalSampai(range.sampai);
-    onApply(range.dari, range.sampai);
-    close();
+  // Perbarui posisi portal di bawah pemicu & deteksi batas layar (collisionPadding 16px)
+  const updatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const panelWidth = Math.min(320, window.innerWidth - 32);
+    const collisionPadding = 16;
+
+    const isRightHalf =
+      align === "right" || rect.left + rect.width / 2 > window.innerWidth / 2;
+    const targetLeft = isRightHalf ? rect.right - panelWidth : rect.left;
+
+    const clampedLeft = Math.max(
+      collisionPadding,
+      Math.min(window.innerWidth - panelWidth - collisionPadding, targetLeft),
+    );
+
+    setPosition({
+      top: rect.bottom + 8,
+      left: clampedLeft,
+      width: panelWidth,
+    });
+  }, [align]);
+
+  const handleOpen = () => {
+    updatePosition();
+    setIsOpen(true);
   };
 
-  const handleApply = (close: () => void) => {
-    onApply(localDari || undefined, localSampai || undefined);
-    close();
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      }
+    };
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        panelRef.current &&
+        !panelRef.current.contains(e.target as Node) &&
+        triggerRef.current &&
+        !triggerRef.current.contains(e.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+
+    const timer = setTimeout(() => {
+      if (panelRef.current) {
+        const focusable = panelRef.current.querySelector<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        focusable?.focus();
+      }
+    }, 20);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, updatePosition, handleClose]);
+
+  const handleSelectShortcut = (preset: PresetPeriode) => {
+    const range = presetPeriode(preset);
+    onApply(range.dari, range.sampai);
+    handleClose();
   };
 
   return (
-    <FilterPopover
-      label="Periode"
-      value={displayLabel}
-      isActive={isCustomOrNonDefault}
-      align={align}
-    >
-      {({ close }) => (
-        <div className="space-y-3 py-1">
-          <div className="px-1 text-xs font-semibold text-ink-2 border-b border-line pb-1.5">
-            Pintasan Periode
-          </div>
+    <div className="relative inline-block text-left">
+      {/* Tombol Pemicu: 40px, ikon kalender, teks pendek maks 200px, chevron */}
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={isOpen ? handleClose : handleOpen}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        title={`Periode: ${displayLabel}`}
+        className={`inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 ${
+          isCustomOrNonDefault
+            ? "border-teal-700 bg-teal-50 text-teal-800"
+            : "border-line bg-card text-ink hover:bg-sunken"
+        }`}
+      >
+        <Calendar size={15} className="text-ink-2 shrink-0" aria-hidden />
+        <span className="truncate max-w-50 text-left">
+          <span className="text-ink-2 font-normal mr-1">Periode:</span>
+          <span className="font-semibold text-ink">{displayLabel}</span>
+        </span>
+        <ChevronDown
+          size={14}
+          className={`text-ink-2 shrink-0 transition-transform duration-150 ${
+            isOpen ? "rotate-180" : ""
+          }`}
+          aria-hidden
+        />
+      </button>
 
-          {/* Grid Tombol Pintasan */}
-          <div className="grid grid-cols-3 gap-1.5">
-            {SHORTCUTS.map((sc) => {
-              const range = presetPeriode(sc.id);
-              const isSelected =
-                (currentDari || defaultRange.dari) === range.dari &&
-                (currentSampai || defaultRange.sampai) === range.sampai;
+      {/* Panel Dirender via Portal ke document.body */}
+      {isOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Periode"
+            style={{
+              position: "fixed",
+              top: `${position.top}px`,
+              left: `${position.left}px`,
+              width: `${position.width}px`,
+              maxHeight: "calc(100dvh - 120px)",
+            }}
+            className="z-50 bg-card border border-line rounded-xl shadow-md p-3 overflow-y-auto focus:outline-none text-ink"
+          >
+            {/* Daftar Pintasan Satu Kolom: Tinggi 44px tiap baris */}
+            <div className="space-y-0.5">
+              {SHORTCUTS.map((sc) => {
+                const range = presetPeriode(sc.id);
+                const isSelected =
+                  (currentDari || defaultRange.dari) === range.dari &&
+                  (currentSampai || defaultRange.sampai) === range.sampai;
 
-              return (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => handleShortcutClick(sc.id, close)}
-                  className={`py-1.5 px-2 text-xs rounded-md border text-center transition-colors ${
-                    isSelected
-                      ? "bg-teal-700 text-white border-teal-700 font-semibold"
-                      : "bg-white text-ink border-line hover:bg-sunken"
-                  }`}
-                >
-                  {sc.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Rentang Kustom */}
-          <div className="space-y-2 pt-2 border-t border-line">
-            <span className="text-[11px] font-semibold text-ink-2 block">
-              Rentang Tanggal Kustom
-            </span>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label
-                  htmlFor="popover-dari"
-                  className="block text-[10px] font-medium text-ink-2 mb-1"
-                >
-                  Dari
-                </label>
-                <input
-                  id="popover-dari"
-                  type="date"
-                  value={localDari}
-                  onChange={(e) => setLocalDari(e.target.value)}
-                  className="w-full h-8 px-2 text-xs rounded border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="popover-sampai"
-                  className="block text-[10px] font-medium text-ink-2 mb-1"
-                >
-                  Sampai
-                </label>
-                <input
-                  id="popover-sampai"
-                  type="date"
-                  value={localSampai}
-                  onChange={(e) => setLocalSampai(e.target.value)}
-                  className="w-full h-8 px-2 text-xs rounded border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                />
-              </div>
+                return (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => handleSelectShortcut(sc.id)}
+                    className="w-full h-11 min-h-11 px-3 rounded-lg flex items-center justify-between text-xs font-medium text-ink hover:bg-sunken transition-colors cursor-pointer text-left"
+                  >
+                    <span>{sc.label}</span>
+                    {isSelected && (
+                      <Check
+                        size={16}
+                        className="text-teal-700 shrink-0"
+                        aria-hidden
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="pt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => handleApply(close)}
-                className="w-full h-8 px-3 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-              >
-                Terapkan
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </FilterPopover>
+            {/* Pemisah Tipis */}
+            <div className="border-b border-line my-1.5" />
+
+            {/* Accordion Rentang Tanggal di Tempat */}
+            <FilterPeriodeCustomRange
+              initialDari={currentDari || ""}
+              initialSampai={currentSampai || ""}
+              onApply={onApply}
+              onClose={handleClose}
+            />
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }

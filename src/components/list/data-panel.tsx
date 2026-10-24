@@ -184,9 +184,12 @@ export function DataPanel({
 
         {/* Baris Perkakas 40px Desktop */}
         {!toolbarInline && hasToolbar && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {enableSearch && (
-              <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative flex-1 sm:flex-[0_1_260px] min-w-0 max-w-full sm:max-w-[260px]"
+              >
                 <Search
                   size={15}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-2 pointer-events-none"
