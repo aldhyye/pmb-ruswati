@@ -1,16 +1,26 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggal, formatJamWib } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { JenisBadge } from "@/components/patient/JenisBadge";
 import type { RegisterKunjunganItem } from "@/lib/queries/kunjungan";
 import { ExternalLink } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 interface KunjunganTableDesktopProps {
   items: RegisterKunjunganItem[];
 }
 
 export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
+
   return (
     <div className="hidden md:block overflow-x-auto border border-line rounded-lg bg-card">
       <table className="w-full text-left text-sm border-collapse">
@@ -47,7 +57,7 @@ export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
 
               <td className="px-4 py-3 align-top">
                 <Link
-                  href={`/bidan/pasien/${item.patientId}`}
+                  href={denganKembali(`/bidan/pasien/${item.patientId}`, currentUrl)}
                   className="font-semibold text-teal-700 hover:text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
                 >
                   {item.patient.nama}
@@ -67,7 +77,10 @@ export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
 
               <td className="px-4 py-3 align-top text-right whitespace-nowrap">
                 <Link
-                  href={`/bidan/pasien/${item.patientId}/kunjungan/${item.id}`}
+                  href={denganKembali(
+                    `/bidan/pasien/${item.patientId}/kunjungan/${item.id}`,
+                    currentUrl,
+                  )}
                   className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 px-2.5 py-1.5 rounded-md hover:bg-teal-50 border border-teal-700/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                 >
                   <span>Detail</span>

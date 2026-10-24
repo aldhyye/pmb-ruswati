@@ -25,6 +25,15 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
   const [activeId, setActiveId] = useState(defaultTabId || items[0]?.id);
   const tabListRef = useRef<HTMLDivElement>(null);
 
+  const handleSelectTab = (tabId: string) => {
+    setActiveId(tabId);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("tab", tabId);
+      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
     let nextIndex = index;
 
@@ -46,7 +55,7 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
 
     const nextTab = items[nextIndex];
     if (nextTab) {
-      setActiveId(nextTab.id);
+      handleSelectTab(nextTab.id);
       // Pindahkan fokus ke tombol tab berikutnya
       const buttons = tabListRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
       buttons?.[nextIndex]?.focus();
@@ -78,7 +87,7 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
               aria-selected={isSelected}
               aria-controls={panelId}
               tabIndex={isSelected ? 0 : -1}
-              onClick={() => setActiveId(tab.id)}
+              onClick={() => handleSelectTab(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`inline-flex items-center gap-2 min-h-12 px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-t-sm cursor-pointer select-none ${
                 isSelected

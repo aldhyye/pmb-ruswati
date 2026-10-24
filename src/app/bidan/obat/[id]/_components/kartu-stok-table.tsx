@@ -1,11 +1,15 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggalIndo, formatJamWib } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatAlasanStok } from "@/lib/alasan-stok";
 import type { KartuStokItem } from "@/lib/queries/kartu-stok";
 import { Badge } from "@/components/ui/Badge";
 import { ArrowDownLeft, ArrowUpRight, User } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 interface KartuStokTableProps {
   items: KartuStokItem[];
@@ -13,6 +17,11 @@ interface KartuStokTableProps {
 }
 
 export function KartuStokTable({ items, satuan }: KartuStokTableProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
   return (
     <div>
       {/* Tampilan Desktop Tabel */}
@@ -79,7 +88,10 @@ export function KartuStokTable({ items, satuan }: KartuStokTableProps) {
                     {patient && record ? (
                       <div className="space-y-0.5">
                         <Link
-                          href={`/bidan/pasien/${patient.id}/kunjungan/${record.id}`}
+                          href={denganKembali(
+                            `/bidan/pasien/${patient.id}/kunjungan/${record.id}`,
+                            currentUrl,
+                          )}
                           className="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-800 font-semibold underline"
                         >
                           <User size={12} aria-hidden />
@@ -145,7 +157,10 @@ export function KartuStokTable({ items, satuan }: KartuStokTableProps) {
               {patient && record ? (
                 <div className="pt-1.5 border-t border-line">
                   <Link
-                    href={`/bidan/pasien/${patient.id}/kunjungan/${record.id}`}
+                    href={denganKembali(
+                      `/bidan/pasien/${patient.id}/kunjungan/${record.id}`,
+                      currentUrl,
+                    )}
                     className="min-h-11 flex items-center gap-1.5 text-xs text-teal-700 font-semibold"
                   >
                     <User size={14} aria-hidden />

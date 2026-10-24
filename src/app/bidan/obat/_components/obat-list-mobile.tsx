@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggalIndo } from "@/lib/format";
 import { ObatStatusBadge } from "./obat-status-badge";
 import type { MedicineListItem } from "@/lib/queries/obat";
 import { ChevronRight, Edit2, PowerOff } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 interface ObatListMobileProps {
   items: MedicineListItem[];
@@ -17,6 +19,11 @@ export function ObatListMobile({
   onEdit,
   onDeactivate,
 }: ObatListMobileProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
   return (
     <div className="md:hidden space-y-3">
       {items.map((item) => (
@@ -28,7 +35,7 @@ export function ObatListMobile({
           <div className="flex items-start justify-between gap-2">
             <div>
               <Link
-                href={`/bidan/obat/${item.id}`}
+                href={denganKembali(`/bidan/obat/${item.id}`, currentUrl)}
                 className="font-semibold text-ink hover:text-teal-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
               >
                 {item.nama}
@@ -87,7 +94,7 @@ export function ObatListMobile({
               </button>
             </div>
             <Link
-              href={`/bidan/obat/${item.id}`}
+              href={denganKembali(`/bidan/obat/${item.id}`, currentUrl)}
               className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
             >
               Detail

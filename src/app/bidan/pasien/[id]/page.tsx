@@ -29,6 +29,7 @@ interface PageProps {
     dari?: string;
     sampai?: string;
     tab?: string;
+    kembali?: string;
   }>;
 }
 
@@ -148,6 +149,7 @@ export default async function DetailPasienPage({
         namaOrangTua={patient.namaOrangTua}
         kehamilanAktif={kehamilanAktif}
         gpa={gpaResult}
+        kembali={resolvedSearchParams.kembali}
       />
 
       {/* Tabs Riwayat Kunjungan, Tumbuh Kembang, Riwayat Kehamilan, & Identitas */}

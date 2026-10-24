@@ -1,9 +1,13 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { UserCheck, UserX, ChevronRight } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 import type { PatientListItem } from "./patient-table-desktop";
 
 interface PatientListMobileProps {
@@ -11,12 +15,18 @@ interface PatientListMobileProps {
 }
 
 export function PatientListMobile({ patients }: PatientListMobileProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
+
   return (
     <div className="lg:hidden bg-card border border-line rounded-lg divide-y divide-line overflow-hidden">
       {patients.map((p) => (
         <Link
           key={p.id}
-          href={`/bidan/pasien/${p.id}`}
+          href={denganKembali(`/bidan/pasien/${p.id}`, currentUrl)}
           className="min-h-14 flex items-center justify-between px-4 py-3 hover:bg-sunken active:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <div className="min-w-0 pr-3">

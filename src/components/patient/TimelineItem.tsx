@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggal } from "@/lib/format";
+import { denganKembali } from "@/lib/navigasi";
 import { Badge } from "@/components/ui/Badge";
 import {
   HeartPulse,
@@ -29,6 +31,11 @@ interface TimelineItemProps {
 
 export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) {
   const [isOpen, setIsOpen] = useState(isFirst ?? false);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
 
   const getBadgeAndIcon = () => {
     switch (record.jenis) {
@@ -96,7 +103,10 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
 
           <div className="flex items-center gap-2">
             <Link
-              href={`/bidan/pasien/${patientId}/kunjungan/${record.id}`}
+              href={denganKembali(
+                `/bidan/pasien/${patientId}/kunjungan/${record.id}`,
+                currentUrl,
+              )}
               className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
             >
               <span>Detail</span>

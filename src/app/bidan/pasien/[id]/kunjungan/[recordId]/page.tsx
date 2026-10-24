@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { formatTanggal } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { Badge } from "@/components/ui/Badge";
-import { ArrowLeft, HeartPulse, Syringe, ShieldCheck, Stethoscope } from "lucide-react";
+import { BackLink } from "@/components/navigation/back-link";
+import { HeartPulse, Syringe, ShieldCheck, Stethoscope } from "lucide-react";
 import { VisitDetailAnc } from "./_components/visit-detail-anc";
 import { VisitDetailImunisasi } from "./_components/visit-detail-imunisasi";
 import { VisitDetailKb } from "./_components/visit-detail-kb";
@@ -78,15 +79,7 @@ export default async function VisitDetailPage({ params }: PageProps) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
-      <div>
-        <Link
-          href={`/bidan/pasien/${record.patient.id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          <span>Kembali ke Detail Pasien</span>
-        </Link>
-      </div>
+      <BackLink fallback={`/bidan/pasien/${record.patient.id}`} />
 
       {/* Header Detail Kunjungan */}
       <div className="bg-card border border-line rounded-xl p-5 sm:p-6 space-y-2">

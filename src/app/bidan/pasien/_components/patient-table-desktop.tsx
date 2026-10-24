@@ -1,9 +1,13 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { UserCheck, UserX, ChevronRight } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 export interface PatientListItem {
   id: string;
@@ -20,6 +24,12 @@ interface PatientTableDesktopProps {
 }
 
 export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
+
   return (
     <div className="hidden lg:block bg-card border border-line rounded-lg overflow-hidden">
       <table className="w-full text-left border-collapse">
@@ -56,7 +66,7 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
               </td>
               <td className="px-4 py-3.5 font-medium text-ink">
                 <Link
-                  href={`/bidan/pasien/${p.id}`}
+                  href={denganKembali(`/bidan/pasien/${p.id}`, currentUrl)}
                   className="hover:underline hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
                 >
                   {p.nama}
@@ -86,7 +96,7 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
               </td>
               <td className="px-4 py-3.5 text-right">
                 <Link
-                  href={`/bidan/pasien/${p.id}`}
+                  href={denganKembali(`/bidan/pasien/${p.id}`, currentUrl)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
                 >
                   <span>Lihat detail</span>

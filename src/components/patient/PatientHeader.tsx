@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { GpaBadge } from "@/components/patient/GpaBadge";
 import type { GpaResult } from "@/lib/gpa";
 import { ArrowLeft, UserCheck, UserX, Edit3, CalendarPlus, HeartPulse } from "lucide-react";
+import { bacaKembali, labelKembali } from "@/lib/navigasi";
 
 interface PatientHeaderProps {
   id: string;
@@ -18,6 +19,7 @@ interface PatientHeaderProps {
     hpl: Date | string;
   } | null;
   gpa?: GpaResult | null;
+  kembali?: string | null;
 }
 
 /**
@@ -33,6 +35,7 @@ export function PatientHeader({
   namaOrangTua,
   kehamilanAktif,
   gpa,
+  kembali,
 }: PatientHeaderProps) {
   const ageYears = hitungUsiaTahun(tanggalLahir);
   const isUnderFive = ageYears >= 0 && ageYears < 5;
@@ -44,8 +47,8 @@ export function PatientHeader({
           {/* Sisi Kiri: Kembali & Identitas Pasien */}
           <div className="flex items-start gap-3">
             <Link
-              href="/bidan/pasien"
-              aria-label="Kembali ke daftar pasien"
+              href={bacaKembali(kembali, "/bidan/pasien")}
+              aria-label={`Kembali ke ${labelKembali(bacaKembali(kembali, "/bidan/pasien"))}`}
               className="shrink-0 p-2 -ml-2 rounded-md text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 mt-0.5"
             >
               <ArrowLeft size={20} aria-hidden />

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeft, ArrowDownCircle, SlidersHorizontal } from "lucide-react";
+import { BackLink } from "@/components/navigation/back-link";
+import { ArrowDownCircle, SlidersHorizontal } from "lucide-react";
 import { ObatStatusBadge } from "../../_components/obat-status-badge";
 import type { StatusStok, StatusKedaluwarsa } from "@/lib/stok";
 
@@ -30,13 +30,7 @@ export function ObatDetailHeader({
   return (
     <div className="space-y-4">
       {/* Tombol Kembali */}
-      <Link
-        href="/bidan/obat"
-        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
-      >
-        <ArrowLeft size={16} aria-hidden />
-        <span>Kembali ke Inventaris Obat</span>
-      </Link>
+      <BackLink fallback="/bidan/obat" />
 
       {/* Baris Judul & Aksi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-lg p-5">

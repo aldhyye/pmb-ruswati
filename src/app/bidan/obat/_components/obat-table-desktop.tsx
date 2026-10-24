@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggalIndo } from "@/lib/format";
 import { ObatStatusBadge } from "./obat-status-badge";
 import type { MedicineListItem } from "@/lib/queries/obat";
 import { ChevronRight, Edit2, PowerOff } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 interface ObatTableDesktopProps {
   items: MedicineListItem[];
@@ -17,6 +19,11 @@ export function ObatTableDesktop({
   onEdit,
   onDeactivate,
 }: ObatTableDesktopProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
   return (
     <div className="hidden md:block bg-card border border-line rounded-lg overflow-hidden">
       <table className="w-full text-left border-collapse">
@@ -39,7 +46,7 @@ export function ObatTableDesktop({
               {/* Nama Obat */}
               <td className="py-3.5 px-4">
                 <Link
-                  href={`/bidan/obat/${item.id}`}
+                  href={denganKembali(`/bidan/obat/${item.id}`, currentUrl)}
                   className="font-medium text-ink group-hover:text-teal-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
                 >
                   {item.nama}
@@ -101,7 +108,7 @@ export function ObatTableDesktop({
                     <PowerOff size={16} aria-hidden />
                   </button>
                   <Link
-                    href={`/bidan/obat/${item.id}`}
+                    href={denganKembali(`/bidan/obat/${item.id}`, currentUrl)}
                     title="Lihat detail"
                     className="p-1.5 rounded-sm text-ink-2 hover:text-teal-700 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                   >
