@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { presetPeriode, type PresetPeriode, bulanKe } from "@/lib/periode";
+import { presetPeriode, type PresetPeriode } from "@/lib/periode";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import { Calendar } from "lucide-react";
 
@@ -65,32 +65,9 @@ export function DateRangeFilter({
     applyRange(range.dari, range.sampai);
   };
 
-  const handleMonthJump = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (!val) return;
-    const [y, m] = val.split("-").map(Number);
-    const range = bulanKe(y, m);
-    applyRange(range.dari, range.sampai);
-  };
-
-  // Bulan untuk MonthJump (12 bulan terakhir)
-  const monthOptions = [];
-  const [ty, tm] = today.split("-").map(Number);
-  for (let i = 0; i < 12; i++) {
-    const m = tm - i;
-    const year = m <= 0 ? ty - 1 : ty;
-    const month = m <= 0 ? m + 12 : m;
-    const val = `${year}-${String(month).padStart(2, "0")}`;
-    const label = new Intl.DateTimeFormat("id-ID", {
-      month: "long",
-      year: "numeric",
-    }).format(new Date(Date.UTC(year, month - 1, 1)));
-    monthOptions.push({ val, label });
-  }
-
   return (
     <div className={`space-y-2.5 ${className}`}>
-      {/* Baris Chip Pintasan & Month Jump */}
+      {/* Baris Chip Pintasan Periode */}
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs font-semibold text-ink-2 flex items-center gap-1 mr-1">
           <Calendar size={13} aria-hidden />
@@ -114,25 +91,6 @@ export function DateRangeFilter({
             </button>
           );
         })}
-
-        {/* Month Jump Dropdown */}
-        <div className="relative inline-flex items-center">
-          <select
-            aria-label="Lompat ke bulan"
-            onChange={handleMonthJump}
-            defaultValue=""
-            className="px-2.5 py-1 text-xs rounded-full bg-white text-ink border border-line hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
-          >
-            <option value="" disabled>
-              Lompat ke bulan...
-            </option>
-            {monthOptions.map((opt) => (
-              <option key={opt.val} value={opt.val}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {/* Input Kustom Tanggal (Muncul bila Kustom atau user memilih kustom) */}
