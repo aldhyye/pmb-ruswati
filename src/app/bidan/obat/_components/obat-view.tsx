@@ -11,8 +11,9 @@ import { ObatPagination } from "./obat-pagination";
 import { ObatFormDialog, type ObatEditData } from "./obat-form-dialog";
 import { ObatDeactivateDialog } from "./obat-deactivate-dialog";
 import type { MedicineListItem } from "@/lib/queries/obat";
-import { Plus, Pill } from "lucide-react";
+import { Plus, Pill, ArrowUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 interface ObatViewProps {
   items: MedicineListItem[];
@@ -80,14 +81,23 @@ export function ObatView({
             Kelola stok obat, pantau tanggal kedaluwarsa, dan pergerakan persediaan.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={handleOpenAdd}
-          className="shrink-0 inline-flex items-center gap-1.5"
-        >
-          <Plus size={16} aria-hidden />
-          <span>Tambah Obat</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/bidan/obat/pergerakan"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          >
+            <ArrowUpDown size={15} aria-hidden />
+            <span>Riwayat Pergerakan</span>
+          </Link>
+          <Button
+            type="button"
+            onClick={handleOpenAdd}
+            className="shrink-0 inline-flex items-center gap-1.5"
+          >
+            <Plus size={16} aria-hidden />
+            <span>Tambah Obat</span>
+          </Button>
+        </div>
       </div>
 
       {/* Filter & Pencarian */}

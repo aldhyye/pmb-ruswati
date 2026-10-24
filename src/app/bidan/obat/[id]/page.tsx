@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { getMedicineDetail } from "@/lib/queries/obat";
+import { getKartuStokObat } from "@/lib/queries/kartu-stok";
+import { getBatchesObatPaginated } from "@/lib/queries/batch-obat";
 import {
   hitungStokTersedia,
   hitungStokKedaluwarsa,
@@ -11,22 +13,55 @@ import {
 import { ObatDetailView } from "./_components/obat-detail-view";
 
 export const metadata = {
-  title: "Detail Obat",
-  description: "Rincian batch stok dan riwayat pergerakan inventaris obat",
+  title: "Detail & Kartu Stok Obat",
+  description: "Rincian kartu stok, batch, dan pergerakan inventaris obat PMB Ruswati",
 };
 
 interface ObatDetailPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    tab?: string;
+    hal?: string;
+    ukuran?: string;
+    dari?: string;
+    sampai?: string;
+    tipe?: string;
+    alasan?: string;
+    halBatch?: string;
+    habis?: string;
+  }>;
 }
 
 export default async function ObatDetailPage({
   params,
+  searchParams,
 }: ObatDetailPageProps) {
   // 1. Keamanan: wajib peran BIDAN
   await requireBidan();
 
   const { id } = await params;
-  const medicine = await getMedicineDetail(id);
+  const sParams = await searchParams;
+
+  const activeTab = sParams.tab === "batch" ? "batch" : "kartu-stok";
+  const habis = sParams.habis === "true";
+
+  const [medicine, kartuStokData, batchData] = await Promise.all([
+    getMedicineDetail(id),
+    getKartuStokObat({
+      medicineId: id,
+      dari: sParams.dari,
+      sampai: sParams.sampai,
+      tipe: sParams.tipe,
+      alasan: sParams.alasan,
+      halaman: sParams.hal,
+      ukuran: sParams.ukuran,
+    }),
+    getBatchesObatPaginated({
+      medicineId: id,
+      habis,
+      halaman: sParams.halBatch,
+    }),
+  ]);
 
   if (!medicine) {
     notFound();
@@ -48,16 +83,22 @@ export default async function ObatDetailPage({
     stokKedaluwarsa,
     statusStok: sStok,
     statusKedaluwarsa: sExp,
-    batches: medicine.batches,
-    movements: medicine.movements.map((m) => ({
-      ...m,
-      tipe: m.tipe as "MASUK" | "KELUAR",
+    batchesForKoreksi: medicine.batches.map((b) => ({
+      id: b.id,
+      kedaluwarsa: b.kedaluwarsa,
+      jumlahSisa: b.jumlahSisa,
     })),
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
-      <ObatDetailView medicine={formattedMedicine} />
+      <ObatDetailView
+        medicine={formattedMedicine}
+        activeTab={activeTab}
+        kartuStokData={kartuStokData}
+        batchData={batchData}
+        habis={habis}
+      />
     </div>
   );
 }
