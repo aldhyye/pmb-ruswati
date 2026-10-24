@@ -57,7 +57,6 @@ export async function createGeneralVisitAction(
     diagnosis: formData.get("diagnosis") || undefined,
     tindakan: formData.get("tindakan") || undefined,
     medicines: rawMedicines,
-    catatan: formData.get("catatan") || undefined,
   };
 
   // 4. Validasi Zod di server
@@ -83,7 +82,7 @@ export async function createGeneralVisitAction(
           tanggal: kunjunganDate,
           keluhan: parsed.data.keluhan,
           tindakan: parsed.data.tindakan || null,
-          catatan: parsed.data.catatan || null,
+          catatan: null,
           umum: {
             create: {
               sistolik: parsed.data.sistolik

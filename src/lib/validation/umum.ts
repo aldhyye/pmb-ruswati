@@ -79,15 +79,17 @@ export const generalVisitSchema = z
       .optional()
       .nullable(),
 
-    // Diagnosis & Tindakan (opsional)
+    // Diagnosis & Pelaksanaan/Tindakan (opsional)
     diagnosis: z.string().trim().optional().nullable(),
-    tindakan: z.string().trim().optional().nullable(),
+    tindakan: z
+      .string()
+      .trim()
+      .max(1000, "Pelaksanaan/tindakan maksimal 1000 karakter.")
+      .optional()
+      .nullable(),
 
     // Obat (daftar baris opsional)
     medicines: z.array(medicineInputSchema).default([]),
-
-    // Catatan (opsional)
-    catatan: z.string().trim().optional().nullable(),
   })
   .superRefine((data, ctx) => {
     const today = getTodayJakartaYmd();

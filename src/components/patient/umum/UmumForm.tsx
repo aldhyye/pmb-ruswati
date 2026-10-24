@@ -43,7 +43,6 @@ export function UmumForm({ patient }: UmumFormProps) {
       diagnosis: "",
       tindakan: "",
       medicines: [],
-      catatan: "",
     },
   });
 
@@ -69,7 +68,6 @@ export function UmumForm({ patient }: UmumFormProps) {
       diagnosis: "",
       tindakan: "",
       medicines: [],
-      catatan: "",
     });
   };
 
@@ -127,7 +125,6 @@ export function UmumForm({ patient }: UmumFormProps) {
       if (data.medicines && data.medicines.length > 0) {
         formData.set("medicinesJson", JSON.stringify(data.medicines));
       }
-      if (data.catatan) formData.set("catatan", data.catatan);
 
       const result = await createGeneralVisitAction(patient.id, {}, formData);
       if (result?.errors && result.errors.length > 0) {

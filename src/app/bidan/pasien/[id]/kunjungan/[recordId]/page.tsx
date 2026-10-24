@@ -141,7 +141,6 @@ export default async function VisitDetailPage({ params }: PageProps) {
         <VisitDetailUmum
           keluhan={record.keluhan}
           tindakan={record.tindakan}
-          catatan={record.catatan}
           umum={record.umum}
           obat={record.obat}
         />

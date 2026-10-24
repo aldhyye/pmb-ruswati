@@ -148,11 +148,11 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
             )}
             {record.tindakan && (
               <div>
-                <span className="font-semibold text-ink text-xs block">Tindakan / Terapi:</span>
+                <span className="font-semibold text-ink text-xs block">Pelaksanaan/tindakan:</span>
                 <p className="text-ink-2 text-xs leading-relaxed mt-0.5">{record.tindakan}</p>
               </div>
             )}
-            {record.catatan && (
+            {record.catatan && record.jenis !== "UMUM" && (
               <div>
                 <span className="font-semibold text-ink text-xs block">Catatan Bidan:</span>
                 <p className="text-ink-2 text-xs leading-relaxed mt-0.5">{record.catatan}</p>

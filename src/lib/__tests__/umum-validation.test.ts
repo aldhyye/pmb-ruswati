@@ -43,7 +43,6 @@ describe("Validasi Kunjungan Pemeriksaan Umum", () => {
           aturanPakai: "1x1 setelah makan",
         },
       ],
-      catatan: "Istirahat cukup dan banyak minum",
     });
     expect(res.success).toBe(true);
   });

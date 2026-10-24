@@ -1,5 +1,5 @@
 import React from "react";
-import { Stethoscope, Activity, Pill, FileText } from "lucide-react";
+import { Stethoscope, Activity, Pill } from "lucide-react";
 
 interface MedicineItem {
   id: string;
@@ -11,7 +11,6 @@ interface MedicineItem {
 interface VisitDetailUmumProps {
   keluhan: string | null;
   tindakan?: string | null;
-  catatan?: string | null;
   umum?: {
     sistolik?: number | null;
     diastolik?: number | null;
@@ -27,7 +26,6 @@ interface VisitDetailUmumProps {
 export function VisitDetailUmum({
   keluhan,
   tindakan,
-  catatan,
   umum,
   obat = [],
 }: VisitDetailUmumProps) {
@@ -52,7 +50,7 @@ export function VisitDetailUmum({
             </p>
           </div>
           <div>
-            <span className="font-semibold text-ink block text-xs">Tindakan / Terapi:</span>
+            <span className="font-semibold text-ink block text-xs">Pelaksanaan/tindakan:</span>
             <p className="text-ink-2 mt-0.5 leading-relaxed">{tindakan || "-"}</p>
           </div>
         </div>
@@ -131,15 +129,6 @@ export function VisitDetailUmum({
             ))}
           </div>
         )}
-      </div>
-
-      {/* Catatan Tambahan */}
-      <div className="bg-card border border-line rounded-xl p-5 space-y-3 text-xs sm:text-sm">
-        <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-          <FileText size={16} className="text-teal-700" aria-hidden />
-          <span>Catatan Tambahan Bidan</span>
-        </h3>
-        <p className="text-ink-2 leading-relaxed">{catatan || "-"}</p>
       </div>
     </div>
   );
