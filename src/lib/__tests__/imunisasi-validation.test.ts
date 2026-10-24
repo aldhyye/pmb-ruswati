@@ -1,0 +1,90 @@
+import { describe, it, expect } from "vitest";
+import { immunizationVisitSchema } from "../validation/imunisasi";
+import { getTodayJakartaYmd } from "../pregnancy";
+
+describe("Validasi Kunjungan Imunisasi", () => {
+  const today = getTodayJakartaYmd();
+
+  it("lolos bila ada minimal satu vaksin meskipun tanpa berat badan", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      tanggalLahirPasien: "2026-01-01",
+      doses: [{ jenisVaksin: "BCG", dosisKe: 1 }],
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("lolos bila ada berat badan meskipun tanpa vaksin (kunjungan penimbangan)", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      tanggalLahirPasien: "2026-01-01",
+      beratBadanKg: 5.5,
+      doses: [],
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("ditolak bila tidak ada vaksin dan tidak ada berat badan", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      tanggalLahirPasien: "2026-01-01",
+      doses: [],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      const issue = res.error.issues.find((i) => i.path.includes("beratBadanKg"));
+      expect(issue).toBeDefined();
+    }
+  });
+
+  it("ditolak bila vaksin dan dosis yang sama diduplikasi pada satu kunjungan", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: today,
+      tanggalLahirPasien: "2026-01-01",
+      doses: [
+        { jenisVaksin: "DPT-HB-Hib", dosisKe: 1 },
+        { jenisVaksin: "DPT-HB-Hib", dosisKe: 1 },
+      ],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((i) => i.message.includes("sama sudah dicatat"))).toBe(true);
+    }
+  });
+
+  it("ditolak bila tanggal kunjungan di masa depan", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: "2099-01-01",
+      doses: [{ jenisVaksin: "BCG", dosisKe: 1 }],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((i) => i.message.includes("masa depan"))).toBe(true);
+    }
+  });
+
+  it("ditolak bila tanggal kunjungan sebelum tanggal lahir pasien", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: "2026-01-01",
+      tanggalLahirPasien: "2026-05-01",
+      doses: [{ jenisVaksin: "BCG", dosisKe: 1 }],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((i) => i.message.includes("sebelum tanggal lahir"))).toBe(true);
+    }
+  });
+
+  it("ditolak bila tanggal berikutnya sebelum atau sama dengan tanggal kunjungan", () => {
+    const res = immunizationVisitSchema.safeParse({
+      tanggalKunjungan: "2026-06-10",
+      tanggalLahirPasien: "2026-01-01",
+      tanggalBerikutnya: "2026-06-10",
+      doses: [{ jenisVaksin: "BCG", dosisKe: 1 }],
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((i) => i.message.includes("harus setelah tanggal kunjungan"))).toBe(true);
+    }
+  });
+});

@@ -3,14 +3,15 @@ import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hitungUsiaKehamilan, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { hitungGpa, isSedangHamil } from "@/lib/gpa";
-import { bolehAnc } from "@/lib/kelayakan";
+import { bolehAnc, bolehImunisasi } from "@/lib/kelayakan";
 import { PatientHeader } from "@/components/patient/PatientHeader";
 import { Tabs } from "@/components/ui/Tabs";
 import { Toast } from "@/components/ui/Toast";
 import { PregnancyHistoryTab } from "@/components/patient/PregnancyHistoryTab";
-import { FileText, User, Baby } from "lucide-react";
+import { FileText, User, Baby, Activity } from "lucide-react";
 import { PatientRecordsTab } from "./_components/patient-records-tab";
 import { PatientIdentityTab } from "./_components/patient-identity-tab";
+import { PatientGrowthTab } from "./_components/patient-growth-tab";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -52,6 +53,11 @@ export default async function DetailPasienPage({
         orderBy: { tanggal: "desc" },
         include: {
           anc: true,
+          imunisasi: {
+            include: {
+              doses: true,
+            },
+          },
         },
       },
     },
@@ -124,6 +130,27 @@ export default async function DetailPasienPage({
   const hasAncRecord = patient.records.some((r) => r.jenis === "ANC");
   const showTabKehamilan = eligibleAnc && (hasAncRecord || hasHistory);
 
+  // Tab Tumbuh kembang tampil bila bolehImunisasi dan pasien punya minimal satu catatan imunisasi
+  const eligibleImunisasi = bolehImunisasi({
+    tanggalLahir: patient.tanggalLahir,
+  });
+  const imunisasiRecords = patient.records.filter(
+    (r) => r.jenis === "IMUNISASI" && r.imunisasi,
+  );
+  const showTabTumbuhKembang = eligibleImunisasi && imunisasiRecords.length > 0;
+  const growthRecords = imunisasiRecords.map((r) => ({
+    id: r.id,
+    tanggal: r.tanggal,
+    beratBadanKg: r.imunisasi?.beratBadanKg ? Number(r.imunisasi.beratBadanKg) : null,
+    tinggiBadanCm: r.imunisasi?.tinggiBadanCm ? Number(r.imunisasi.tinggiBadanCm) : null,
+    lingkarKepalaCm: r.imunisasi?.lingkarKepalaCm ? Number(r.imunisasi.lingkarKepalaCm) : null,
+    tanggalBerikutnya: r.imunisasi?.tanggalBerikutnya,
+    doses: r.imunisasi?.doses.map((d) => ({
+      jenisVaksin: d.jenisVaksin,
+      dosisKe: d.dosisKe,
+    })) || [],
+  }));
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       {/* Toast Notifikasi */}
@@ -143,7 +170,7 @@ export default async function DetailPasienPage({
         gpa={gpaResult}
       />
 
-      {/* Tabs Riwayat Kunjungan, Riwayat Kehamilan (kondisional), & Identitas */}
+      {/* Tabs Riwayat Kunjungan, Tumbuh Kembang, Riwayat Kehamilan, & Identitas */}
       <Tabs
         items={[
           {
@@ -152,6 +179,21 @@ export default async function DetailPasienPage({
             icon: <FileText size={16} />,
             content: <PatientRecordsTab records={records} />,
           },
+          ...(showTabTumbuhKembang
+            ? [
+                {
+                  id: "tumbuh-kembang",
+                  label: "Tumbuh Kembang",
+                  icon: <Activity size={16} />,
+                  content: (
+                    <PatientGrowthTab
+                      patientBirthDate={patient.tanggalLahir}
+                      growthRecords={growthRecords}
+                    />
+                  ),
+                },
+              ]
+            : []),
           ...(showTabKehamilan
             ? [
                 {
