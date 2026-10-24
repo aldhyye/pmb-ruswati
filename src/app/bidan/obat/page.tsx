@@ -1,0 +1,43 @@
+import { requireBidan } from "@/lib/auth";
+import { getMedicinesList, type ObatFilterType } from "@/lib/queries/obat";
+import { ObatView } from "./_components/obat-view";
+
+export const metadata = {
+  title: "Inventaris Obat",
+  description: "Manajemen persediaan obat dan tanggal kedaluwarsa PMB Ruswati",
+};
+
+interface ObatPageProps {
+  searchParams: Promise<{ q?: string; filter?: string; page?: string }>;
+}
+
+export default async function ObatPage({ searchParams }: ObatPageProps) {
+  // 1. Keamanan: wajib peran BIDAN di baris pertama
+  await requireBidan();
+
+  const resolvedParams = await searchParams;
+  const q = (resolvedParams.q ?? "").trim();
+  const filter = (resolvedParams.filter as ObatFilterType) ?? "semua";
+  const page = Math.max(1, parseInt(resolvedParams.page ?? "1", 10) || 1);
+
+  const data = await getMedicinesList({
+    q,
+    filter,
+    page,
+    perPage: 20,
+  });
+
+  return (
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <ObatView
+        items={data.items}
+        total={data.total}
+        page={data.page}
+        perPage={data.perPage}
+        totalPages={data.totalPages}
+        q={q}
+        filter={filter}
+      />
+    </div>
+  );
+}

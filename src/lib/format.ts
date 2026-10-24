@@ -114,6 +114,8 @@ export function formatTanggal(date: Date | string): string {
   }).format(d);
 }
 
+export const formatTanggalIndo = formatTanggal;
+
 /**
  * Format tanggal untuk value input HTML type="date": "YYYY-MM-DD"
  */

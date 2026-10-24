@@ -39,9 +39,8 @@ const navItems: NavItem[] = [
   },
   {
     label: "Obat",
-    href: "#",
+    href: "/bidan/obat",
     icon: Pill,
-    disabled: true,
   },
   {
     label: "Laporan",
