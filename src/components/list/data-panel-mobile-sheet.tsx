@@ -49,8 +49,14 @@ export function DataPanelMobileSheet({
 
   const handleOpen = () => {
     setTempJenis(currentJenis || "SEMUA");
-    setTempDari(currentDari || "");
-    setTempSampai(currentSampai || "");
+    if (!currentDari && !currentSampai && defaultPreset) {
+      const def = presetPeriode(defaultPreset);
+      setTempDari(def.dari);
+      setTempSampai(def.sampai);
+    } else {
+      setTempDari(currentDari || "");
+      setTempSampai(currentSampai || "");
+    }
     setIsOpen(true);
   };
 
