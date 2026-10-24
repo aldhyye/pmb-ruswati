@@ -92,35 +92,36 @@ export async function createPregnancyHistoryAction(
     };
   }
 
-  const {
-    tahun,
-    hasil,
-    usiaKehamilanMinggu,
-    kembar,
-    beratLahirGram,
-    caraPersalinan,
-    penolong,
-    masalah,
-  } = parsed.data;
-
-  // 3. Field tersembunyi dikosongkan di server bila hasil adalah KEGUGURAN
-  const isKeguguran = hasil === "KEGUGURAN";
-  const finalKembar = isKeguguran ? false : kembar;
-  const finalBeratLahir = isKeguguran || !beratLahirGram ? null : parseInt(beratLahirGram, 10);
-  const finalCaraPersalinan = isKeguguran || !caraPersalinan ? null : (caraPersalinan as CaraPersalinan);
+  // 3. Field tersembunyi / tidak berlaku dikosongkan di server bila hasil adalah KEGUGURAN
+  const isKeguguran = parsed.data.hasil === "KEGUGURAN";
+  const finalKembar = isKeguguran ? false : ("kembar" in parsed.data ? Boolean(parsed.data.kembar) : false);
+  const finalBeratLahir =
+    isKeguguran || !("beratLahirGram" in parsed.data) || !parsed.data.beratLahirGram
+      ? null
+      : parseInt(parsed.data.beratLahirGram, 10);
+  const finalCaraPersalinan =
+    isKeguguran || !("caraPersalinan" in parsed.data) || !parsed.data.caraPersalinan
+      ? null
+      : (parsed.data.caraPersalinan as CaraPersalinan);
+  const finalPenolong =
+    isKeguguran || !("penolong" in parsed.data) || !parsed.data.penolong
+      ? null
+      : (parsed.data.penolong as PenolongPersalinan);
 
   try {
     const record = await prisma.pregnancyHistory.create({
       data: {
         patientId,
-        tahun: parseInt(tahun, 10),
-        hasil: hasil as HasilKehamilan,
-        usiaKehamilanMinggu: usiaKehamilanMinggu ? parseInt(usiaKehamilanMinggu, 10) : null,
+        tahun: parseInt(parsed.data.tahun, 10),
+        hasil: parsed.data.hasil as HasilKehamilan,
+        usiaKehamilanMinggu: parsed.data.usiaKehamilanMinggu
+          ? parseInt(parsed.data.usiaKehamilanMinggu, 10)
+          : null,
         kembar: finalKembar,
         beratLahirGram: finalBeratLahir,
         caraPersalinan: finalCaraPersalinan,
-        penolong: penolong ? (penolong as PenolongPersalinan) : null,
-        masalah: masalah || null,
+        penolong: finalPenolong,
+        masalah: parsed.data.masalah || null,
       },
     });
 
@@ -210,35 +211,36 @@ export async function updatePregnancyHistoryAction(
     };
   }
 
-  const {
-    tahun,
-    hasil,
-    usiaKehamilanMinggu,
-    kembar,
-    beratLahirGram,
-    caraPersalinan,
-    penolong,
-    masalah,
-  } = parsed.data;
-
-  // 3. Field tersembunyi dikosongkan di server bila hasil adalah KEGUGURAN
-  const isKeguguran = hasil === "KEGUGURAN";
-  const finalKembar = isKeguguran ? false : kembar;
-  const finalBeratLahir = isKeguguran || !beratLahirGram ? null : parseInt(beratLahirGram, 10);
-  const finalCaraPersalinan = isKeguguran || !caraPersalinan ? null : (caraPersalinan as CaraPersalinan);
+  // 3. Field tersembunyi / tidak berlaku dikosongkan di server bila hasil adalah KEGUGURAN
+  const isKeguguran = parsed.data.hasil === "KEGUGURAN";
+  const finalKembar = isKeguguran ? false : ("kembar" in parsed.data ? Boolean(parsed.data.kembar) : false);
+  const finalBeratLahir =
+    isKeguguran || !("beratLahirGram" in parsed.data) || !parsed.data.beratLahirGram
+      ? null
+      : parseInt(parsed.data.beratLahirGram, 10);
+  const finalCaraPersalinan =
+    isKeguguran || !("caraPersalinan" in parsed.data) || !parsed.data.caraPersalinan
+      ? null
+      : (parsed.data.caraPersalinan as CaraPersalinan);
+  const finalPenolong =
+    isKeguguran || !("penolong" in parsed.data) || !parsed.data.penolong
+      ? null
+      : (parsed.data.penolong as PenolongPersalinan);
 
   try {
     const record = await prisma.pregnancyHistory.update({
       where: { id: historyId },
       data: {
-        tahun: parseInt(tahun, 10),
-        hasil: hasil as HasilKehamilan,
-        usiaKehamilanMinggu: usiaKehamilanMinggu ? parseInt(usiaKehamilanMinggu, 10) : null,
+        tahun: parseInt(parsed.data.tahun, 10),
+        hasil: parsed.data.hasil as HasilKehamilan,
+        usiaKehamilanMinggu: parsed.data.usiaKehamilanMinggu
+          ? parseInt(parsed.data.usiaKehamilanMinggu, 10)
+          : null,
         kembar: finalKembar,
         beratLahirGram: finalBeratLahir,
         caraPersalinan: finalCaraPersalinan,
-        penolong: penolong ? (penolong as PenolongPersalinan) : null,
-        masalah: masalah || null,
+        penolong: finalPenolong,
+        masalah: parsed.data.masalah || null,
       },
     });
 
