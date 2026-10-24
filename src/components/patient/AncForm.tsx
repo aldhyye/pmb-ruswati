@@ -16,8 +16,8 @@ import { formatTanggal } from "@/lib/format";
 import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
 import {
   STATUS_TD_OPTIONS,
-  STATUS_TD_LIST,
   formatStatusTd,
+  getStatusTdKeterangan,
   type StatusTdCode,
 } from "@/lib/td";
 import { Badge } from "@/components/ui/Badge";
@@ -44,6 +44,24 @@ import { formatHasilKehamilan } from "@/lib/pregnancy-history-utils";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
 import { hitungGpa } from "@/lib/gpa";
 import { GpaBadge } from "@/components/patient/GpaBadge";
+
+function formatRiwayatRingkas(h: PregnancyHistoryRecordItem): string {
+  const parts: string[] = [String(h.tahun)];
+  parts.push(formatHasilKehamilan(h.hasil));
+  if (h.caraPersalinan) {
+    parts.push(h.caraPersalinan === "NORMAL" ? "Normal" : "Sesar");
+  }
+  if (h.beratLahirGram) {
+    parts.push(`${h.beratLahirGram.toLocaleString("id-ID")} g`);
+  }
+  if (h.usiaKehamilanMinggu && h.hasil === "KEGUGURAN") {
+    parts.push(`${h.usiaKehamilanMinggu} mg`);
+  }
+  if (h.kembar) {
+    parts.push("Kembar");
+  }
+  return parts.join(" · ");
+}
 
 interface AncFormProps {
   patientId: string;
@@ -137,6 +155,8 @@ export function AncForm({
   const [riwayatError, setRiwayatError] = useState<string | null>(null);
 
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
+  const [editingHistory, setEditingHistory] = useState<PregnancyHistoryRecordItem | null>(null);
+  const [showSubsequentHistoryList, setShowSubsequentHistoryList] = useState(false);
 
   // Status GPA:
   // Pada ANC pertama, dihitung dari entri draf (+ riwayat tersimpan), ditambah satu untuk kehamilan yang sedang diperiksa.
@@ -160,11 +180,17 @@ export function AncForm({
     }
   });
 
+  const initialStatusTd =
+    lastStatusTd && lastStatusTd !== "TIDAK_TAHU"
+      ? (lastStatusTd as StatusTdCode)
+      : undefined;
+
   const {
     register,
     handleSubmit,
     control,
     reset,
+    setValue,
     trigger,
     formState: { errors },
   } = useForm<AncVisitInput>({
@@ -177,7 +203,7 @@ export function AncForm({
       beratBadanKg: "",
       tinggiBadanCm: lastTb ? String(lastTb) : "",
       lilaCm: "",
-      statusTd: (lastStatusTd as StatusTdCode) || undefined,
+      statusTd: initialStatusTd,
       tinggiFundusCm: "",
       djj: "",
       keluhan: "",
@@ -196,9 +222,6 @@ export function AncForm({
   const liveImt = hitungImt(formValues.beratBadanKg, formValues.tinggiBadanCm);
   const liveKategori = liveImt !== null ? kategoriImt(liveImt) : null;
   const liveRisikoKek = isRisikoKek(formValues.lilaCm);
-  const selectedTdInfo = formValues.statusTd
-    ? STATUS_TD_LIST[formValues.statusTd as StatusTdCode]
-    : null;
 
   // Pulihkan data draf ke form saat komponen mount dengan pengecekan nomor versi
   useEffect(() => {
@@ -340,7 +363,7 @@ export function AncForm({
       beratBadanKg: "",
       tinggiBadanCm: lastTb ? String(lastTb) : "",
       lilaCm: "",
-      statusTd: (lastStatusTd as StatusTdCode) || undefined,
+      statusTd: initialStatusTd,
       tinggiFundusCm: "",
       djj: "",
       keluhan: "",
@@ -715,365 +738,360 @@ export function AncForm({
 
         {/* ===================== LANGKAH 2 ===================== */}
         {step === 2 && (
-          <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
-            {/* TFU & DJJ */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                id="anc-tinggiFundusCm"
-                label="Tinggi Fundus Uteri / TFU (cm, opsional)"
-                type="number"
-                step="0.5"
-                placeholder="Contoh: 24"
-                error={errors.tinggiFundusCm?.message}
-                {...register("tinggiFundusCm")}
-              />
-              <FormField
-                id="anc-djj"
-                label="Denyut Jantung Janin / DJJ (bpm, opsional)"
-                type="number"
-                placeholder="Contoh: 140"
-                error={errors.djj?.message}
-                {...register("djj")}
-              />
+          <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-8">
+            {/* Bagian 1: Pemeriksaan kandungan */}
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-base font-semibold text-ink">
+                  Pemeriksaan kandungan
+                </h2>
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Tinggi fundus dan denyut jantung janin saat kunjungan (opsional).
+                </p>
+              </div>
+
+              {/* TFU & DJJ berdampingan dua kolom (di HP tetap dua kolom bila muat, selain itu bertumpuk) */}
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
+                <FormField
+                  id="anc-tinggiFundusCm"
+                  label="Tinggi fundus (TFU, cm)"
+                  type="number"
+                  step="0.5"
+                  placeholder="Contoh: 24"
+                  error={errors.tinggiFundusCm?.message}
+                  {...register("tinggiFundusCm")}
+                />
+                <FormField
+                  id="anc-djj"
+                  label="DJJ (per menit)"
+                  type="number"
+                  placeholder="Contoh: 140"
+                  error={errors.djj?.message}
+                  {...register("djj")}
+                />
+              </div>
             </div>
 
-            {/* Status Imunisasi Td */}
-            <div className="flex flex-col gap-1.5 pt-2 border-t border-line">
-              <label
-                htmlFor="anc-statusTd"
-                className="text-sm font-medium text-ink leading-tight"
+            {/* Bagian 2: Imunisasi Td */}
+            <div className="pt-8 border-t border-line space-y-3">
+              <div>
+                <h2 className="text-base font-semibold text-ink">
+                  Imunisasi Td
+                </h2>
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Status imunisasi Tetanus difteri saat kunjungan (opsional).
+                </p>
+              </div>
+
+              {/* SegmentedControl enam pilihan T0, T1, T2, T3, T4, T5 (grid 3x2 di HP, satu baris di desktop; target sentuh 48px) */}
+              <div
+                role="radiogroup"
+                aria-label="Status Imunisasi Td"
+                className="grid grid-cols-3 sm:grid-cols-6 gap-2"
               >
-                Status Imunisasi Td (Tetanus difteri)
-              </label>
-              <select
-                id="anc-statusTd"
-                aria-invalid={!!errors.statusTd}
-                className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors cursor-pointer"
-                {...register("statusTd")}
-              >
-                <option value="">Pilih status imunisasi Td (opsional)</option>
-                {STATUS_TD_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                {STATUS_TD_OPTIONS.map((opt) => {
+                  const isSelected = formValues.statusTd === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => {
+                        setValue(
+                          "statusTd",
+                          isSelected ? undefined : opt.value,
+                          { shouldValidate: true, shouldDirty: true },
+                        );
+                      }}
+                      className={`min-h-12 px-3 py-2 text-sm font-semibold rounded-lg border transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${
+                        isSelected
+                          ? "bg-teal-700 text-white border-teal-700"
+                          : "bg-card text-ink border-line hover:bg-sunken/60"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Tepat di bawahnya satu baris keterangan sesuai pilihan */}
+              <p className="text-xs text-ink-2 min-h-4">
+                {formValues.statusTd
+                  ? getStatusTdKeterangan(formValues.statusTd)
+                  : "Belum ada imunisasi Td yang dipilih (opsional)."}
+              </p>
               {errors.statusTd && (
                 <p className="text-xs text-danger leading-tight">
                   {errors.statusTd.message}
                 </p>
               )}
+            </div>
 
-              {/* Keterangan perlindungan dan selang dosis berikutnya sesuai pilihan */}
-              {selectedTdInfo && (
-                <div className="p-3.5 rounded-sm bg-sunken border border-line text-xs space-y-1 mt-1">
-                  {selectedTdInfo.code === "BELUM" || selectedTdInfo.code === "TIDAK_TAHU" ? (
-                    <p className="text-ink-2">Belum ada data perlindungan Td.</p>
-                  ) : (
-                    <>
-                      {selectedTdInfo.lamaPerlindungan && (
-                        <p className="text-ink">
-                          <span className="font-semibold">Masa Perlindungan:</span>{" "}
-                          {selectedTdInfo.lamaPerlindungan}
+            {/* Bagian 3: Riwayat kehamilan */}
+            <div className="pt-8 border-t border-line space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-ink">
+                    Riwayat kehamilan
+                  </h2>
+                  <p className="text-xs text-ink-2 mt-0.5">
+                    {isFirstAnc
+                      ? "Wajib ditentukan pada kunjungan ANC pertama pasien."
+                      : "Ringkasan riwayat obstetri pasien."}
+                  </p>
+                </div>
+                <GpaBadge gpa={gpaResult} />
+              </div>
+
+              {isFirstAnc ? (
+                /* ANC pertama = bagian wajib dengan dua pilihan berbentuk kartu pilihan (radio besar) */
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label
+                      className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer min-h-12 transition-colors ${
+                        riwayatPilihan === "PERTAMA"
+                          ? "border-teal-700 bg-teal-50"
+                          : "border-line bg-card hover:bg-sunken/40"
+                      } ${savedHistories.length > 0 ? "opacity-60 cursor-not-allowed" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="riwayatPilihan"
+                        value="PERTAMA"
+                        checked={riwayatPilihan === "PERTAMA"}
+                        disabled={savedHistories.length > 0}
+                        onChange={() => {
+                          setRiwayatPilihan("PERTAMA");
+                          setRiwayatError(null);
+                        }}
+                        className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-ink leading-snug">
+                          Kehamilan pertama
                         </p>
-                      )}
-                      {selectedTdInfo.selangMinimal && (
-                        <p className="text-ink-2">
-                          <span className="font-semibold text-ink">Selang Minimal ke Dosis Ini:</span>{" "}
-                          {selectedTdInfo.selangMinimal}
+                        <p className="text-xs text-ink-2 mt-0.5">
+                          {savedHistories.length > 0
+                            ? "Dinonaktifkan karena pasien sudah memiliki riwayat tersimpan"
+                            : "Pasien belum pernah melahirkan atau keguguran (G1 P0 A0)"}
                         </p>
-                      )}
-                      {selectedTdInfo.keterangan && (
-                        <p className="text-ink-2 italic mt-0.5">
-                          {selectedTdInfo.keterangan}
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer min-h-12 transition-colors ${
+                        riwayatPilihan === "ADA_RIWAYAT"
+                          ? "border-teal-700 bg-teal-50"
+                          : "border-line bg-card hover:bg-sunken/40"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="riwayatPilihan"
+                        value="ADA_RIWAYAT"
+                        checked={riwayatPilihan === "ADA_RIWAYAT"}
+                        onChange={() => {
+                          setRiwayatPilihan("ADA_RIWAYAT");
+                          setRiwayatError(null);
+                        }}
+                        className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-ink leading-snug">
+                          Ada riwayat kehamilan sebelumnya
                         </p>
+                        <p className="text-xs text-ink-2 mt-0.5">
+                          Pernah melahirkan (hidup/mati) atau mengalami keguguran
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Bila "Ada riwayat": daftar entri berupa baris ringkas satu baris dengan tombol Ubah dan Hapus */}
+                  {riwayatPilihan === "ADA_RIWAYAT" && (
+                    <div className="space-y-3 pt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-ink">
+                          Daftar entri riwayat ({activeHistories.length})
+                        </span>
+                        <Button
+                          id="anc-tambah-riwayat-draf-btn"
+                          type="button"
+                          variant="secondary"
+                          onClick={() => {
+                            setEditingHistory(null);
+                            setIsHistoryDialogOpen(true);
+                          }}
+                          className="min-h-12 text-xs"
+                        >
+                          <Plus size={14} aria-hidden />
+                          <span>Tambah riwayat</span>
+                        </Button>
+                      </div>
+
+                      {activeHistories.length === 0 ? (
+                        <div className="p-3.5 rounded-lg bg-sunken border border-dashed border-line text-xs text-ink-2 text-center">
+                          Belum ada entri riwayat. Klik tombol <strong className="text-ink">Tambah riwayat</strong> untuk mencatat kehamilan lampau.
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-line border border-line rounded-lg bg-card text-xs overflow-hidden">
+                          {/* Entri Tersimpan di profil pasien (Ubah ada, Hapus hanya untuk entri draf yang belum tersimpan) */}
+                          {savedHistories.map((h) => (
+                            <div
+                              key={h.id}
+                              className="p-3 flex items-center justify-between gap-3 bg-sunken/20"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-ink font-medium truncate">
+                                  {formatRiwayatRingkas(h)}
+                                </span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-2 border border-line shrink-0">
+                                  Tersimpan
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingHistory(h);
+                                    setIsHistoryDialogOpen(true);
+                                  }}
+                                  className="text-xs font-semibold text-teal-700 hover:underline px-2 py-1 min-h-8 cursor-pointer"
+                                >
+                                  Ubah
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+
+                          {/* Entri Draf Baru (Bisa Diubah dan Dihapus) */}
+                          {draftHistories.map((h) => (
+                            <div
+                              key={h.id}
+                              className="p-3 flex items-center justify-between gap-3 bg-card"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-ink font-medium truncate">
+                                  {formatRiwayatRingkas(h)}
+                                </span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-medium border border-teal-700/20 shrink-0">
+                                  Draf baru
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingHistory(h);
+                                    setIsHistoryDialogOpen(true);
+                                  }}
+                                  className="text-xs font-semibold text-teal-700 hover:underline px-2 py-1 min-h-8 cursor-pointer"
+                                >
+                                  Ubah
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDraftHistories((prev) =>
+                                      prev.filter((d) => d.id !== h.id),
+                                    );
+                                  }}
+                                  className="text-xs font-semibold text-danger hover:underline px-2 py-1 min-h-8 cursor-pointer"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       )}
-                    </>
+                    </div>
+                  )}
+
+                  {/* Pesan Kesalahan Bagian Riwayat */}
+                  {riwayatError && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-lg border border-danger/40 bg-danger-bg text-danger text-xs flex items-center gap-2"
+                    >
+                      <AlertCircle size={15} className="shrink-0" aria-hidden />
+                      <span>{riwayatError}</span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* ANC berikutnya: satu baris ringkasan baca-saja ("G2 P1 A0") dengan tombol teks "Lihat riwayat" yang membuka daftar ringkas; tautan "Ubah lewat tab Riwayat kehamilan di profil pasien" (tab baru) */
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg border border-line bg-sunken/40">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-ink tabular-nums">
+                        {gpaResult.formatted}
+                      </span>
+                      <span className="text-xs text-ink-2">
+                        ({savedHistories.length} riwayat lampau)
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      {savedHistories.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowSubsequentHistoryList((prev) => !prev)
+                          }
+                          className="text-xs font-semibold text-teal-700 hover:underline min-h-8 cursor-pointer"
+                        >
+                          {showSubsequentHistoryList
+                            ? "Sembunyikan riwayat"
+                            : "Lihat riwayat"}
+                        </button>
+                      )}
+                      <a
+                        href={`/bidan/pasien/${patientId}?tab=kehamilan`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2"
+                      >
+                        Ubah lewat tab Riwayat kehamilan di profil pasien
+                      </a>
+                    </div>
+                  </div>
+
+                  {showSubsequentHistoryList && savedHistories.length > 0 && (
+                    <div className="divide-y divide-line border border-line rounded-lg bg-card text-xs overflow-hidden">
+                      {savedHistories.map((h) => (
+                        <div key={h.id} className="p-3 text-ink font-medium">
+                          {formatRiwayatRingkas(h)}
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               )}
             </div>
 
-            {/* ================= Bagian Riwayat Kehamilan ================= */}
-            {isFirstAnc ? (
-              /* ANC Pertama: Bagian WAJIB dengan dua pilihan */
-              <div className="p-4 sm:p-5 rounded-md border border-line bg-card space-y-4 pt-3">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-ink">
-                      Riwayat Kehamilan Sebelumnya <span className="text-danger">*</span>
-                    </h3>
-                    {riwayatPilihan === "ADA_RIWAYAT" && (
-                      <GpaBadge gpa={gpaResult} />
-                    )}
-                  </div>
-                  <p className="text-xs text-ink-2 mt-0.5">
-                    Tentukan apakah kehamilan ini merupakan kehamilan pertama atau pernah hamil sebelumnya.
-                  </p>
-                </div>
-
-                {/* Dua Pilihan Radio */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label
-                    className={`flex items-start gap-3 p-3.5 rounded-md border cursor-pointer transition-colors ${
-                      riwayatPilihan === "PERTAMA"
-                        ? "border-teal-700 bg-teal-50"
-                        : "border-line bg-card hover:bg-sunken/40"
-                    } ${savedHistories.length > 0 ? "opacity-60 cursor-not-allowed" : ""}`}
-                  >
-                    <input
-                      type="radio"
-                      name="riwayatPilihan"
-                      value="PERTAMA"
-                      checked={riwayatPilihan === "PERTAMA"}
-                      disabled={savedHistories.length > 0}
-                      onChange={() => {
-                        setRiwayatPilihan("PERTAMA");
-                        setRiwayatError(null);
-                      }}
-                      className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
-                    />
-                    <div>
-                      <p className="text-xs font-semibold text-ink">
-                        Kehamilan pertama (tidak ada riwayat sebelumnya)
-                      </p>
-                      <p className="text-[11px] text-ink-2 mt-0.5">
-                        {savedHistories.length > 0
-                          ? "Dinonaktifkan karena pasien sudah memiliki riwayat tersimpan"
-                          : "Pasien belum pernah melahirkan atau keguguran (G1 P0 A0)"}
-                      </p>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`flex items-start gap-3 p-3.5 rounded-md border cursor-pointer transition-colors ${
-                      riwayatPilihan === "ADA_RIWAYAT"
-                        ? "border-teal-700 bg-teal-50"
-                        : "border-line bg-card hover:bg-sunken/40"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="riwayatPilihan"
-                      value="ADA_RIWAYAT"
-                      checked={riwayatPilihan === "ADA_RIWAYAT"}
-                      onChange={() => {
-                        setRiwayatPilihan("ADA_RIWAYAT");
-                        setRiwayatError(null);
-                      }}
-                      className="mt-0.5 w-4 h-4 text-teal-700 border-line focus:ring-teal-700"
-                    />
-                    <div>
-                      <p className="text-xs font-semibold text-ink">
-                        Ada riwayat kehamilan sebelumnya
-                      </p>
-                      <p className="text-[11px] text-ink-2 mt-0.5">
-                        Pernah melahirkan (hidup/mati) atau mengalami keguguran
-                      </p>
-                    </div>
-                  </label>
-                </div>
-
-                {/* Tampilan jika memilih Ada Riwayat */}
-                {riwayatPilihan === "ADA_RIWAYAT" && (
-                  <div className="space-y-3 pt-3 border-t border-line">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-ink">
-                          Daftar Riwayat ({activeHistories.length})
-                        </p>
-                        <p className="text-[11px] text-ink-2">
-                          Status obstetri saat ini: <strong className="text-ink">{gpaResult.formatted}</strong> (dihitung dari entri + kehamilan saat ini)
-                        </p>
-                      </div>
-
-                      <Button
-                        id="anc-tambah-riwayat-draf-btn"
-                        type="button"
-                        variant="secondary"
-                        onClick={() => {
-                          setIsHistoryDialogOpen(true);
-                        }}
-                        className="text-xs"
-                      >
-                        <Plus size={14} aria-hidden />
-                        <span>Tambah riwayat</span>
-                      </Button>
-                    </div>
-
-                    {activeHistories.length === 0 ? (
-                      <div className="p-3 rounded-md bg-sunken/60 border border-dashed border-line text-xs text-ink-2 text-center">
-                        Belum ada entri riwayat. Klik tombol <strong className="text-ink">Tambah riwayat</strong> untuk mencatat kehamilan lampau.
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-line border border-line rounded-md bg-white text-xs overflow-hidden">
-                        {/* Entri Tersimpan Sebelumnya (Baca-Saja) */}
-                        {savedHistories.map((h) => (
-                          <div
-                            key={h.id}
-                            className="p-3 flex items-center justify-between gap-2 bg-sunken/20"
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                              <span className="font-bold text-ink tabular-nums">
-                                {h.tahun}
-                              </span>
-                              <span className="text-ink-2">•</span>
-                              <span className="font-medium text-ink">
-                                {formatHasilKehamilan(h.hasil)}
-                              </span>
-                              {h.usiaKehamilanMinggu && (
-                                <span className="text-ink-2">
-                                  ({h.usiaKehamilanMinggu} mg)
-                                </span>
-                              )}
-                              {h.kembar && (
-                                <span className="text-teal-700 font-medium">
-                                  (Kembar)
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-sunken text-ink-2 border border-line">
-                              Tersimpan (profil)
-                            </span>
-                          </div>
-                        ))}
-
-                        {/* Entri Draf Baru (Bisa Dihapus) */}
-                        {draftHistories.map((h) => (
-                          <div
-                            key={h.id}
-                            className="p-3 flex items-center justify-between gap-2"
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                              <span className="font-bold text-ink tabular-nums">
-                                {h.tahun}
-                              </span>
-                              <span className="text-ink-2">•</span>
-                              <span className="font-medium text-ink">
-                                {formatHasilKehamilan(h.hasil)}
-                              </span>
-                              {h.usiaKehamilanMinggu && (
-                                <span className="text-ink-2">
-                                  ({h.usiaKehamilanMinggu} mg)
-                                </span>
-                              )}
-                              {h.kembar && (
-                                <span className="text-teal-700 font-medium">
-                                  (Kembar)
-                                </span>
-                              )}
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-medium border border-teal-700/20">
-                                Draf baru
-                              </span>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDraftHistories((prev) =>
-                                  prev.filter((d) => d.id !== h.id),
-                                );
-                              }}
-                              className="text-xs text-danger hover:underline font-medium p-1 cursor-pointer"
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Pesan Kesalahan Bagian Riwayat */}
-                {riwayatError && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-md border border-danger/40 bg-danger-bg text-danger text-xs flex items-center gap-2"
-                  >
-                    <AlertCircle size={15} className="shrink-0" aria-hidden />
-                    <span>{riwayatError}</span>
-                  </div>
-                )}
-              </div>
-            ) : (
-              /* ANC Kedua dan Seterusnya: Ringkasan Baca-Saja */
-              <div className="p-4 sm:p-5 rounded-md border border-line bg-card space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-ink">
-                      Riwayat kehamilan sebelumnya: {gpaResult.formatted}
-                    </h3>
-                    <GpaBadge gpa={gpaResult} />
-                  </div>
-                </div>
-
-                {savedHistories.length === 0 ? (
-                  <p className="text-xs text-ink-2 italic">
-                    Tidak ada catatan riwayat kehamilan sebelumnya.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-line border border-line rounded-md bg-white text-xs">
-                    {savedHistories.map((h) => (
-                      <li
-                        key={h.id}
-                        className="p-2.5 flex items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-ink tabular-nums">
-                            {h.tahun}:
-                          </span>
-                          <span className="text-ink">
-                            {formatHasilKehamilan(h.hasil)}
-                          </span>
-                          {h.usiaKehamilanMinggu && (
-                            <span className="text-ink-2">
-                              ({h.usiaKehamilanMinggu} minggu)
-                            </span>
-                          )}
-                          {h.kembar && (
-                            <span className="text-teal-700 font-medium">
-                              (Kembar)
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="pt-2">
-                  <a
-                    href={`/bidan/pasien/${patientId}?tab=kehamilan`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2"
-                  >
-                    <span>Ubah riwayat lewat tab Riwayat kehamilan di profil pasien</span>
-                    <span className="text-[11px] text-ink-2 no-underline">
-                      (buka di tab baru)
-                    </span>
-                  </a>
-                </div>
-              </div>
-            )}
-
-            {/* Tombol Navigasi Langkah 2 */}
-            <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
+            {/* Tombol Navigasi Langkah 2: menempel di bawah layar pada HP */}
+            <div className="sticky bottom-0 bg-card border-t border-line -mx-5 -mb-5 sm:static sm:mx-0 sm:mb-0 sm:border-0 p-4 sm:p-0 sm:pt-6 sm:border-t sm:border-line flex items-center justify-between z-10">
               <Button
                 type="button"
-                variant="secondary"
-                onClick={() => setStep(1)}
+                variant="ghost"
+                onClick={() => {
+                  setStep(1);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="min-h-12 px-4 text-xs font-semibold"
               >
-                <ArrowLeft size={16} aria-hidden />
-                <span>Sebelumnya</span>
+                <ArrowLeft size={16} className="mr-1.5" aria-hidden />
+                <span>Kembali</span>
               </Button>
-
 
               <Button
                 type="button"
                 variant="primary"
                 onClick={handleNextStep2}
+                className="min-h-12 w-auto"
               >
                 <span>Lanjut: Tinjau</span>
                 <ArrowRight size={16} aria-hidden />
@@ -1248,17 +1266,43 @@ export function AncForm({
         )}
       </form>
 
-      {/* Modal Dialog Tambah Riwayat Kehamilan (Draft mode) */}
+      {/* Modal Dialog Tambah / Ubah Riwayat Kehamilan */}
       <PregnancyHistoryDialog
         isOpen={isHistoryDialogOpen}
-        onClose={() => setIsHistoryDialogOpen(false)}
+        onClose={() => {
+          setIsHistoryDialogOpen(false);
+          setEditingHistory(null);
+        }}
         patientId={patientId}
         patientTahunLahir={patientTahunLahir}
-        onSaveDraft={(newDraft) => {
-          setDraftHistories((prev) =>
-            [...prev, newDraft].sort((a, b) => a.tahun - b.tahun),
-          );
+        initialData={editingHistory}
+        onSaveDraft={(record) => {
+          setDraftHistories((prev) => {
+            const idx = prev.findIndex((d) => d.id === record.id);
+            if (idx >= 0) {
+              const updated = [...prev];
+              updated[idx] = record;
+              return updated.sort((a, b) => a.tahun - b.tahun);
+            }
+            return [...prev, record].sort((a, b) => a.tahun - b.tahun);
+          });
           setRiwayatError(null);
+          setIsHistoryDialogOpen(false);
+          setEditingHistory(null);
+        }}
+        onSuccess={(record) => {
+          setSavedHistories((prev) => {
+            const idx = prev.findIndex((d) => d.id === record.id);
+            if (idx >= 0) {
+              const updated = [...prev];
+              updated[idx] = record;
+              return updated.sort((a, b) => a.tahun - b.tahun);
+            }
+            return [...prev, record].sort((a, b) => a.tahun - b.tahun);
+          });
+          setRiwayatError(null);
+          setIsHistoryDialogOpen(false);
+          setEditingHistory(null);
         }}
       />
     </div>
