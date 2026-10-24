@@ -88,7 +88,7 @@ export function ObatDeactivateDialog({
           <Button
             type="button"
             variant="primary"
-            className="!bg-danger !text-white hover:!bg-danger/90 border-transparent"
+            className="bg-danger! text-white! hover:bg-danger/90! border-transparent"
             onClick={handleDeactivate}
             disabled={isPending}
           >
