@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseSearchRm } from "@/lib/nomor-rm";
+import { UKURAN_HALAMAN } from "@/lib/paginasi";
 import { SearchField } from "@/components/ui/SearchField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { UserPlus, Users, SearchX } from "lucide-react";
@@ -24,7 +25,7 @@ export default async function PasienListPage({
   const resolvedParams = await searchParams;
   const q = (resolvedParams.q ?? "").trim();
   const currentPage = Math.max(1, parseInt(resolvedParams.page ?? "1", 10) || 1);
-  const pageSize = 20;
+  const pageSize = UKURAN_HALAMAN;
   const skip = (currentPage - 1) * pageSize;
 
   // 2. Filter pencarian

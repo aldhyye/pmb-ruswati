@@ -3,8 +3,17 @@ import {
   parseHalaman,
   parseUkuran,
   hitungPaginasi,
+  UKURAN_HALAMAN,
+  DEFAULT_UKURAN_HALAMAN,
   MAKS_UKURAN_HALAMAN,
 } from "../paginasi";
+
+describe("UKURAN_HALAMAN", () => {
+  it("konstanta standar ukuran halaman adalah 10", () => {
+    expect(UKURAN_HALAMAN).toBe(10);
+    expect(DEFAULT_UKURAN_HALAMAN).toBe(10);
+  });
+});
 
 describe("parseHalaman", () => {
   it("mengembalikan angka bulat jika valid", () => {
@@ -31,52 +40,55 @@ describe("parseUkuran", () => {
     expect(parseUkuran("999")).toBe(50);
   });
 
-  it("menggunakan fallback bila tidak valid", () => {
-    expect(parseUkuran(0, 20)).toBe(20);
-    expect(parseUkuran(-5, 10)).toBe(10);
-    expect(parseUkuran("invalid", 15)).toBe(15);
+  it("menggunakan fallback UKURAN_HALAMAN (10) bila tidak ada parameter", () => {
+    expect(parseUkuran(undefined)).toBe(10);
+    expect(parseUkuran(null)).toBe(10);
+    expect(parseUkuran(0)).toBe(10);
+    expect(parseUkuran(-5)).toBe(10);
+    expect(parseUkuran("invalid")).toBe(10);
   });
 });
 
 describe("hitungPaginasi", () => {
-  it("menghitung paginasi normal dengan benar", () => {
-    const res = hitungPaginasi({ total: 135, halaman: 2, ukuran: 20 });
+  it("menghitung paginasi normal dengan ukuran default 10", () => {
+    const res = hitungPaginasi({ total: 47, halaman: 2 });
     expect(res).toEqual({
       halaman: 2,
-      totalHalaman: 7,
-      dari: 21,
-      sampai: 40,
-      skip: 20,
-      take: 20,
-      total: 135,
+      totalHalaman: 5,
+      dari: 11,
+      sampai: 20,
+      skip: 10,
+      take: 10,
+      total: 47,
     });
   });
 
   it("menjepit halaman bila melebihi totalHalaman", () => {
-    const res = hitungPaginasi({ total: 45, halaman: 10, ukuran: 20 });
+    const res = hitungPaginasi({ total: 25, halaman: 10 });
     expect(res.halaman).toBe(3);
     expect(res.totalHalaman).toBe(3);
-    expect(res.dari).toBe(41);
-    expect(res.sampai).toBe(45);
-    expect(res.skip).toBe(40);
+    expect(res.dari).toBe(21);
+    expect(res.sampai).toBe(25);
+    expect(res.skip).toBe(20);
+    expect(res.take).toBe(10);
   });
 
   it("menjepit halaman bila lebih kecil dari 1", () => {
-    const res = hitungPaginasi({ total: 50, halaman: -2, ukuran: 10 });
+    const res = hitungPaginasi({ total: 50, halaman: -2 });
     expect(res.halaman).toBe(1);
     expect(res.dari).toBe(1);
     expect(res.sampai).toBe(10);
   });
 
   it("menangani total 0 dengan benar", () => {
-    const res = hitungPaginasi({ total: 0, halaman: 1, ukuran: 20 });
+    const res = hitungPaginasi({ total: 0, halaman: 1 });
     expect(res).toEqual({
       halaman: 1,
       totalHalaman: 1,
       dari: 0,
       sampai: 0,
       skip: 0,
-      take: 20,
+      take: 10,
       total: 0,
     });
   });

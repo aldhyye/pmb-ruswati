@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN, type PaginasiResult } from "@/lib/paginasi";
 import { rentangTanggalMurni } from "@/lib/periode";
 import type { TimelineRecordItem } from "@/components/patient/timeline/types";
 import { serializePatientRecords } from "@/app/bidan/pasien/[id]/_components/record-serializer";
@@ -71,7 +71,7 @@ export function groupRecordsByMonth(
 export async function getPatientRecordsHistory({
   patientId,
   halaman = 1,
-  ukuran = 10,
+  ukuran = UKURAN_HALAMAN,
   jenis,
   dari,
   sampai,
@@ -191,12 +191,12 @@ export async function getPatientRecordsHistory({
 export async function getPatientGrowthHistory(
   patientId: string,
   halaman: number | string = 1,
-  ukuran: number | string = 10,
+  ukuran: number | string = UKURAN_HALAMAN,
   dari?: string,
   sampai?: string,
 ) {
   const pageNum = parseHalaman(halaman);
-  const pageSize = parseUkuran(ukuran, 10);
+  const pageSize = parseUkuran(ukuran, UKURAN_HALAMAN);
   const tanggalFilter = rentangTanggalMurni(dari, sampai);
 
   const whereClause = {
@@ -262,7 +262,7 @@ export async function getPatientGrowthHistory(
 
 /**
  * Kueri riwayat kehamilan pasien:
- * Tampilkan semua bila <= 30; bila > 30, paginasi 10 per halaman.
+ * Tampilkan semua bila <= 10; bila > 10, paginasi UKURAN_HALAMAN per halaman.
  */
 export async function getPatientPregnancyHistory(
   patientId: string,
@@ -272,8 +272,8 @@ export async function getPatientPregnancyHistory(
     where: { patientId },
   });
 
-  const shouldPaginate = total > 30;
-  const ukuran = shouldPaginate ? 10 : 50;
+  const shouldPaginate = total > UKURAN_HALAMAN;
+  const ukuran = UKURAN_HALAMAN;
   const paginasi = hitungPaginasi({ total, halaman, ukuran });
 
   const histories = await prisma.pregnancyHistory.findMany({

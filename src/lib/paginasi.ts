@@ -18,8 +18,9 @@ export interface PaginasiResult {
   total: number;
 }
 
+export const UKURAN_HALAMAN = 10;
+export const DEFAULT_UKURAN_HALAMAN = UKURAN_HALAMAN;
 export const MAKS_UKURAN_HALAMAN = 50;
-export const DEFAULT_UKURAN_HALAMAN = 20;
 
 /**
  * Parsing parameter halaman menjadi bilangan bulat >= 1.

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN, type PaginasiResult } from "@/lib/paginasi";
 import { batasHariWib, parsePeriode, presetPeriode, getTodayJakartaYmd } from "@/lib/periode";
 import { hitungKartuStok, type KartuStokResult } from "@/lib/kartu-stok";
 import type { TipeStok, AlasanStok } from "@/generated/prisma/client";
@@ -68,7 +68,7 @@ export async function getKartuStokObat(
   const dari = parsedRange.dari ?? defaultRange.dari;
   const sampai = parsedRange.sampai ?? defaultRange.sampai;
   const halaman = parseHalaman(params.halaman);
-  const ukuran = parseUkuran(params.ukuran, 20);
+  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN);
 
   const rawTipe = (params.tipe ?? "").trim().toUpperCase();
   const tipeAktif = rawTipe === "MASUK" || rawTipe === "KELUAR" ? rawTipe : "SEMUA";

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN, type PaginasiResult } from "@/lib/paginasi";
 import { batasHariWib, parsePeriode, presetPeriode } from "@/lib/periode";
 import { formatTanggalIndo, formatJamWib } from "@/lib/format";
 import { formatAlasanStok } from "@/lib/alasan-stok";
@@ -73,7 +73,7 @@ export async function getGlobalPergerakanStok(
   const dari = parsedRange.dari ?? defaultRange.dari;
   const sampai = parsedRange.sampai ?? defaultRange.sampai;
   const halaman = parseHalaman(params.halaman);
-  const ukuran = parseUkuran(params.ukuran, 20);
+  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN);
   const q = (params.q ?? "").trim();
 
   const rawTipe = (params.tipe ?? "").trim().toUpperCase();
