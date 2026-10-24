@@ -14,7 +14,7 @@ export const kbVisitSchema = z
     statusAkseptor: z.enum(STATUS_AKSEPTOR_ENUM),
 
     hphtTerakhir: optionalDate("Format tanggal HPHT tidak valid."),
-    dipastikanTidakHamil: z.boolean().default(false),
+    dipastikanTidakHamil: z.boolean(),
 
     metode: z.string().trim().min(1, "Pilih metode kontrasepsi"),
 

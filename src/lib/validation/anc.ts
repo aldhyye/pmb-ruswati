@@ -51,7 +51,7 @@ export const ancVisitSchema = z
         return !isNaN(n) && n >= 10 && n <= 50;
       }, "Lingkar lengan atas (LILA) harus antara 10 - 50 cm.")
       .optional(),
-    statusTd: optionalEnum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"]),
+    statusTd: optionalEnum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"] as const),
     tinggiFundusCm: z
       .string()
       .refine((val) => {

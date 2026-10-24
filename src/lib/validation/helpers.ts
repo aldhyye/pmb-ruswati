@@ -36,7 +36,7 @@ export function optionalDate(
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, customMessage)
       .optional(),
-  ) as unknown as z.ZodType<string | undefined, z.ZodTypeDef, string | null | undefined>;
+  ) as unknown as z.ZodType<string | undefined, string | undefined>;
 }
 
 /**
@@ -52,20 +52,20 @@ export function optionalText(
       return clean === undefined ? undefined : String(clean).trim();
     },
     z.string().max(maxLength, maxMsg).optional(),
-  ) as unknown as z.ZodType<string | undefined, z.ZodTypeDef, string | null | undefined>;
+  ) as unknown as z.ZodType<string | undefined, string | undefined>;
 }
 
 /**
  * Helper validasi enum opsional.
  */
-export function optionalEnum<T extends [string, ...string[]]>(
+export function optionalEnum<U extends string, T extends readonly [U, ...U[]]>(
   values: T,
   msg?: string,
 ) {
   return z.preprocess(
     emptyToUndefined,
-    z.enum(values, { message: msg }).optional(),
-  ) as unknown as z.ZodType<T[number] | undefined, z.ZodTypeDef, T[number] | "" | null | undefined>;
+    z.enum(values as unknown as [string, ...string[]], { message: msg }).optional(),
+  ) as unknown as z.ZodType<T[number] | undefined, T[number] | undefined>;
 }
 
 /**
@@ -96,7 +96,7 @@ export function optionalNumber(
         msg || `Angka harus ${min !== undefined && max !== undefined ? `antara ${min} - ${max}` : "valid"}`,
       )
       .optional(),
-  ) as unknown as z.ZodType<number | undefined, z.ZodTypeDef, number | string | null | undefined>;
+  ) as unknown as z.ZodType<number | undefined, number | undefined>;
 }
 
 /**
