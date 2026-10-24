@@ -1,0 +1,108 @@
+import React from "react";
+import { formatTanggal } from "@/lib/format";
+import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
+import { formatStatusTd } from "@/lib/td";
+import { Calendar, Baby, AlertTriangle } from "lucide-react";
+import type { TimelineRecordItem } from "./types";
+
+interface TimelineSummaryAncProps {
+  anc: NonNullable<TimelineRecordItem["anc"]>;
+  isOpen: boolean;
+}
+
+export function TimelineSummaryAnc({ anc, isOpen }: TimelineSummaryAncProps) {
+  const imt = hitungImt(anc.beratBadanKg, anc.tinggiBadanCm);
+  const kategori = imt !== null ? kategoriImt(imt) : null;
+  const risikoKek = isRisikoKek(anc.lilaCm);
+
+  return (
+    <div className="space-y-3">
+      {risikoKek && (
+        <div className="flex items-center gap-2 p-2.5 rounded-sm border border-warning/40 bg-warning-bg text-warning text-xs font-semibold">
+          <AlertTriangle size={15} className="shrink-0" aria-hidden />
+          <span>Diagnosis: Risiko KEK (Lingkar Lengan Atas &lt; 23,5 cm)</span>
+        </div>
+      )}
+
+      {/* Ringkasan Nilai Cepat */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div className="bg-sunken/60 rounded p-2">
+          <span className="text-ink-2 block text-[11px]">Usia Gestasi</span>
+          <span className="font-semibold text-teal-700 tabular-nums">
+            {anc.usiaKehamilanMinggu} minggu
+          </span>
+        </div>
+        <div className="bg-sunken/60 rounded p-2">
+          <span className="text-ink-2 block text-[11px]">Tekanan Darah</span>
+          <span className="font-semibold text-ink tabular-nums">
+            {anc.sistolik}/{anc.diastolik} mmHg
+          </span>
+        </div>
+        <div className="bg-sunken/60 rounded p-2">
+          <span className="text-ink-2 block text-[11px]">Berat Badan</span>
+          <span className="font-semibold text-ink tabular-nums">
+            {String(anc.beratBadanKg).replace(".", ",")} kg
+          </span>
+        </div>
+        <div className="bg-sunken/60 rounded p-2">
+          <span className="text-ink-2 block text-[11px]">TFU / DJJ</span>
+          <span className="font-semibold text-ink tabular-nums">
+            {anc.tinggiFundusCm ? `${String(anc.tinggiFundusCm).replace(".", ",")} cm` : "—"} /{" "}
+            {anc.djj ? `${anc.djj} bpm` : "—"}
+          </span>
+        </div>
+      </div>
+
+      {isOpen && (
+        <div className="pt-3 border-t border-line space-y-3 text-xs sm:text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-sunken rounded">
+            <div className="flex items-center gap-2">
+              <Calendar size={15} className="text-teal-700 shrink-0" aria-hidden />
+              <div>
+                <span className="text-ink-2 text-xs block">Hari Perkiraan Lahir (HPL)</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatTanggal(anc.hpl)}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Baby size={15} className="text-teal-700 shrink-0" aria-hidden />
+              <div>
+                <span className="text-ink-2 text-xs block">Hari Pertama Haid Terakhir (HPHT)</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatTanggal(anc.hpht)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-sunken rounded text-xs">
+            <div>
+              <span className="text-ink-2 block">Tinggi Badan</span>
+              <span className="font-semibold text-ink tabular-nums">
+                {anc.tinggiBadanCm ? `${anc.tinggiBadanCm} cm` : "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-ink-2 block">IMT</span>
+              <span className="font-semibold text-ink tabular-nums">
+                {imt !== null ? `${String(imt).replace(".", ",")} kg/m²` : "—"}
+              </span>
+              {kategori && <span className="text-[10px] text-ink-2 block">({kategori})</span>}
+            </div>
+            <div>
+              <span className="text-ink-2 block">LILA</span>
+              <span className="font-semibold text-ink tabular-nums">
+                {anc.lilaCm ? `${anc.lilaCm} cm` : "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-ink-2 block">Status Td</span>
+              <span className="font-semibold text-ink">{formatStatusTd(anc.statusTd)}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

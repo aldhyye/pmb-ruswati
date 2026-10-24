@@ -12,6 +12,7 @@ import { FileText, User, Baby, Activity } from "lucide-react";
 import { PatientRecordsTab } from "./_components/patient-records-tab";
 import { PatientIdentityTab } from "./_components/patient-identity-tab";
 import { PatientGrowthTab } from "./_components/patient-growth-tab";
+import { serializePatientRecords } from "./_components/record-serializer";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -58,6 +59,9 @@ export default async function DetailPasienPage({
               doses: true,
             },
           },
+          kb: true,
+          umum: true,
+          obat: true,
         },
       },
     },
@@ -90,37 +94,8 @@ export default async function DetailPasienPage({
       ? hitungGpa(patient.pregnancyHistory, sedangHamil)
       : null;
 
-  // Serialisasikan objek records agar tidak ada class instance yang dikirim ke Client Component
-  const records = patient.records.map((rec) => ({
-    id: rec.id,
-    jenis: rec.jenis,
-    tanggal: rec.tanggal,
-    keluhan: rec.keluhan,
-    tindakan: rec.tindakan,
-    catatan: rec.catatan,
-    anc: rec.anc
-      ? {
-          hpht: rec.anc.hpht,
-          hpl: rec.anc.hpl,
-          usiaKehamilanMinggu: rec.anc.usiaKehamilanMinggu,
-          sistolik: rec.anc.sistolik,
-          diastolik: rec.anc.diastolik,
-          beratBadanKg: Number(rec.anc.beratBadanKg),
-          tinggiBadanCm:
-            rec.anc.tinggiBadanCm !== null && rec.anc.tinggiBadanCm !== undefined
-              ? Number(rec.anc.tinggiBadanCm)
-              : null,
-          lilaCm:
-            rec.anc.lilaCm !== null && rec.anc.lilaCm !== undefined
-              ? Number(rec.anc.lilaCm)
-              : null,
-          statusTd: rec.anc.statusTd,
-          tinggiFundusCm:
-            rec.anc.tinggiFundusCm !== null ? Number(rec.anc.tinggiFundusCm) : null,
-          djj: rec.anc.djj,
-        }
-      : null,
-  }));
+  // Serialisasikan objek records agar aman dikirim ke Client Component
+  const records = serializePatientRecords(patient.records);
 
   // Tab Riwayat kehamilan tampil HANYA bila bolehAnc benar DAN (pasien punya minimal satu ANC ATAU minimal satu riwayat)
   const eligibleAnc = bolehAnc({
@@ -177,7 +152,9 @@ export default async function DetailPasienPage({
             id: "riwayat",
             label: "Riwayat Kunjungan",
             icon: <FileText size={16} />,
-            content: <PatientRecordsTab records={records} />,
+            content: (
+              <PatientRecordsTab patientId={patient.id} records={records} />
+            ),
           },
           ...(showTabTumbuhKembang
             ? [

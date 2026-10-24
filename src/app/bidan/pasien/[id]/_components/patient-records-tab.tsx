@@ -4,10 +4,11 @@ import { TimelineItem, type TimelineRecordItem } from "@/components/patient/Time
 import { FileText } from "lucide-react";
 
 interface PatientRecordsTabProps {
+  patientId: string;
   records: TimelineRecordItem[];
 }
 
-export function PatientRecordsTab({ records }: PatientRecordsTabProps) {
+export function PatientRecordsTab({ patientId, records }: PatientRecordsTabProps) {
   return (
     <div className="py-2">
       {records.length === 0 ? (
@@ -30,6 +31,7 @@ export function PatientRecordsTab({ records }: PatientRecordsTabProps) {
               <TimelineItem
                 key={rec.id}
                 record={rec}
+                patientId={patientId}
                 isFirst={idx === 0}
               />
             ))}
