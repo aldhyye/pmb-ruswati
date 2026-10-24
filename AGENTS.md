@@ -50,6 +50,13 @@ Bahasa antarmuka: Bahasa Indonesia, kalimat pendek, istilah medis disertai penje
 - Sebelum menyatakan selesai: jalankan `npm run lint` dan `npm run build`, lalu laporkan hasilnya.
 - Kalau tidak yakin soal API versi baru, baca dokumentasi di node_modules atau situs resmi, jangan mengarang.
 
+## Batas ukuran dan modularisasi
+
+- Maksimal 300 baris per file untuk semua `.ts`, `.tsx`, dan `.css` di dalam `src/` (kecuali `src/generated/`).
+- Verifikasi dengan `npm run cek:baris` (wajib lulus).
+- Wizard/form kompleks: pecah menjadi satu file per langkah, satu hook draf, dan satu kerangka utama.
+- Modularisasi halaman/komponen: pisahkan subkomponen, helper, atau bagian UI tersendiri tanpa mengubah rute, nama ekspor publik, teks antarmuka, validasi, dan perilaku.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
