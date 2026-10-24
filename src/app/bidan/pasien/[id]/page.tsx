@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { formatTanggal, formatUmur } from "@/lib/format";
 import { hitungUsiaKehamilan, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { hitungGpa, isSedangHamil } from "@/lib/gpa";
+import { bolehAnc } from "@/lib/kelayakan";
 import { PatientHeader } from "@/components/patient/PatientHeader";
 import { DeactivatePatientButton } from "@/components/patient/DeactivatePatientButton";
 import { TimelineItem } from "@/components/patient/TimelineItem";
@@ -274,6 +275,14 @@ export default async function DetailPasienPage({
     </div>
   );
 
+  // Tab Riwayat kehamilan tampil HANYA bila bolehAnc benar DAN (pasien punya minimal satu ANC ATAU minimal satu riwayat)
+  const eligibleAnc = bolehAnc({
+    jenisKelamin: patient.jenisKelamin,
+    tanggalLahir: patient.tanggalLahir,
+  });
+  const hasAncRecord = patient.records.some((r) => r.jenis === "ANC");
+  const showTabKehamilan = eligibleAnc && (hasAncRecord || hasHistory);
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       {/* Toast Notifikasi */}
@@ -293,7 +302,7 @@ export default async function DetailPasienPage({
         gpa={gpaResult}
       />
 
-      {/* Tabs Riwayat Kunjungan, Riwayat Kehamilan, & Identitas */}
+      {/* Tabs Riwayat Kunjungan, Riwayat Kehamilan (kondisional), & Identitas */}
       <Tabs
         items={[
           {
@@ -302,30 +311,34 @@ export default async function DetailPasienPage({
             icon: <FileText size={16} />,
             content: riwayatContent,
           },
-          {
-            id: "kehamilan",
-            label: "Riwayat Kehamilan",
-            icon: <Baby size={16} />,
-            content: (
-              <PregnancyHistoryTab
-                patientId={patient.id}
-                patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
-                sedangHamil={sedangHamil}
-                initialHistories={patient.pregnancyHistory.map((h) => ({
-                  id: h.id,
-                  patientId: h.patientId,
-                  tahun: h.tahun,
-                  hasil: h.hasil,
-                  usiaKehamilanMinggu: h.usiaKehamilanMinggu,
-                  kembar: h.kembar,
-                  beratLahirGram: h.beratLahirGram,
-                  caraPersalinan: h.caraPersalinan,
-                  penolong: h.penolong,
-                  masalah: h.masalah,
-                }))}
-              />
-            ),
-          },
+          ...(showTabKehamilan
+            ? [
+                {
+                  id: "kehamilan",
+                  label: "Riwayat Kehamilan",
+                  icon: <Baby size={16} />,
+                  content: (
+                    <PregnancyHistoryTab
+                      patientId={patient.id}
+                      patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
+                      sedangHamil={sedangHamil}
+                      initialHistories={patient.pregnancyHistory.map((h) => ({
+                        id: h.id,
+                        patientId: h.patientId,
+                        tahun: h.tahun,
+                        hasil: h.hasil,
+                        usiaKehamilanMinggu: h.usiaKehamilanMinggu,
+                        kembar: h.kembar,
+                        beratLahirGram: h.beratLahirGram,
+                        caraPersalinan: h.caraPersalinan,
+                        penolong: h.penolong,
+                        masalah: h.masalah,
+                      }))}
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "identitas",
             label: "Identitas Pasien",

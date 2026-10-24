@@ -9,6 +9,7 @@ import {
   hitungUsiaKehamilan,
   parsePureUtcDate,
 } from "@/lib/pregnancy";
+import { bolehAnc, MIN_UMUR_ANC } from "@/lib/kelayakan";
 
 export interface AncActionState {
   errors?: string[];
@@ -49,15 +50,33 @@ export async function createAncVisitAction(
     };
   }
 
-  // 3. Pastikan pasien valid dan aktif
+  // 3. Pastikan pasien valid, aktif, dan memenuhi syarat ANC
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
-    select: { id: true, aktif: true },
+    select: {
+      id: true,
+      jenisKelamin: true,
+      tanggalLahir: true,
+      aktif: true,
+    },
   });
 
   if (!patient || !patient.aktif) {
     return {
       errors: ["Data pasien tidak ditemukan atau telah dinonaktifkan."],
+    };
+  }
+
+  if (
+    !bolehAnc({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
+    return {
+      errors: [
+        `Pasien tidak memenuhi syarat layanan ANC (layanan hanya untuk perempuan usia minimal ${MIN_UMUR_ANC} tahun).`,
+      ],
     };
   }
 

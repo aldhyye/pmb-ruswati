@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRm } from "@/lib/format";
+import { bolehAnc, MIN_UMUR_ANC } from "@/lib/kelayakan";
 import {
   ArrowLeft,
   HeartPulse,
@@ -30,6 +31,8 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
       id: true,
       nama: true,
       rmSeq: true,
+      jenisKelamin: true,
+      tanggalLahir: true,
       aktif: true,
     },
   });
@@ -38,16 +41,31 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
     notFound();
   }
 
+  const isLaki = patient.jenisKelamin === "LAKI_LAKI";
+  const eligibleAnc = bolehAnc({
+    jenisKelamin: patient.jenisKelamin,
+    tanggalLahir: patient.tanggalLahir,
+  });
+
   const layananList = [
-    {
-      id: "anc",
-      nama: "ANC (Pemeriksaan Kehamilan)",
-      deskripsi:
-        "Pemeriksaan kehamilan rutin, tanda vital, berat badan, TFU, DJJ, dan perhitungan HPL otomatis.",
-      icon: HeartPulse,
-      aktif: true,
-      href: `/bidan/pasien/${patient.id}/kunjungan/anc`,
-    },
+    // Pasien LAKI_LAKI: opsi ANC TIDAK ditampilkan
+    ...(!isLaki
+      ? [
+          {
+            id: "anc",
+            nama: "ANC (Pemeriksaan Kehamilan)",
+            deskripsi:
+              "Pemeriksaan kehamilan rutin, tanda vital, berat badan, TFU, DJJ, dan perhitungan HPL otomatis.",
+            icon: HeartPulse,
+            aktif: eligibleAnc,
+            href: eligibleAnc ? `/bidan/pasien/${patient.id}/kunjungan/anc` : undefined,
+            badgeLabel: eligibleAnc ? "Tersedia" : "Tidak Memenuhi Syarat",
+            alasanNonaktif: !eligibleAnc
+              ? `Kunjungan ANC tersedia untuk pasien perempuan usia ${MIN_UMUR_ANC} tahun ke atas. Periksa tanggal lahir bila salah.`
+              : undefined,
+          },
+        ]
+      : []),
     {
       id: "imunisasi",
       nama: "Imunisasi Bayi / Anak",
@@ -55,6 +73,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
         "Pencatatan jenis vaksin, berat/tinggi badan, dan riwayat imunisasi dasar lengkap.",
       icon: Syringe,
       aktif: false,
+      badgeLabel: "Segera",
     },
     {
       id: "kb",
@@ -63,6 +82,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
         "Pelayanan kontrasepsi, suntik, pil, implan, dan jadwal kunjungan ulang.",
       icon: ShieldCheck,
       aktif: false,
+      badgeLabel: "Segera",
     },
     {
       id: "umum",
@@ -71,6 +91,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
         "Keluhan kesehatan umum, pengobatan dasar, atau rujukan fasilitas kesehatan.",
       icon: Stethoscope,
       aktif: false,
+      badgeLabel: "Segera",
     },
   ];
 
@@ -122,7 +143,7 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
                       <Icon size={20} aria-hidden />
                     </div>
                     <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-sunken text-ink-2 border border-line">
-                      Segera
+                      {layanan.badgeLabel || "Segera"}
                     </span>
                   </div>
                   <div>
@@ -132,6 +153,14 @@ export default async function PilihJenisKunjunganPage({ params }: PageProps) {
                     <p className="text-xs text-ink-2 mt-1 leading-relaxed">
                       {layanan.deskripsi}
                     </p>
+                    {layanan.alasanNonaktif && (
+                      <div
+                        role="status"
+                        className="mt-2.5 p-2.5 rounded-md border border-warning/40 bg-warning-bg text-warning text-xs font-medium leading-relaxed"
+                      >
+                        {layanan.alasanNonaktif}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

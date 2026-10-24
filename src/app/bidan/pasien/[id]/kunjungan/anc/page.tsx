@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatUtcToYmd } from "@/lib/pregnancy";
+import { bolehAnc } from "@/lib/kelayakan";
 import { AncForm } from "@/components/patient/AncForm";
 
 export const metadata = { title: "Pemeriksaan Kehamilan (ANC)" };
@@ -22,12 +23,20 @@ export default async function AncPage({ params }: PageProps) {
       id: true,
       nama: true,
       rmSeq: true,
+      jenisKelamin: true,
       tanggalLahir: true,
       aktif: true,
     },
   });
 
-  if (!patient || !patient.aktif) {
+  if (
+    !patient ||
+    !patient.aktif ||
+    !bolehAnc({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
     notFound();
   }
 

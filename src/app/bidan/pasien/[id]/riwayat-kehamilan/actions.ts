@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { pregnancyHistorySchema } from "@/lib/validation/riwayat-kehamilan";
+import { bolehAnc, MIN_UMUR_ANC } from "@/lib/kelayakan";
 import type {
   HasilKehamilan,
   CaraPersalinan,
@@ -40,12 +41,30 @@ export async function createPregnancyHistoryAction(
 
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
-    select: { id: true, tanggalLahir: true, aktif: true },
+    select: {
+      id: true,
+      jenisKelamin: true,
+      tanggalLahir: true,
+      aktif: true,
+    },
   });
 
   if (!patient || !patient.aktif) {
     return {
       errors: ["Pasien tidak ditemukan atau telah dinonaktifkan."],
+    };
+  }
+
+  if (
+    !bolehAnc({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
+    return {
+      errors: [
+        `Pasien tidak memenuhi syarat pencatatan riwayat kehamilan (layanan hanya untuk perempuan usia minimal ${MIN_UMUR_ANC} tahun).`,
+      ],
     };
   }
 
@@ -140,12 +159,30 @@ export async function updatePregnancyHistoryAction(
 
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
-    select: { id: true, tanggalLahir: true, aktif: true },
+    select: {
+      id: true,
+      jenisKelamin: true,
+      tanggalLahir: true,
+      aktif: true,
+    },
   });
 
   if (!patient || !patient.aktif) {
     return {
       errors: ["Pasien tidak ditemukan atau telah dinonaktifkan."],
+    };
+  }
+
+  if (
+    !bolehAnc({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
+    return {
+      errors: [
+        `Pasien tidak memenuhi syarat pencatatan riwayat kehamilan (layanan hanya untuk perempuan usia minimal ${MIN_UMUR_ANC} tahun).`,
+      ],
     };
   }
 
