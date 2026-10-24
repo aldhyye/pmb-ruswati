@@ -1,8 +1,9 @@
 import { ReactNode } from "react";
 import { requireBidan } from "@/lib/auth";
 import { BidanNav } from "@/components/navigation/BidanNav";
+import { LogoutButton } from "@/components/navigation/LogoutButton";
 import { keluarAction } from "./actions";
-import { LogOut, UserCheck } from "lucide-react";
+import { UserCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +40,7 @@ export default async function BidanLayout({
           <p className="text-base font-semibold text-ink">PMB Ruswati</p>
         </div>
         <form action={keluarAction}>
-          <button
-            type="submit"
-            aria-label="Keluar akun"
-            className="flex items-center gap-1.5 px-3 min-h-12 text-xs font-medium text-danger hover:bg-danger-bg rounded-md border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-          >
-            <LogOut size={14} aria-hidden />
-            <span>Keluar</span>
-          </button>
+          <LogoutButton variant="mobile" />
         </form>
       </header>
 
@@ -87,14 +81,7 @@ export default async function BidanLayout({
           </div>
 
           <form action={keluarAction}>
-            <button
-              id="bidan-sidebar-keluar"
-              type="submit"
-              className="w-full flex items-center justify-center gap-2 min-h-12 px-3 text-xs font-medium text-danger hover:bg-danger-bg rounded-md border border-line transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 cursor-pointer"
-            >
-              <LogOut size={14} aria-hidden />
-              <span>Keluar</span>
-            </button>
+            <LogoutButton id="bidan-sidebar-keluar" variant="sidebar" />
           </form>
         </div>
       </aside>
