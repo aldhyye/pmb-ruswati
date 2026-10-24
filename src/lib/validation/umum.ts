@@ -19,45 +19,63 @@ export const generalVisitSchema = z
     keluhan: z.string().trim().min(1, "Keluhan utama wajib diisi"),
 
     // Tanda vital (semua opsional)
-    sistolik: z.coerce
-      .number()
-      .min(60, "Sistolik minimal 60 mmHg")
-      .max(260, "Sistolik maksimal 260 mmHg")
+    sistolik: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 60 && n <= 260;
+      }, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg")
       .optional()
       .nullable(),
 
-    diastolik: z.coerce
-      .number()
-      .min(30, "Diastolik minimal 30 mmHg")
-      .max(160, "Diastolik maksimal 160 mmHg")
+    diastolik: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 160;
+      }, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg")
       .optional()
       .nullable(),
 
-    suhuC: z.coerce
-      .number()
-      .min(30, "Suhu tubuh minimal 30 °C")
-      .max(45, "Suhu tubuh maksimal 45 °C")
+    suhuC: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 30 && n <= 45;
+      }, "Suhu tubuh harus antara 30 - 45 °C")
       .optional()
       .nullable(),
 
-    nadi: z.coerce
-      .number()
-      .min(30, "Frekuensi nadi minimal 30 x/menit")
-      .max(220, "Frekuensi nadi maksimal 220 x/menit")
+    nadi: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 220;
+      }, "Frekuensi nadi harus berupa bilangan bulat antara 30 - 220 x/menit")
       .optional()
       .nullable(),
 
-    napas: z.coerce
-      .number()
-      .min(5, "Frekuensi napas minimal 5 x/menit")
-      .max(80, "Frekuensi napas maksimal 80 x/menit")
+    napas: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 5 && n <= 80;
+      }, "Frekuensi napas harus berupa bilangan bulat antara 5 - 80 x/menit")
       .optional()
       .nullable(),
 
-    beratBadanKg: z.coerce
-      .number()
-      .min(0.5, "Berat badan minimal 0,5 kg")
-      .max(250, "Berat badan maksimal 250 kg")
+    beratBadanKg: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 0.5 && n <= 250;
+      }, "Berat badan harus antara 0,5 - 250 kg")
       .optional()
       .nullable(),
 
@@ -86,8 +104,16 @@ export const generalVisitSchema = z
     }
 
     // Validasi kelengkapan & relasi tekanan darah
-    const hasSis = data.sistolik !== undefined && data.sistolik !== null && !isNaN(data.sistolik);
-    const hasDia = data.diastolik !== undefined && data.diastolik !== null && !isNaN(data.diastolik);
+    const hasSis =
+      data.sistolik !== undefined &&
+      data.sistolik !== null &&
+      data.sistolik !== "" &&
+      !isNaN(Number(String(data.sistolik).replace(",", ".")));
+    const hasDia =
+      data.diastolik !== undefined &&
+      data.diastolik !== null &&
+      data.diastolik !== "" &&
+      !isNaN(Number(String(data.diastolik).replace(",", ".")));
 
     if (hasSis && !hasDia) {
       ctx.addIssue({
@@ -102,7 +128,9 @@ export const generalVisitSchema = z
         message: "Sistolik harus diisi jika diastolik diisi",
       });
     } else if (hasSis && hasDia) {
-      if (data.sistolik! <= data.diastolik!) {
+      const sis = Number(String(data.sistolik).replace(",", "."));
+      const dia = Number(String(data.diastolik).replace(",", "."));
+      if (sis <= dia) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["sistolik"],

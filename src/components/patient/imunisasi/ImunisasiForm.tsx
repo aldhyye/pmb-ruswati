@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { ArrowLeft, Save, AlertCircle, WifiOff, RotateCcw } from "lucide-react";
 import type { ImunisasiFormProps, ImmunizationVisitInput } from "./types";
@@ -11,21 +12,15 @@ import { ImunisasiHeader } from "./imunisasi-header";
 import { ImunisasiVaksinSection } from "./imunisasi-vaksin-section";
 import { ImunisasiGrowthSection } from "./imunisasi-growth-section";
 import { ImunisasiNextScheduleSection } from "./imunisasi-next-schedule-section";
-import { createImmunizationVisitAction, type ImunisasiActionState } from "@/app/bidan/pasien/[id]/kunjungan/imunisasi/actions";
+import { createImmunizationVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/imunisasi/actions";
+import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
-
-const initialState: ImunisasiActionState = {};
 
 export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
   const maxDate = getTodayJakartaYmd();
-
-  const [state, formAction] = useActionState(
-    (prevState: ImunisasiActionState, formData: FormData) =>
-      createImmunizationVisitAction(patient.id, prevState, formData),
-    initialState,
-  );
 
   const {
     register,
@@ -34,6 +29,7 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
     handleSubmit,
     formState: { errors },
   } = useForm<ImmunizationVisitInput>({
+    resolver: zodResolver(immunizationVisitSchema),
     defaultValues: {
       tanggalKunjungan: maxDate,
       tanggalLahirPasien: patient.tanggalLahir,
@@ -73,17 +69,30 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
   };
 
   const onSubmit = (data: ImmunizationVisitInput) => {
-    startTransition(() => {
+    setServerErrors([]);
+    startTransition(async () => {
       const formData = new FormData();
       formData.set("tanggalKunjungan", data.tanggalKunjungan);
       formData.set("dosesJson", JSON.stringify(data.doses || []));
-      if (typeof data.beratBadanKg === "number" && !isNaN(data.beratBadanKg)) {
+      if (
+        data.beratBadanKg !== undefined &&
+        data.beratBadanKg !== null &&
+        String(data.beratBadanKg).trim() !== ""
+      ) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
-      if (typeof data.tinggiBadanCm === "number" && !isNaN(data.tinggiBadanCm)) {
+      if (
+        data.tinggiBadanCm !== undefined &&
+        data.tinggiBadanCm !== null &&
+        String(data.tinggiBadanCm).trim() !== ""
+      ) {
         formData.set("tinggiBadanCm", String(data.tinggiBadanCm));
       }
-      if (typeof data.lingkarKepalaCm === "number" && !isNaN(data.lingkarKepalaCm)) {
+      if (
+        data.lingkarKepalaCm !== undefined &&
+        data.lingkarKepalaCm !== null &&
+        String(data.lingkarKepalaCm).trim() !== ""
+      ) {
         formData.set("lingkarKepalaCm", String(data.lingkarKepalaCm));
       }
       if (data.tanggalBerikutnya) {
@@ -92,8 +101,13 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
       if (data.keluhan) formData.set("keluhan", data.keluhan);
       if (data.catatan) formData.set("catatan", data.catatan);
 
-      clearDraft();
-      formAction(formData);
+      const result = await createImmunizationVisitAction(patient.id, {}, formData);
+      if (result?.errors && result.errors.length > 0) {
+        setServerErrors(result.errors);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        clearDraft();
+      }
     });
   };
 
@@ -133,12 +147,12 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
         </div>
       )}
 
-      {state.errors && state.errors.length > 0 && (
+      {serverErrors.length > 0 && (
         <div
           role="alert"
           className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
         >
-          {state.errors.map((err, i) => (
+          {serverErrors.map((err, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <AlertCircle size={14} aria-hidden />
               <span>{err}</span>
@@ -147,7 +161,13 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        onSubmit={handleSubmit(onSubmit, () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        })}
+        noValidate
+        className="space-y-6"
+      >
         <ImunisasiHeader
           patient={patient}
           tanggalKunjungan={tanggalKunjungan}
@@ -186,11 +206,15 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
           </Link>
           <button
             type="submit"
-            disabled={isPending || !isOnline}
+            disabled={isPending}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
           >
             <Save size={16} aria-hidden />
-            <span>{isPending ? "Menyimpan..." : "Simpan Rekam Medis Imunisasi"}</span>
+            <span>
+              {isPending
+                ? "Menyimpan..."
+                : "Simpan Rekam Medis Imunisasi"}
+            </span>
           </button>
         </div>
       </form>

@@ -4,11 +4,13 @@ import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 export const vaccineDoseInputSchema = z.object({
   jenisVaksin: z.string().trim().min(1, "Pilih atau isi jenis vaksin"),
   namaVaksinLainnya: z.string().trim().optional(),
-  dosisKe: z.coerce
-    .number()
-    .int()
-    .min(1, "Dosis minimal ke-1")
-    .max(4, "Dosis maksimal ke-4")
+  dosisKe: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .refine((val) => {
+      if (val === null || val === undefined || val === "") return true;
+      const n = Number(val);
+      return !isNaN(n) && Number.isInteger(n) && n >= 1 && n <= 4;
+    }, "Dosis minimal ke-1 dan maksimal ke-4")
     .optional()
     .nullable(),
 });
@@ -23,26 +25,35 @@ export const immunizationVisitSchema = z
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD"),
     tanggalLahirPasien: z.string().trim().optional(),
 
-    doses: z.array(vaccineDoseInputSchema).default([]),
+    doses: z.array(vaccineDoseInputSchema),
 
-    beratBadanKg: z.coerce
-      .number()
-      .min(0.5, "Berat badan minimal 0,5 kg")
-      .max(80, "Berat badan maksimal 80 kg")
+    beratBadanKg: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 0.5 && n <= 80;
+      }, "Berat badan minimal 0,5 kg dan maksimal 80 kg")
       .optional()
       .nullable(),
 
-    tinggiBadanCm: z.coerce
-      .number()
-      .min(30, "Panjang/tinggi badan minimal 30 cm")
-      .max(180, "Panjang/tinggi badan maksimal 180 cm")
+    tinggiBadanCm: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 30 && n <= 180;
+      }, "Panjang/tinggi badan minimal 30 cm dan maksimal 180 cm")
       .optional()
       .nullable(),
 
-    lingkarKepalaCm: z.coerce
-      .number()
-      .min(25, "Lingkar kepala minimal 25 cm")
-      .max(65, "Lingkar kepala maksimal 65 cm")
+    lingkarKepalaCm: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 25 && n <= 65;
+      }, "Lingkar kepala minimal 25 cm dan maksimal 65 cm")
       .optional()
       .nullable(),
 
@@ -106,7 +117,8 @@ export const immunizationVisitSchema = z
     const hasWeight =
       data.beratBadanKg !== undefined &&
       data.beratBadanKg !== null &&
-      !isNaN(data.beratBadanKg);
+      data.beratBadanKg !== "" &&
+      !isNaN(Number(String(data.beratBadanKg).replace(",", ".")));
 
     if (!hasVaccine && !hasWeight) {
       ctx.addIssue({

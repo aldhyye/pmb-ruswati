@@ -121,9 +121,36 @@ export function AncForm({
     setRiwayatError,
   });
 
-  const onSubmit = (data: AncVisitInput) => {
-    if (!isOnline) return;
+  const onFormError = (fieldErrors: typeof errors) => {
+    const step1Keys: (keyof AncVisitInput)[] = [
+      "tanggalKunjungan",
+      "hpht",
+      "sistolik",
+      "diastolik",
+      "beratBadanKg",
+      "tinggiBadanCm",
+      "lilaCm",
+      "keluhan",
+    ];
+    if (step1Keys.some((k) => k in fieldErrors)) {
+      goToStep(1);
+      return;
+    }
 
+    const step2Keys: (keyof AncVisitInput)[] = [
+      "tinggiFundusCm",
+      "djj",
+      "statusTd",
+    ];
+    if (step2Keys.some((k) => k in fieldErrors)) {
+      goToStep(2);
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const onSubmit = (data: AncVisitInput) => {
     startTransition(async () => {
       const result = await submitAncVisit({
         patientId,
@@ -135,6 +162,7 @@ export function AncForm({
 
       if (result) {
         setServerState(result);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         clearDraft();
       }
@@ -161,7 +189,7 @@ export function AncForm({
         allErrors={allErrors}
       />
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit, onFormError)} noValidate className="space-y-6">
         {step === 1 && (
           <AncStep1
             register={register}
@@ -215,7 +243,6 @@ export function AncForm({
             riwayatPilihan={riwayatPilihan}
             gpaResult={gpaResult}
             activeHistories={activeHistories}
-            isOnline={isOnline}
             isPending={isPending}
             onGoToStep={(s) => goToStep(s)}
             onBack={() => goToStep(2)}

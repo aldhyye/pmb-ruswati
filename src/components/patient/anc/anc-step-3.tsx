@@ -20,7 +20,6 @@ interface AncStep3Props {
   riwayatPilihan: "" | "PERTAMA" | "ADA_RIWAYAT";
   gpaResult: ReturnType<typeof hitungGpa>;
   activeHistories: PregnancyHistoryRecordItem[];
-  isOnline: boolean;
   isPending: boolean;
   onGoToStep: (step: 1 | 2) => void;
   onBack: () => void;
@@ -37,7 +36,6 @@ export function AncStep3({
   riwayatPilihan,
   gpaResult,
   activeHistories,
-  isOnline,
   isPending,
   onGoToStep,
   onBack,
@@ -129,13 +127,11 @@ export function AncStep3({
           id="simpan-anc-btn"
           type="submit"
           variant="primary"
-          disabled={!isOnline || isPending}
+          disabled={isPending}
           aria-busy={isPending}
           className="min-h-12 w-auto"
         >
-          {!isOnline
-            ? "Simpan saat online"
-            : isPending
+          {isPending
             ? "Menyimpan pemeriksaan…"
             : "Simpan kunjungan"}
         </Button>

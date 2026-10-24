@@ -86,12 +86,24 @@ export async function createGeneralVisitAction(
           catatan: parsed.data.catatan || null,
           umum: {
             create: {
-              sistolik: parsed.data.sistolik ?? null,
-              diastolik: parsed.data.diastolik ?? null,
-              suhuC: parsed.data.suhuC ?? null,
-              nadi: parsed.data.nadi ?? null,
-              napas: parsed.data.napas ?? null,
-              beratBadanKg: parsed.data.beratBadanKg ?? null,
+              sistolik: parsed.data.sistolik
+                ? parseInt(String(parsed.data.sistolik), 10)
+                : null,
+              diastolik: parsed.data.diastolik
+                ? parseInt(String(parsed.data.diastolik), 10)
+                : null,
+              suhuC: parsed.data.suhuC
+                ? parseFloat(String(parsed.data.suhuC).replace(",", "."))
+                : null,
+              nadi: parsed.data.nadi
+                ? parseInt(String(parsed.data.nadi), 10)
+                : null,
+              napas: parsed.data.napas
+                ? parseInt(String(parsed.data.napas), 10)
+                : null,
+              beratBadanKg: parsed.data.beratBadanKg
+                ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
+                : null,
               diagnosis: parsed.data.diagnosis || null,
             },
           },

@@ -85,7 +85,7 @@ export async function createImmunizationVisitAction(
           : d.jenisVaksin.trim();
       return {
         jenisVaksin: resolvedName,
-        dosisKe: d.dosisKe ?? null,
+        dosisKe: d.dosisKe ? parseInt(String(d.dosisKe), 10) : null,
       };
     })
     .filter((d) => Boolean(d.jenisVaksin));
@@ -107,9 +107,15 @@ export async function createImmunizationVisitAction(
           catatan: parsed.data.catatan || null,
           imunisasi: {
             create: {
-              beratBadanKg: parsed.data.beratBadanKg ?? null,
-              tinggiBadanCm: parsed.data.tinggiBadanCm ?? null,
-              lingkarKepalaCm: parsed.data.lingkarKepalaCm ?? null,
+              beratBadanKg: parsed.data.beratBadanKg
+                ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
+                : null,
+              tinggiBadanCm: parsed.data.tinggiBadanCm
+                ? parseFloat(String(parsed.data.tinggiBadanCm).replace(",", "."))
+                : null,
+              lingkarKepalaCm: parsed.data.lingkarKepalaCm
+                ? parseFloat(String(parsed.data.lingkarKepalaCm).replace(",", "."))
+                : null,
               tanggalBerikutnya: tanggalBerikutnyaDate,
               doses: {
                 create: validDoses.map((d) => ({

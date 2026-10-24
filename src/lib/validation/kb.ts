@@ -15,24 +15,33 @@ export const kbVisitSchema = z
     metode: z.string().trim().min(1, "Pilih metode kontrasepsi"),
     metodeLainnya: z.string().trim().optional(),
 
-    sistolik: z.coerce
-      .number()
-      .min(60, "Sistolik minimal 60 mmHg")
-      .max(260, "Sistolik maksimal 260 mmHg")
+    sistolik: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 60 && n <= 260;
+      }, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg")
       .optional()
       .nullable(),
 
-    diastolik: z.coerce
-      .number()
-      .min(30, "Diastolik minimal 30 mmHg")
-      .max(160, "Diastolik maksimal 160 mmHg")
+    diastolik: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 160;
+      }, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg")
       .optional()
       .nullable(),
 
-    beratBadanKg: z.coerce
-      .number()
-      .min(20, "Berat badan minimal 20 kg")
-      .max(200, "Berat badan maksimal 200 kg")
+    beratBadanKg: z
+      .union([z.number(), z.string(), z.null(), z.undefined()])
+      .refine((val) => {
+        if (val === null || val === undefined || val === "") return true;
+        const n = Number(String(val).replace(",", "."));
+        return !isNaN(n) && n >= 20 && n <= 200;
+      }, "Berat badan harus antara 20 - 200 kg")
       .optional()
       .nullable(),
 
@@ -71,8 +80,16 @@ export const kbVisitSchema = z
     }
 
     // Validasi kelengkapan & relasi tekanan darah
-    const hasSis = data.sistolik !== undefined && data.sistolik !== null && !isNaN(data.sistolik);
-    const hasDia = data.diastolik !== undefined && data.diastolik !== null && !isNaN(data.diastolik);
+    const hasSis =
+      data.sistolik !== undefined &&
+      data.sistolik !== null &&
+      data.sistolik !== "" &&
+      !isNaN(Number(String(data.sistolik).replace(",", ".")));
+    const hasDia =
+      data.diastolik !== undefined &&
+      data.diastolik !== null &&
+      data.diastolik !== "" &&
+      !isNaN(Number(String(data.diastolik).replace(",", ".")));
 
     if (hasSis && !hasDia) {
       ctx.addIssue({
@@ -87,7 +104,9 @@ export const kbVisitSchema = z
         message: "Sistolik harus diisi jika diastolik diisi",
       });
     } else if (hasSis && hasDia) {
-      if (data.sistolik! <= data.diastolik!) {
+      const sis = Number(String(data.sistolik).replace(",", "."));
+      const dia = Number(String(data.diastolik).replace(",", "."));
+      if (sis <= dia) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["sistolik"],

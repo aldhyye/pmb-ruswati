@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { ArrowLeft, Save, AlertCircle, WifiOff, RotateCcw } from "lucide-react";
 import type { UmumFormProps, GeneralVisitInput } from "./types";
@@ -9,25 +10,16 @@ import { useUmumDraft } from "./use-umum-draft";
 import { useOnlineStatus } from "@/components/patient/anc/use-online-status";
 import { UmumVitalsSection } from "./umum-vitals-section";
 import { UmumDiagnosisMedicineSection } from "./umum-diagnosis-medicine-section";
-import {
-  createGeneralVisitAction,
-  type GeneralActionState,
-} from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
+import { createGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
+import { generalVisitSchema } from "@/lib/validation/umum";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import { formatRm } from "@/lib/format";
-
-const initialState: GeneralActionState = {};
 
 export function UmumForm({ patient }: UmumFormProps) {
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
   const maxDate = getTodayJakartaYmd();
-
-  const [state, formAction] = useActionState(
-    (prevState: GeneralActionState, formData: FormData) =>
-      createGeneralVisitAction(patient.id, prevState, formData),
-    initialState,
-  );
 
   const {
     register,
@@ -36,6 +28,8 @@ export function UmumForm({ patient }: UmumFormProps) {
     handleSubmit,
     formState: { errors },
   } = useForm<GeneralVisitInput>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(generalVisitSchema) as any,
     defaultValues: {
       tanggalKunjungan: maxDate,
       keluhan: "",
@@ -79,27 +73,52 @@ export function UmumForm({ patient }: UmumFormProps) {
   };
 
   const onSubmit = (data: GeneralVisitInput) => {
-    startTransition(() => {
+    setServerErrors([]);
+    startTransition(async () => {
       const formData = new FormData();
       formData.set("tanggalKunjungan", data.tanggalKunjungan);
       formData.set("keluhan", data.keluhan);
 
-      if (typeof data.sistolik === "number" && !isNaN(data.sistolik)) {
+      if (
+        data.sistolik !== undefined &&
+        data.sistolik !== null &&
+        String(data.sistolik).trim() !== ""
+      ) {
         formData.set("sistolik", String(data.sistolik));
       }
-      if (typeof data.diastolik === "number" && !isNaN(data.diastolik)) {
+      if (
+        data.diastolik !== undefined &&
+        data.diastolik !== null &&
+        String(data.diastolik).trim() !== ""
+      ) {
         formData.set("diastolik", String(data.diastolik));
       }
-      if (typeof data.suhuC === "number" && !isNaN(data.suhuC)) {
+      if (
+        data.suhuC !== undefined &&
+        data.suhuC !== null &&
+        String(data.suhuC).trim() !== ""
+      ) {
         formData.set("suhuC", String(data.suhuC));
       }
-      if (typeof data.nadi === "number" && !isNaN(data.nadi)) {
+      if (
+        data.nadi !== undefined &&
+        data.nadi !== null &&
+        String(data.nadi).trim() !== ""
+      ) {
         formData.set("nadi", String(data.nadi));
       }
-      if (typeof data.napas === "number" && !isNaN(data.napas)) {
+      if (
+        data.napas !== undefined &&
+        data.napas !== null &&
+        String(data.napas).trim() !== ""
+      ) {
         formData.set("napas", String(data.napas));
       }
-      if (typeof data.beratBadanKg === "number" && !isNaN(data.beratBadanKg)) {
+      if (
+        data.beratBadanKg !== undefined &&
+        data.beratBadanKg !== null &&
+        String(data.beratBadanKg).trim() !== ""
+      ) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
       if (data.diagnosis) formData.set("diagnosis", data.diagnosis);
@@ -109,8 +128,13 @@ export function UmumForm({ patient }: UmumFormProps) {
       }
       if (data.catatan) formData.set("catatan", data.catatan);
 
-      clearDraft();
-      formAction(formData);
+      const result = await createGeneralVisitAction(patient.id, {}, formData);
+      if (result?.errors && result.errors.length > 0) {
+        setServerErrors(result.errors);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        clearDraft();
+      }
     });
   };
 
@@ -150,12 +174,12 @@ export function UmumForm({ patient }: UmumFormProps) {
         </div>
       )}
 
-      {state.errors && state.errors.length > 0 && (
+      {serverErrors.length > 0 && (
         <div
           role="alert"
           className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
         >
-          {state.errors.map((err, i) => (
+          {serverErrors.map((err, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <AlertCircle size={14} aria-hidden />
               <span>{err}</span>
@@ -164,7 +188,13 @@ export function UmumForm({ patient }: UmumFormProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        onSubmit={handleSubmit(onSubmit, () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        })}
+        noValidate
+        className="space-y-6"
+      >
         {/* Header Form: Pasien, Tanggal, & Keluhan Utama */}
         <section className="bg-card border border-line rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
@@ -231,11 +261,15 @@ export function UmumForm({ patient }: UmumFormProps) {
           </Link>
           <button
             type="submit"
-            disabled={isPending || !isOnline}
+            disabled={isPending}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
           >
             <Save size={16} aria-hidden />
-            <span>{isPending ? "Menyimpan..." : "Simpan Rekam Medis Umum"}</span>
+            <span>
+              {isPending
+                ? "Menyimpan..."
+                : "Simpan Rekam Medis Umum"}
+            </span>
           </button>
         </div>
       </form>

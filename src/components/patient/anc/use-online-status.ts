@@ -12,7 +12,15 @@ function subscribeOnline(callback: () => void) {
 }
 
 function getOnlineSnapshot() {
-  return navigator.onLine;
+  if (
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "0.0.0.0")
+  ) {
+    return true;
+  }
+  return typeof navigator !== "undefined" ? navigator.onLine : true;
 }
 
 function getServerOnlineSnapshot() {

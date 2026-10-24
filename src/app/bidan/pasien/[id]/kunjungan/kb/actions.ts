@@ -99,9 +99,15 @@ export async function createKbVisitAction(
             create: {
               metode: finalMetode,
               statusAkseptor: parsed.data.statusAkseptor as StatusAkseptorCode,
-              sistolik: parsed.data.sistolik ?? null,
-              diastolik: parsed.data.diastolik ?? null,
-              beratBadanKg: parsed.data.beratBadanKg ?? null,
+              sistolik: parsed.data.sistolik
+                ? parseInt(String(parsed.data.sistolik), 10)
+                : null,
+              diastolik: parsed.data.diastolik
+                ? parseInt(String(parsed.data.diastolik), 10)
+                : null,
+              beratBadanKg: parsed.data.beratBadanKg
+                ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
+                : null,
               tanggalKembali: tanggalKembaliDate,
             },
           },

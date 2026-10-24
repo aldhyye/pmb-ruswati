@@ -224,12 +224,12 @@ export async function createAncVisitAction(
               usiaKehamilanMinggu: usiaKehamilan.minggu,
               sistolik: parseInt(parsed.data.sistolik, 10),
               diastolik: parseInt(parsed.data.diastolik, 10),
-              beratBadanKg: parseFloat(parsed.data.beratBadanKg),
-              tinggiBadanCm: parseFloat(parsed.data.tinggiBadanCm),
-              lilaCm: parsed.data.lilaCm ? parseFloat(parsed.data.lilaCm) : null,
+              beratBadanKg: parseFloat(parsed.data.beratBadanKg.replace(",", ".")),
+              tinggiBadanCm: parseFloat(parsed.data.tinggiBadanCm.replace(",", ".")),
+              lilaCm: parsed.data.lilaCm ? parseFloat(parsed.data.lilaCm.replace(",", ".")) : null,
               statusTd: parsed.data.statusTd || null,
               tinggiFundusCm: parsed.data.tinggiFundusCm
-                ? parseFloat(parsed.data.tinggiFundusCm)
+                ? parseFloat(parsed.data.tinggiFundusCm.replace(",", "."))
                 : null,
               djj: parsed.data.djj ? parseInt(parsed.data.djj, 10) : null,
             },
