@@ -10,6 +10,8 @@ interface VisitDetailKbProps {
     diastolik?: number | null;
     beratBadanKg?: number | string | { toString(): string } | null;
     tanggalKembali?: Date | string | null;
+    hphtTerakhir?: Date | string | null;
+    dipastikanTidakHamil?: boolean | null;
   };
   keluhan?: string | null;
   catatan?: string | null;
@@ -24,6 +26,17 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function VisitDetailKb({ kb, keluhan, catatan }: VisitDetailKbProps) {
   const statusLabel = kb.statusAkseptor ? STATUS_LABELS[kb.statusAkseptor] || kb.statusAkseptor : "-";
+  const hphtLabel = kb.hphtTerakhir ? formatTanggal(kb.hphtTerakhir) : "-";
+  const dipastikanLabel = (() => {
+    if (kb.dipastikanTidakHamil === true) return "Ya";
+    if (kb.dipastikanTidakHamil === null || kb.dipastikanTidakHamil === undefined) {
+      return "Tidak tercatat";
+    }
+    if (kb.statusAkseptor !== "CABUT") {
+      return "Tidak tercatat";
+    }
+    return "Tidak";
+  })();
 
   return (
     <div className="space-y-6">
@@ -43,6 +56,16 @@ export function VisitDetailKb({ kb, keluhan, catatan }: VisitDetailKbProps) {
           <div className="p-3.5 bg-sunken/60 rounded-lg">
             <span className="text-xs text-ink-2 block mb-1">Metode Kontrasepsi</span>
             <span className="font-semibold text-ink text-base">{kb.metode || "-"}</span>
+          </div>
+
+          <div className="p-3.5 bg-sunken/60 rounded-lg">
+            <span className="text-xs text-ink-2 block mb-1">HPHT terakhir</span>
+            <span className="font-semibold text-ink text-base tabular-nums">{hphtLabel}</span>
+          </div>
+
+          <div className="p-3.5 bg-sunken/60 rounded-lg">
+            <span className="text-xs text-ink-2 block mb-1">Dipastikan tidak hamil</span>
+            <span className="font-semibold text-ink text-base">{dipastikanLabel}</span>
           </div>
         </div>
       </div>

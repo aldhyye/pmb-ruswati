@@ -37,8 +37,9 @@ export function KbForm({ patient }: KbFormProps) {
     defaultValues: {
       tanggalKunjungan: maxDate,
       statusAkseptor: "ULANG",
+      hphtTerakhir: "",
+      dipastikanTidakHamil: false,
       metode: "Suntik 3 bulan",
-      metodeLainnya: "",
       sistolik: null,
       diastolik: null,
       beratBadanKg: null,
@@ -65,8 +66,9 @@ export function KbForm({ patient }: KbFormProps) {
     reset({
       tanggalKunjungan: maxDate,
       statusAkseptor: "ULANG",
+      hphtTerakhir: "",
+      dipastikanTidakHamil: false,
       metode: "Suntik 3 bulan",
-      metodeLainnya: "",
       sistolik: null,
       diastolik: null,
       beratBadanKg: null,
@@ -98,8 +100,9 @@ export function KbForm({ patient }: KbFormProps) {
       const formData = new FormData();
       formData.set("tanggalKunjungan", data.tanggalKunjungan);
       formData.set("statusAkseptor", data.statusAkseptor);
+      if (data.hphtTerakhir) formData.set("hphtTerakhir", data.hphtTerakhir);
+      formData.set("dipastikanTidakHamil", String(Boolean(data.dipastikanTidakHamil)));
       formData.set("metode", data.metode);
-      if (data.metodeLainnya) formData.set("metodeLainnya", data.metodeLainnya);
       if (
         data.sistolik !== undefined &&
         data.sistolik !== null &&

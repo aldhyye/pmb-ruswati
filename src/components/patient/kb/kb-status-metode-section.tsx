@@ -32,7 +32,6 @@ export function KbStatusMetodeSection({
   onMethodOrStatusChange,
 }: KbStatusMetodeSectionProps) {
   const isCabut = selectedStatus === "CABUT";
-  const isLainnya = selectedMetode === "Lainnya";
 
   const handleStatusClick = (val: StatusAkseptorCode) => {
     setValue("statusAkseptor", val, { shouldValidate: true });
@@ -78,6 +77,59 @@ export function KbStatusMetodeSection({
           {errors.tanggalKunjungan?.message && (
             <p className="text-xs text-danger mt-1 font-medium">
               {errors.tanggalKunjungan.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Skrining Kehamilan & HPHT Terakhir */}
+      <div className="bg-sunken/40 border border-line rounded-xl p-4 space-y-4">
+        <div>
+          <label
+            htmlFor="hphtTerakhir"
+            className="block text-xs font-semibold text-ink mb-1.5"
+          >
+            HPHT Terakhir (Opsional)
+          </label>
+          <input
+            id="hphtTerakhir"
+            type="date"
+            max={maxDate}
+            {...register("hphtTerakhir")}
+            className="w-full sm:w-48 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+          />
+          <p className="text-[11px] text-ink-2 mt-1">
+            Hari pertama haid terakhir. Tidak boleh setelah tanggal kunjungan.
+          </p>
+          {errors.hphtTerakhir?.message && (
+            <p className="text-xs text-danger mt-1 font-medium">
+              {errors.hphtTerakhir.message}
+            </p>
+          )}
+        </div>
+
+        <div className="pt-1">
+          <label className="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="dipastikanTidakHamil"
+              {...register("dipastikanTidakHamil")}
+              className="mt-0.5 h-4 w-4 rounded border-line text-teal-700 focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+            <div>
+              <span className="text-xs font-semibold text-ink">
+                Telah dipastikan tidak hamil {!isCabut && <span className="text-danger">*</span>}
+              </span>
+              <p className="text-xs text-ink-2 mt-0.5">
+                {isCabut
+                  ? "Opsional untuk tindakan cabut/pelepasan kontrasepsi."
+                  : "Wajib dipastikan sebelum memberikan atau melanjutkan layanan KB."}
+              </p>
+            </div>
+          </label>
+          {errors.dipastikanTidakHamil?.message && (
+            <p className="text-xs text-danger mt-1.5 font-medium">
+              {errors.dipastikanTidakHamil.message}
             </p>
           )}
         </div>
@@ -145,30 +197,6 @@ export function KbStatusMetodeSection({
         </div>
         {errors.metode?.message && (
           <p className="text-xs text-danger font-medium">{errors.metode.message}</p>
-        )}
-
-        {/* Input Teks Bebas jika memilih 'Lainnya' */}
-        {isLainnya && (
-          <div className="pt-2">
-            <label
-              htmlFor="metodeLainnya"
-              className="block text-xs font-semibold text-ink mb-1"
-            >
-              Nama Metode Kontrasepsi Lainnya <span className="text-danger">*</span>
-            </label>
-            <input
-              id="metodeLainnya"
-              type="text"
-              placeholder="Ketik metode kontrasepsi lainnya..."
-              {...register("metodeLainnya")}
-              className="w-full max-w-md px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
-            />
-            {errors.metodeLainnya?.message && (
-              <p className="text-xs text-danger mt-1 font-medium">
-                {errors.metodeLainnya.message}
-              </p>
-            )}
-          </div>
         )}
       </div>
     </section>

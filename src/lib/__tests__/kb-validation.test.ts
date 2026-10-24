@@ -9,6 +9,8 @@ describe("Validasi Kunjungan KB", () => {
     const res = kbVisitSchema.safeParse({
       tanggalKunjungan: today,
       statusAkseptor: "ULANG",
+      hphtTerakhir: "2026-10-01",
+      dipastikanTidakHamil: true,
       metode: "Suntik 3 bulan",
       sistolik: 120,
       diastolik: 80,
@@ -20,86 +22,161 @@ describe("Validasi Kunjungan KB", () => {
     expect(res.success).toBe(true);
   });
 
-  it("ditolak bila sistolik lebih kecil atau sama dengan diastolik", () => {
-    const res = kbVisitSchema.safeParse({
-      tanggalKunjungan: today,
-      statusAkseptor: "ULANG",
-      metode: "Pil",
-      sistolik: 80,
-      diastolik: 80,
+  describe("Validasi HPHT Terakhir & Kepastian Tidak Hamil", () => {
+    it("HPHT setelah tanggal kunjungan ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "BARU",
+        hphtTerakhir: "2026-10-21",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("hphtTerakhir"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("HPHT tidak boleh setelah tanggal kunjungan");
+      }
     });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(
-        res.error.issues.some((i) => i.message.includes("lebih besar dari diastolik")),
-      ).toBe(true);
-    }
+
+    it("HPHT kosong lolos", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "BARU",
+        hphtTerakhir: "",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+      });
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.hphtTerakhir).toBeUndefined();
+      }
+    });
+
+    it("akseptor Baru tanpa centang ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "BARU",
+        dipastikanTidakHamil: false,
+        metode: "Pil",
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("dipastikanTidakHamil"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("Pastikan pasien tidak hamil sebelum menyimpan.");
+      }
+    });
+
+    it("akseptor Ulang tanpa centang ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "ULANG",
+        dipastikanTidakHamil: false,
+        metode: "Suntik 3 bulan",
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("dipastikanTidakHamil"));
+        expect(issue?.message).toBe("Pastikan pasien tidak hamil sebelum menyimpan.");
+      }
+    });
+
+    it("akseptor Ganti cara tanpa centang ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "GANTI_CARA",
+        dipastikanTidakHamil: false,
+        metode: "Implan",
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("dipastikanTidakHamil"));
+        expect(issue?.message).toBe("Pastikan pasien tidak hamil sebelum menyimpan.");
+      }
+    });
+
+    it("Cabut tanpa centang lolos", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-20",
+        statusAkseptor: "CABUT",
+        dipastikanTidakHamil: false,
+        metode: "Implan",
+      });
+      expect(res.success).toBe(true);
+    });
   });
 
-  it("ditolak bila sistolik diisi tetapi diastolik kosong", () => {
-    const res = kbVisitSchema.safeParse({
-      tanggalKunjungan: today,
-      statusAkseptor: "BARU",
-      metode: "Pil",
-      sistolik: 120,
+  describe("Validasi Tanda Vital & Jadwal Kembali", () => {
+    it("ditolak bila sistolik lebih kecil atau sama dengan diastolik", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "ULANG",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+        sistolik: 80,
+        diastolik: 80,
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(
+          res.error.issues.some((i) => i.message.includes("lebih besar dari diastolik")),
+        ).toBe(true);
+      }
     });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(
-        res.error.issues.some((i) => i.message.includes("Diastolik harus diisi")),
-      ).toBe(true);
-    }
-  });
 
-  it("ditolak bila berat badan di luar rentang 20-200 kg", () => {
-    const resUnder = kbVisitSchema.safeParse({
-      tanggalKunjungan: today,
-      statusAkseptor: "BARU",
-      metode: "Pil",
-      beratBadanKg: 15,
+    it("ditolak bila sistolik diisi tetapi diastolik kosong", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "BARU",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+        sistolik: 120,
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(
+          res.error.issues.some((i) => i.message.includes("Diastolik harus diisi")),
+        ).toBe(true);
+      }
     });
-    expect(resUnder.success).toBe(false);
 
-    const resOver = kbVisitSchema.safeParse({
-      tanggalKunjungan: today,
-      statusAkseptor: "BARU",
-      metode: "Pil",
-      beratBadanKg: 250,
-    });
-    expect(resOver.success).toBe(false);
-  });
+    it("ditolak bila berat badan di luar rentang 20-200 kg", () => {
+      const resUnder = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "BARU",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+        beratBadanKg: 15,
+      });
+      expect(resUnder.success).toBe(false);
 
-  it("ditolak bila tanggal kembali sebelum atau sama dengan tanggal kunjungan", () => {
-    const res = kbVisitSchema.safeParse({
-      tanggalKunjungan: "2026-10-24",
-      statusAkseptor: "ULANG",
-      metode: "Pil",
-      tanggalKembali: "2026-10-24",
+      const resOver = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "BARU",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+        beratBadanKg: 250,
+      });
+      expect(resOver.success).toBe(false);
     });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(
-        res.error.issues.some((i) =>
-          i.message.includes("harus setelah tanggal kunjungan"),
-        ),
-      ).toBe(true);
-    }
-  });
 
-  it("ditolak bila metode Lainnya tanpa teks nama metode", () => {
-    const res = kbVisitSchema.safeParse({
-      tanggalKunjungan: today,
-      statusAkseptor: "BARU",
-      metode: "Lainnya",
-      metodeLainnya: "",
+    it("ditolak bila tanggal kembali sebelum atau sama dengan tanggal kunjungan", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: "2026-10-24",
+        statusAkseptor: "ULANG",
+        dipastikanTidakHamil: true,
+        metode: "Pil",
+        tanggalKembali: "2026-10-24",
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(
+          res.error.issues.some((i) =>
+            i.message.includes("harus setelah tanggal kunjungan"),
+          ),
+        ).toBe(true);
+      }
     });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(
-        res.error.issues.some((i) =>
-          i.message.includes("Tuliskan nama metode kontrasepsi"),
-        ),
-      ).toBe(true);
-    }
   });
 });

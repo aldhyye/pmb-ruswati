@@ -17,7 +17,6 @@ export const DAFTAR_METODE_KB: readonly KbMetodeOption[] = [
   { value: "Implan", label: "Implan" },
   { value: "IUD", label: "IUD" },
   { value: "Kondom", label: "Kondom" },
-  { value: "Lainnya", label: "Lainnya" },
 ] as const;
 
 export const STATUS_AKSEPTOR_OPTIONS = [

@@ -13,8 +13,10 @@ export const kbVisitSchema = z
 
     statusAkseptor: z.enum(STATUS_AKSEPTOR_ENUM),
 
+    hphtTerakhir: optionalDate("Format tanggal HPHT tidak valid."),
+    dipastikanTidakHamil: z.boolean().default(false),
+
     metode: z.string().trim().min(1, "Pilih metode kontrasepsi"),
-    metodeLainnya: z.string().trim().optional(),
 
     sistolik: z
       .union([z.number(), z.string(), z.null(), z.undefined()])
@@ -65,12 +67,24 @@ export const kbVisitSchema = z
       });
     }
 
-    // Metode 'Lainnya' wajib mengisi nama metode
-    if (data.metode === "Lainnya" && !data.metodeLainnya?.trim()) {
+    // HPHT terakhir tidak boleh setelah tanggal kunjungan
+    if (data.hphtTerakhir) {
+      const tglHpht = parsePureUtcDate(data.hphtTerakhir);
+      if (tglHpht > tglKunjungan) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["hphtTerakhir"],
+          message: "HPHT tidak boleh setelah tanggal kunjungan",
+        });
+      }
+    }
+
+    // Kotak centang kepastian tidak hamil wajib untuk BARU, ULANG, GANTI_CARA
+    if (data.statusAkseptor !== "CABUT" && !data.dipastikanTidakHamil) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["metodeLainnya"],
-        message: "Tuliskan nama metode kontrasepsi lainnya",
+        path: ["dipastikanTidakHamil"],
+        message: "Pastikan pasien tidak hamil sebelum menyimpan.",
       });
     }
 

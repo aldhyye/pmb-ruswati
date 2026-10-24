@@ -55,8 +55,11 @@ export async function createKbVisitAction(
   const rawData: Record<string, unknown> = {
     tanggalKunjungan: formData.get("tanggalKunjungan"),
     statusAkseptor: formData.get("statusAkseptor") || undefined,
+    hphtTerakhir: formData.get("hphtTerakhir") || undefined,
+    dipastikanTidakHamil:
+      formData.get("dipastikanTidakHamil") === "true" ||
+      formData.get("dipastikanTidakHamil") === "on",
     metode: formData.get("metode") || undefined,
-    metodeLainnya: formData.get("metodeLainnya") || undefined,
     sistolik: formData.get("sistolik") || undefined,
     diastolik: formData.get("diastolik") || undefined,
     beratBadanKg: formData.get("beratBadanKg") || undefined,
@@ -75,14 +78,12 @@ export async function createKbVisitAction(
     };
   }
 
-  const finalMetode =
-    parsed.data.metode === "Lainnya"
-      ? parsed.data.metodeLainnya!.trim()
-      : parsed.data.metode.trim();
-
   const kunjunganDate = parsePureUtcDate(parsed.data.tanggalKunjungan);
   const tanggalKembaliDate = parsed.data.tanggalKembali
     ? parsePureUtcDate(parsed.data.tanggalKembali)
+    : null;
+  const hphtTerakhirDate = parsed.data.hphtTerakhir
+    ? parsePureUtcDate(parsed.data.hphtTerakhir)
     : null;
 
   // 5. Simpan transaksi MedicalRecord + KbRecord
@@ -97,7 +98,7 @@ export async function createKbVisitAction(
           catatan: parsed.data.catatan || null,
           kb: {
             create: {
-              metode: finalMetode,
+              metode: parsed.data.metode.trim(),
               statusAkseptor: parsed.data.statusAkseptor as StatusAkseptorCode,
               sistolik: parsed.data.sistolik
                 ? parseInt(String(parsed.data.sistolik), 10)
@@ -109,6 +110,8 @@ export async function createKbVisitAction(
                 ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
                 : null,
               tanggalKembali: tanggalKembaliDate,
+              hphtTerakhir: hphtTerakhirDate,
+              dipastikanTidakHamil: Boolean(parsed.data.dipastikanTidakHamil),
             },
           },
         },
