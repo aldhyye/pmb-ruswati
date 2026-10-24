@@ -79,9 +79,10 @@ export async function createKbVisitAction(
   }
 
   const kunjunganDate = parsePureUtcDate(parsed.data.tanggalKunjungan);
-  const tanggalKembaliDate = parsed.data.tanggalKembali
-    ? parsePureUtcDate(parsed.data.tanggalKembali)
-    : null;
+  const tanggalKembaliDate =
+    parsed.data.statusAkseptor === "CABUT" || !parsed.data.tanggalKembali
+      ? null
+      : parsePureUtcDate(parsed.data.tanggalKembali);
   const hphtTerakhirDate = parsed.data.hphtTerakhir
     ? parsePureUtcDate(parsed.data.hphtTerakhir)
     : null;

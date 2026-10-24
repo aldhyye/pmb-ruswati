@@ -80,12 +80,21 @@ export function KbForm({ patient }: KbFormProps) {
   };
 
   const handleMethodOrStatusChange = (metode: string, status: StatusAkseptorCode) => {
+    if (status === "CABUT") {
+      setValue("tanggalKembali", "");
+      setIsAutoSuggested(false);
+      return;
+    }
     const suggested = hitungSaranTanggalKembali(metode, tanggalKunjungan, status);
     setValue("tanggalKembali", suggested || "");
     setIsAutoSuggested(Boolean(suggested));
   };
 
   useEffect(() => {
+    if (selectedStatus === "CABUT") {
+      setValue("tanggalKembali", "");
+      return;
+    }
     if (isAutoSuggested && selectedMetode && selectedStatus) {
       const suggested = hitungSaranTanggalKembali(selectedMetode, tanggalKunjungan, selectedStatus);
       if (suggested) {
@@ -124,7 +133,9 @@ export function KbForm({ patient }: KbFormProps) {
       ) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
-      if (data.tanggalKembali) formData.set("tanggalKembali", data.tanggalKembali);
+      if (data.statusAkseptor !== "CABUT" && data.tanggalKembali) {
+        formData.set("tanggalKembali", data.tanggalKembali);
+      }
       if (data.keluhan) formData.set("keluhan", data.keluhan);
       if (data.catatan) formData.set("catatan", data.catatan);
 
@@ -211,6 +222,7 @@ export function KbForm({ patient }: KbFormProps) {
         />
 
         <KbVitalsScheduleSection
+          isCabut={selectedStatus === "CABUT"}
           tanggalKunjungan={tanggalKunjungan}
           register={register}
           errors={errors}

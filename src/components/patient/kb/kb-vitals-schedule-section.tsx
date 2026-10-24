@@ -5,6 +5,7 @@ import { Activity, Calendar } from "lucide-react";
 import type { KbVisitInput } from "./types";
 
 interface KbVitalsScheduleSectionProps {
+  isCabut?: boolean;
   tanggalKunjungan: string;
   register: UseFormRegister<KbVisitInput>;
   errors: FieldErrors<KbVisitInput>;
@@ -13,6 +14,7 @@ interface KbVitalsScheduleSectionProps {
 }
 
 export function KbVitalsScheduleSection({
+  isCabut = false,
   tanggalKunjungan,
   register,
   errors,
@@ -115,40 +117,46 @@ export function KbVitalsScheduleSection({
             <Calendar size={18} aria-hidden />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-ink">Jadwal Kunjungan Ulang & Catatan</h3>
+            <h3 className="text-sm font-semibold text-ink">
+              {isCabut ? "Catatan & Keluhan" : "Jadwal Kunjungan Ulang & Catatan"}
+            </h3>
             <p className="text-xs text-ink-2">
-              Rencana jadwal kembali untuk suntik / kontrol serta keluhan atau efek samping.
+              {isCabut
+                ? "Keluhan atau efek samping serta catatan bidan pasca pencabutan."
+                : "Rencana jadwal kembali untuk suntik / kontrol serta keluhan atau efek samping."}
             </p>
           </div>
         </div>
 
-        <div className="max-w-xs">
-          <label
-            htmlFor="tanggalKembali"
-            className="block text-xs font-semibold text-ink mb-1.5"
-          >
-            Tanggal Kembali (Opsional)
-          </label>
-          <input
-            id="tanggalKembali"
-            type="date"
-            min={tanggalKunjungan}
-            {...register("tanggalKembali", {
-              onChange: () => onTanggalKembaliChange(),
-            })}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
-          />
-          {isAutoSuggested && (
-            <p className="text-[11px] text-teal-800 mt-1 font-medium">
-              Disarankan otomatis, bisa diubah
-            </p>
-          )}
-          {errors.tanggalKembali?.message && (
-            <p className="text-xs text-danger mt-1 font-medium">
-              {errors.tanggalKembali.message}
-            </p>
-          )}
-        </div>
+        {!isCabut && (
+          <div className="max-w-xs">
+            <label
+              htmlFor="tanggalKembali"
+              className="block text-xs font-semibold text-ink mb-1.5"
+            >
+              Tanggal Kembali (Opsional)
+            </label>
+            <input
+              id="tanggalKembali"
+              type="date"
+              min={tanggalKunjungan}
+              {...register("tanggalKembali", {
+                onChange: () => onTanggalKembaliChange(),
+              })}
+              className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+            />
+            {isAutoSuggested && (
+              <p className="text-[11px] text-teal-800 mt-1 font-medium">
+                Disarankan otomatis, bisa diubah
+              </p>
+            )}
+            {errors.tanggalKembali?.message && (
+              <p className="text-xs text-danger mt-1 font-medium">
+                {errors.tanggalKembali.message}
+              </p>
+            )}
+          </div>
+        )}
 
         <div>
           <label

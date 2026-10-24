@@ -179,4 +179,81 @@ describe("Validasi Kunjungan KB", () => {
       }
     });
   });
+
+  describe("Validasi Khusus Status Akseptor CABUT", () => {
+    it("Cabut+IUD lolos", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "CABUT",
+        metode: "IUD",
+        dipastikanTidakHamil: false,
+      });
+      expect(res.success).toBe(true);
+    });
+
+    it("Cabut+Implan lolos", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "CABUT",
+        metode: "Implan",
+        dipastikanTidakHamil: false,
+      });
+      expect(res.success).toBe(true);
+    });
+
+    it("Cabut+Suntik 3 bulan ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "CABUT",
+        metode: "Suntik 3 bulan",
+        dipastikanTidakHamil: false,
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("metode"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("Hanya IUD dan implan yang bisa dicabut.");
+      }
+    });
+
+    it("Cabut+Pil ditolak", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "CABUT",
+        metode: "Pil",
+        dipastikanTidakHamil: false,
+      });
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        const issue = res.error.issues.find((i) => i.path.includes("metode"));
+        expect(issue).toBeDefined();
+        expect(issue?.message).toBe("Hanya IUD dan implan yang bisa dicabut.");
+      }
+    });
+
+    it("Ganti cara+Suntik 1 bulan lolos", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "GANTI_CARA",
+        metode: "Suntik 1 bulan",
+        dipastikanTidakHamil: true,
+      });
+      expect(res.success).toBe(true);
+    });
+
+    it("Cabut dengan tanggal kembali terisi dibersihkan di server", () => {
+      const res = kbVisitSchema.safeParse({
+        tanggalKunjungan: today,
+        statusAkseptor: "CABUT",
+        metode: "IUD",
+        tanggalKembali: "2026-11-20",
+        dipastikanTidakHamil: false,
+      });
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.tanggalKembali).toBeUndefined();
+      }
+    });
+  });
 });
+

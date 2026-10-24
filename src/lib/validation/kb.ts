@@ -124,8 +124,19 @@ export const kbVisitSchema = z
       }
     }
 
-    // Tanggal kembali harus setelah tanggal kunjungan
-    if (data.tanggalKembali) {
+    // Untuk jenis akseptor Cabut, hanya metode IUD dan Implan yang bisa dipilih
+    if (data.statusAkseptor === "CABUT") {
+      if (data.metode !== "IUD" && data.metode !== "Implan") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["metode"],
+          message: "Hanya IUD dan implan yang bisa dicabut.",
+        });
+      }
+    }
+
+    // Tanggal kembali harus setelah tanggal kunjungan (tidak berlaku untuk CABUT)
+    if (data.statusAkseptor !== "CABUT" && data.tanggalKembali) {
       const tglKembali = parsePureUtcDate(data.tanggalKembali);
       if (tglKembali <= tglKunjungan) {
         ctx.addIssue({
@@ -135,6 +146,15 @@ export const kbVisitSchema = z
         });
       }
     }
+  })
+  .transform((data) => {
+    if (data.statusAkseptor === "CABUT") {
+      return {
+        ...data,
+        tanggalKembali: undefined,
+      };
+    }
+    return data;
   });
 
 export type KbVisitInput = z.infer<typeof kbVisitSchema>;

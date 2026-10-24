@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, AlertCircle } from "lucide-react";
 import { formatRm } from "@/lib/format";
 import {
   DAFTAR_METODE_KB,
@@ -32,13 +33,26 @@ export function KbStatusMetodeSection({
   onMethodOrStatusChange,
 }: KbStatusMetodeSectionProps) {
   const isCabut = selectedStatus === "CABUT";
+  const [metodeNotice, setMetodeNotice] = useState<string | null>(null);
 
   const handleStatusClick = (val: StatusAkseptorCode) => {
     setValue("statusAkseptor", val, { shouldValidate: true });
+    if (val === "CABUT") {
+      setValue("tanggalKembali", "");
+      if (selectedMetode !== "IUD" && selectedMetode !== "Implan") {
+        setValue("metode", "", { shouldValidate: true });
+        setMetodeNotice("Pilihan metode dikosongkan. Hanya IUD dan implan yang bisa dicabut.");
+        onMethodOrStatusChange("", val);
+        return;
+      }
+    } else {
+      setMetodeNotice(null);
+    }
     onMethodOrStatusChange(selectedMetode, val);
   };
 
   const handleMetodeClick = (val: string) => {
+    setMetodeNotice(null);
     setValue("metode", val, { shouldValidate: true });
     onMethodOrStatusChange(val, selectedStatus);
   };
@@ -179,13 +193,19 @@ export function KbStatusMetodeSection({
         <div className="flex flex-wrap gap-2">
           {DAFTAR_METODE_KB.map((m) => {
             const active = selectedMetode === m.value;
+            const isCabutAllowed = m.value === "IUD" || m.value === "Implan";
+            const isDisabled = isCabut && !isCabutAllowed;
             return (
               <button
                 key={m.value}
                 type="button"
-                onClick={() => handleMetodeClick(m.value)}
+                disabled={isDisabled}
+                title={isDisabled ? "Hanya IUD dan implan yang bisa dicabut." : undefined}
+                onClick={() => !isDisabled && handleMetodeClick(m.value)}
                 className={`px-3.5 py-2 text-xs rounded-lg border transition-colors min-h-10 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
-                  active
+                  isDisabled
+                    ? "opacity-40 cursor-not-allowed bg-sunken border-line text-ink-2"
+                    : active
                     ? "bg-teal-50 border-teal-700 text-teal-800 font-semibold"
                     : "bg-paper border-line text-ink hover:border-line-strong hover:bg-card"
                 }`}
@@ -195,6 +215,20 @@ export function KbStatusMetodeSection({
             );
           })}
         </div>
+        {metodeNotice && (
+          <div
+            role="status"
+            className="p-2.5 bg-warning/10 border border-warning/40 rounded-lg text-xs text-warning flex items-center gap-1.5"
+          >
+            <AlertCircle size={14} aria-hidden />
+            <span>{metodeNotice}</span>
+          </div>
+        )}
+        {isCabut && !metodeNotice && (
+          <p className="text-xs text-ink-2">
+            Hanya IUD dan implan yang bisa dicabut.
+          </p>
+        )}
         {errors.metode?.message && (
           <p className="text-xs text-danger font-medium">{errors.metode.message}</p>
         )}
