@@ -65,11 +65,11 @@ export default async function VisitDetailPage({ params }: PageProps) {
       case "ANC":
         return { label: "ANC (Kehamilan)", icon: <HeartPulse size={12} />, variant: "success" as const };
       case "IMUNISASI":
-        return { label: "Imunisasi", icon: <Syringe size={12} />, variant: "default" as const };
+        return { label: "Imunisasi", icon: <Syringe size={12} />, variant: "neutral" as const };
       case "KB":
         return { label: "Keluarga Berencana", icon: <ShieldCheck size={12} />, variant: "warning" as const };
       case "UMUM":
-        return { label: "Pemeriksaan Umum", icon: <Stethoscope size={12} />, variant: "default" as const };
+        return { label: "Pemeriksaan Umum", icon: <Stethoscope size={12} />, variant: "neutral" as const };
     }
   };
 

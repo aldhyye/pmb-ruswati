@@ -8,7 +8,7 @@ export const KB_DRAFT_VERSION = 1;
 
 interface UseKbDraftProps {
   patientId: string;
-  formValues: Partial<KbVisitInput>;
+  formValues: unknown;
   reset: UseFormReset<KbVisitInput>;
 }
 

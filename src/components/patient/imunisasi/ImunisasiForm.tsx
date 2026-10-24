@@ -77,13 +77,13 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
       const formData = new FormData();
       formData.set("tanggalKunjungan", data.tanggalKunjungan);
       formData.set("dosesJson", JSON.stringify(data.doses || []));
-      if (data.beratBadanKg !== null && data.beratBadanKg !== undefined && data.beratBadanKg !== "") {
+      if (typeof data.beratBadanKg === "number" && !isNaN(data.beratBadanKg)) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
-      if (data.tinggiBadanCm !== null && data.tinggiBadanCm !== undefined && data.tinggiBadanCm !== "") {
+      if (typeof data.tinggiBadanCm === "number" && !isNaN(data.tinggiBadanCm)) {
         formData.set("tinggiBadanCm", String(data.tinggiBadanCm));
       }
-      if (data.lingkarKepalaCm !== null && data.lingkarKepalaCm !== undefined && data.lingkarKepalaCm !== "") {
+      if (typeof data.lingkarKepalaCm === "number" && !isNaN(data.lingkarKepalaCm)) {
         formData.set("lingkarKepalaCm", String(data.lingkarKepalaCm));
       }
       if (data.tanggalBerikutnya) {

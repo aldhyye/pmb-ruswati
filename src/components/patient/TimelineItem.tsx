@@ -44,7 +44,7 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
           icon: <Syringe size={13} />,
           badgeIcon: <Syringe size={12} />,
           label: "Imunisasi",
-          variant: "default" as const,
+          variant: "neutral" as const,
         };
       case "KB":
         return {
@@ -58,7 +58,7 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
           icon: <Stethoscope size={13} />,
           badgeIcon: <Stethoscope size={12} />,
           label: "Umum",
-          variant: "default" as const,
+          variant: "neutral" as const,
         };
     }
   };

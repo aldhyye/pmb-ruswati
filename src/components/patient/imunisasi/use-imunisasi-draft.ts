@@ -8,7 +8,7 @@ export const IMUNISASI_DRAFT_VERSION = 1;
 
 interface UseImunisasiDraftProps {
   patientId: string;
-  formValues: Partial<ImmunizationVisitInput>;
+  formValues: unknown;
   reset: UseFormReset<ImmunizationVisitInput>;
 }
 

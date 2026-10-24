@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { kbVisitSchema, type StatusAkseptorCode } from "@/lib/validation/kb";
+import { kbVisitSchema } from "@/lib/validation/kb";
+import { type StatusAkseptorCode } from "@/lib/kb";
 import { bolehKb, MIN_UMUR_KB } from "@/lib/kelayakan";
 import { parsePureUtcDate } from "@/lib/pregnancy";
 

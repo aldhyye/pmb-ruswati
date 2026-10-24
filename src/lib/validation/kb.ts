@@ -10,30 +10,27 @@ export const kbVisitSchema = z
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD"),
 
-    statusAkseptor: z.enum(STATUS_AKSEPTOR_ENUM, {
-      required_error: "Pilih status akseptor",
-      invalid_type_error: "Status akseptor tidak valid",
-    }),
+    statusAkseptor: z.enum(STATUS_AKSEPTOR_ENUM),
 
     metode: z.string().trim().min(1, "Pilih metode kontrasepsi"),
     metodeLainnya: z.string().trim().optional(),
 
     sistolik: z.coerce
-      .number({ invalid_type_error: "Sistolik harus berupa angka" })
+      .number()
       .min(60, "Sistolik minimal 60 mmHg")
       .max(260, "Sistolik maksimal 260 mmHg")
       .optional()
       .nullable(),
 
     diastolik: z.coerce
-      .number({ invalid_type_error: "Diastolik harus berupa angka" })
+      .number()
       .min(30, "Diastolik minimal 30 mmHg")
       .max(160, "Diastolik maksimal 160 mmHg")
       .optional()
       .nullable(),
 
     beratBadanKg: z.coerce
-      .number({ invalid_type_error: "Berat badan harus berupa angka" })
+      .number()
       .min(20, "Berat badan minimal 20 kg")
       .max(200, "Berat badan maksimal 200 kg")
       .optional()

@@ -8,7 +8,7 @@ export const UMUM_DRAFT_VERSION = 1;
 
 interface UseUmumDraftProps {
   patientId: string;
-  formValues: Partial<GeneralVisitInput>;
+  formValues: unknown;
   reset: UseFormReset<GeneralVisitInput>;
 }
 

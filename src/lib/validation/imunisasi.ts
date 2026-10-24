@@ -26,21 +26,21 @@ export const immunizationVisitSchema = z
     doses: z.array(vaccineDoseInputSchema).default([]),
 
     beratBadanKg: z.coerce
-      .number({ invalid_type_error: "Berat badan harus berupa angka" })
+      .number()
       .min(0.5, "Berat badan minimal 0,5 kg")
       .max(80, "Berat badan maksimal 80 kg")
       .optional()
       .nullable(),
 
     tinggiBadanCm: z.coerce
-      .number({ invalid_type_error: "Tinggi/panjang badan harus berupa angka" })
+      .number()
       .min(30, "Panjang/tinggi badan minimal 30 cm")
       .max(180, "Panjang/tinggi badan maksimal 180 cm")
       .optional()
       .nullable(),
 
     lingkarKepalaCm: z.coerce
-      .number({ invalid_type_error: "Lingkar kepala harus berupa angka" })
+      .number()
       .min(25, "Lingkar kepala minimal 25 cm")
       .max(65, "Lingkar kepala maksimal 65 cm")
       .optional()

@@ -12,8 +12,8 @@ interface VisitDetailAncProps {
     sistolik: number;
     diastolik: number;
     beratBadanKg: number | string | { toString(): string };
-    tinggiBadanCm?: number | string | null;
-    lilaCm?: number | string | null;
+    tinggiBadanCm?: number | string | { toString(): string } | null;
+    lilaCm?: number | string | { toString(): string } | null;
     statusTd?: string | null;
     tinggiFundusCm?: number | string | { toString(): string } | null;
     djj?: number | null;

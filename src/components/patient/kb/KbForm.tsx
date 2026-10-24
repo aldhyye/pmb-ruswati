@@ -102,13 +102,13 @@ export function KbForm({ patient }: KbFormProps) {
       formData.set("statusAkseptor", data.statusAkseptor);
       formData.set("metode", data.metode);
       if (data.metodeLainnya) formData.set("metodeLainnya", data.metodeLainnya);
-      if (data.sistolik !== null && data.sistolik !== undefined && data.sistolik !== "") {
+      if (typeof data.sistolik === "number" && !isNaN(data.sistolik)) {
         formData.set("sistolik", String(data.sistolik));
       }
-      if (data.diastolik !== null && data.diastolik !== undefined && data.diastolik !== "") {
+      if (typeof data.diastolik === "number" && !isNaN(data.diastolik)) {
         formData.set("diastolik", String(data.diastolik));
       }
-      if (data.beratBadanKg !== null && data.beratBadanKg !== undefined && data.beratBadanKg !== "") {
+      if (typeof data.beratBadanKg === "number" && !isNaN(data.beratBadanKg)) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
       if (data.tanggalKembali) formData.set("tanggalKembali", data.tanggalKembali);

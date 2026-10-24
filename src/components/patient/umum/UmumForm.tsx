@@ -84,22 +84,22 @@ export function UmumForm({ patient }: UmumFormProps) {
       formData.set("tanggalKunjungan", data.tanggalKunjungan);
       formData.set("keluhan", data.keluhan);
 
-      if (data.sistolik !== null && data.sistolik !== undefined && data.sistolik !== "") {
+      if (typeof data.sistolik === "number" && !isNaN(data.sistolik)) {
         formData.set("sistolik", String(data.sistolik));
       }
-      if (data.diastolik !== null && data.diastolik !== undefined && data.diastolik !== "") {
+      if (typeof data.diastolik === "number" && !isNaN(data.diastolik)) {
         formData.set("diastolik", String(data.diastolik));
       }
-      if (data.suhuC !== null && data.suhuC !== undefined && data.suhuC !== "") {
+      if (typeof data.suhuC === "number" && !isNaN(data.suhuC)) {
         formData.set("suhuC", String(data.suhuC));
       }
-      if (data.nadi !== null && data.nadi !== undefined && data.nadi !== "") {
+      if (typeof data.nadi === "number" && !isNaN(data.nadi)) {
         formData.set("nadi", String(data.nadi));
       }
-      if (data.napas !== null && data.napas !== undefined && data.napas !== "") {
+      if (typeof data.napas === "number" && !isNaN(data.napas)) {
         formData.set("napas", String(data.napas));
       }
-      if (data.beratBadanKg !== null && data.beratBadanKg !== undefined && data.beratBadanKg !== "") {
+      if (typeof data.beratBadanKg === "number" && !isNaN(data.beratBadanKg)) {
         formData.set("beratBadanKg", String(data.beratBadanKg));
       }
       if (data.diagnosis) formData.set("diagnosis", data.diagnosis);
