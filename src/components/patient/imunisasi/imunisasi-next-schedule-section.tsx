@@ -1,20 +1,35 @@
 "use client";
 
-import type { UseFormRegister, FieldErrors } from "react-hook-form";
+import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
 import { Calendar } from "lucide-react";
 import type { ImmunizationVisitInput } from "./types";
+import { addMonths } from "@/lib/tanggal";
 
 interface ImunisasiNextScheduleSectionProps {
   tanggalKunjungan: string;
   register: UseFormRegister<ImmunizationVisitInput>;
+  setValue?: UseFormSetValue<ImmunizationVisitInput>;
   errors: FieldErrors<ImmunizationVisitInput>;
 }
 
 export function ImunisasiNextScheduleSection({
   tanggalKunjungan,
   register,
+  setValue,
   errors,
 }: ImunisasiNextScheduleSectionProps) {
+  const minDate = (() => {
+    if (!tanggalKunjungan) return undefined;
+    const parts = tanggalKunjungan.split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return undefined;
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    d.setUTCDate(d.getUTCDate() + 1);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  })();
+
   return (
     <section className="bg-card border border-line rounded-xl p-5 space-y-4">
       <div className="flex items-center gap-2 border-b border-line pb-3">
@@ -30,7 +45,7 @@ export function ImunisasiNextScheduleSection({
       </div>
 
       <div className="space-y-4">
-        <div className="max-w-xs">
+        <div className="max-w-md">
           <label
             htmlFor="tanggalBerikutnya"
             className="block text-xs font-semibold text-ink mb-1.5"
@@ -40,7 +55,7 @@ export function ImunisasiNextScheduleSection({
           <input
             id="tanggalBerikutnya"
             type="date"
-            min={tanggalKunjungan}
+            min={minDate}
             {...register("tanggalBerikutnya")}
             className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
           />
@@ -48,6 +63,27 @@ export function ImunisasiNextScheduleSection({
             <p className="text-xs text-danger mt-1 font-medium">
               {errors.tanggalBerikutnya.message}
             </p>
+          )}
+
+          {setValue && (
+            <div className="flex flex-wrap items-center gap-2 mt-2.5">
+              <span className="text-xs text-ink-2 font-medium">Pintasan:</span>
+              {[1, 2, 3, 6].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setValue("tanggalBerikutnya", addMonths(tanggalKunjungan, m), {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }}
+                  className="px-3 py-2 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                >
+                  {m} bulan
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { optionalDate, optionalText } from "./helpers";
 
 export const vaccineDoseInputSchema = z.object({
   jenisVaksin: z.string().trim().min(1, "Pilih atau isi jenis vaksin"),
@@ -57,16 +58,12 @@ export const immunizationVisitSchema = z
       .optional()
       .nullable(),
 
-    tanggalBerikutnya: z
-      .string()
-      .trim()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD")
-      .optional()
-      .nullable()
-      .or(z.literal("")),
+    tanggalBerikutnya: optionalDate(
+      "Pilih tanggal dari kalender atau tekan salah satu pintasan di bawah.",
+    ),
 
-    keluhan: z.string().trim().optional().nullable(),
-    catatan: z.string().trim().optional().nullable(),
+    keluhan: optionalText(1000),
+    catatan: optionalText(1000),
   })
   .superRefine((data, ctx) => {
     const today = getTodayJakartaYmd();
@@ -124,8 +121,7 @@ export const immunizationVisitSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["beratBadanKg"],
-        message:
-          "Wajib mencatat minimal satu vaksin atau berat badan (kunjungan penimbangan)",
+        message: "Isi minimal satu vaksin atau berat badan.",
       });
     }
 

@@ -14,6 +14,7 @@ import { ImunisasiGrowthSection } from "./imunisasi-growth-section";
 import { ImunisasiNextScheduleSection } from "./imunisasi-next-schedule-section";
 import { createImmunizationVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/imunisasi/actions";
 import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
+import { extractAlertErrors } from "@/lib/validation/helpers";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
 export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
@@ -25,6 +26,7 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
   const {
     register,
     control,
+    setValue,
     reset,
     handleSubmit,
     formState: { errors },
@@ -102,14 +104,20 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
       if (data.catatan) formData.set("catatan", data.catatan);
 
       const result = await createImmunizationVisitAction(patient.id, {}, formData);
-      if (result?.errors && result.errors.length > 0) {
-        setServerErrors(result.errors);
+      const actionErrors = [
+        ...(result?.errors || []),
+        ...Object.values(result?.fieldErrors || {}).flat(),
+      ];
+      if (actionErrors.length > 0) {
+        setServerErrors(actionErrors);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         clearDraft();
       }
     });
   };
+
+  const allAlertErrors = extractAlertErrors(errors as Record<string, unknown>, serverErrors);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
@@ -147,12 +155,12 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
         </div>
       )}
 
-      {serverErrors.length > 0 && (
+      {allAlertErrors.length > 0 && (
         <div
           role="alert"
           className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
         >
-          {serverErrors.map((err, i) => (
+          {allAlertErrors.map((err, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <AlertCircle size={14} aria-hidden />
               <span>{err}</span>
@@ -194,6 +202,7 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
         <ImunisasiNextScheduleSection
           tanggalKunjungan={tanggalKunjungan}
           register={register}
+          setValue={setValue}
           errors={errors}
         />
 

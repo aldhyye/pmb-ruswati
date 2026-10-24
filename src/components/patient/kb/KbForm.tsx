@@ -12,6 +12,7 @@ import { KbStatusMetodeSection } from "./kb-status-metode-section";
 import { KbVitalsScheduleSection } from "./kb-vitals-schedule-section";
 import { createKbVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/kb/actions";
 import { kbVisitSchema } from "@/lib/validation/kb";
+import { extractAlertErrors } from "@/lib/validation/helpers";
 import { hitungSaranTanggalKembali, type StatusAkseptorCode } from "@/lib/kb";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
@@ -170,19 +171,23 @@ export function KbForm({ patient }: KbFormProps) {
         </div>
       )}
 
-      {serverErrors.length > 0 && (
-        <div
-          role="alert"
-          className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
-        >
-          {serverErrors.map((err, i) => (
-            <div key={i} className="flex items-center gap-1.5">
-              <AlertCircle size={14} aria-hidden />
-              <span>{err}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {(() => {
+        const allAlertErrors = extractAlertErrors(errors as Record<string, unknown>, serverErrors);
+        if (allAlertErrors.length === 0) return null;
+        return (
+          <div
+            role="alert"
+            className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
+          >
+            {allAlertErrors.map((err, i) => (
+              <div key={i} className="flex items-center gap-1.5">
+                <AlertCircle size={14} aria-hidden />
+                <span>{err}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       <form
         onSubmit={handleSubmit(onSubmit, () => {

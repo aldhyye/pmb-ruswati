@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { optionalEnum } from "./helpers";
 
 export const ancVisitSchema = z
   .object({
@@ -50,10 +51,7 @@ export const ancVisitSchema = z
         return !isNaN(n) && n >= 10 && n <= 50;
       }, "Lingkar lengan atas (LILA) harus antara 10 - 50 cm.")
       .optional(),
-    statusTd: z
-      .enum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"])
-      .optional()
-      .or(z.literal("")),
+    statusTd: optionalEnum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"]),
     tinggiFundusCm: z
       .string()
       .refine((val) => {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { optionalDate } from "./helpers";
 
 export const STATUS_AKSEPTOR_ENUM = ["BARU", "ULANG", "GANTI_CARA", "CABUT"] as const;
 
@@ -45,13 +46,7 @@ export const kbVisitSchema = z
       .optional()
       .nullable(),
 
-    tanggalKembali: z
-      .string()
-      .trim()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD")
-      .optional()
-      .nullable()
-      .or(z.literal("")),
+    tanggalKembali: optionalDate("Format tanggal harus YYYY-MM-DD"),
 
     keluhan: z.string().trim().optional().nullable(),
     catatan: z.string().trim().optional().nullable(),
