@@ -676,24 +676,30 @@ export function AncForm({
               )}
 
               {/* Keterangan perlindungan dan selang dosis berikutnya sesuai pilihan */}
-              {selectedTdInfo && (selectedTdInfo.selangMinimal || selectedTdInfo.lamaPerlindungan || selectedTdInfo.keterangan) && (
+              {selectedTdInfo && (
                 <div className="p-3.5 rounded-sm bg-sunken border border-line text-xs space-y-1 mt-1">
-                  {selectedTdInfo.lamaPerlindungan && (
-                    <p className="text-ink">
-                      <span className="font-semibold">Masa Perlindungan:</span>{" "}
-                      {selectedTdInfo.lamaPerlindungan}
-                    </p>
-                  )}
-                  {selectedTdInfo.selangMinimal && (
-                    <p className="text-ink-2">
-                      <span className="font-semibold text-ink">Selang Minimal ke Dosis Ini:</span>{" "}
-                      {selectedTdInfo.selangMinimal}
-                    </p>
-                  )}
-                  {selectedTdInfo.keterangan && (
-                    <p className="text-ink-2 italic mt-0.5">
-                      {selectedTdInfo.keterangan}
-                    </p>
+                  {selectedTdInfo.code === "BELUM" || selectedTdInfo.code === "TIDAK_TAHU" ? (
+                    <p className="text-ink-2">Belum ada data perlindungan Td.</p>
+                  ) : (
+                    <>
+                      {selectedTdInfo.lamaPerlindungan && (
+                        <p className="text-ink">
+                          <span className="font-semibold">Masa Perlindungan:</span>{" "}
+                          {selectedTdInfo.lamaPerlindungan}
+                        </p>
+                      )}
+                      {selectedTdInfo.selangMinimal && (
+                        <p className="text-ink-2">
+                          <span className="font-semibold text-ink">Selang Minimal ke Dosis Ini:</span>{" "}
+                          {selectedTdInfo.selangMinimal}
+                        </p>
+                      )}
+                      {selectedTdInfo.keterangan && (
+                        <p className="text-ink-2 italic mt-0.5">
+                          {selectedTdInfo.keterangan}
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
               )}

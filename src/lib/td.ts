@@ -13,10 +13,10 @@ export interface StatusTdInfo {
 export const STATUS_TD_LIST: Record<StatusTdCode, StatusTdInfo> = {
   BELUM: {
     code: "BELUM",
-    label: "Belum pernah imunisasi",
+    label: "Belum imunisasi",
     selangMinimal: "",
     lamaPerlindungan: "",
-    keterangan: "Belum memiliki kekebalan terhadap tetanus.",
+    keterangan: "Belum ada data perlindungan Td.",
   },
   T1: {
     code: "T1",
@@ -55,10 +55,10 @@ export const STATUS_TD_LIST: Record<StatusTdCode, StatusTdInfo> = {
   },
   TIDAK_TAHU: {
     code: "TIDAK_TAHU",
-    label: "Tidak tahu / Tidak ingat",
+    label: "Tidak tahu",
     selangMinimal: "",
     lamaPerlindungan: "",
-    keterangan: "Status imunisasi sebelumnya belum diketahui secara pasti.",
+    keterangan: "Belum ada data perlindungan Td.",
   },
 };
 
