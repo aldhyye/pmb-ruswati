@@ -12,11 +12,23 @@ import { FileText, User, Baby, Activity } from "lucide-react";
 import { PatientRecordsTab } from "./_components/patient-records-tab";
 import { PatientIdentityTab } from "./_components/patient-identity-tab";
 import { PatientGrowthTab } from "./_components/patient-growth-tab";
-import { serializePatientRecords } from "./_components/record-serializer";
+import {
+  getPatientRecordsHistory,
+  getPatientGrowthHistory,
+  getPatientPregnancyHistory,
+} from "@/lib/queries/riwayat";
+import { parsePeriode } from "@/lib/periode";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ toast?: string }>;
+  searchParams: Promise<{
+    toast?: string;
+    hal?: string;
+    jenis?: string;
+    dari?: string;
+    sampai?: string;
+    tab?: string;
+  }>;
 }
 
 export async function generateMetadata({ params }: PageProps) {
@@ -41,41 +53,56 @@ export default async function DetailPasienPage({
   const resolvedSearchParams = await searchParams;
   const toastMessage = resolvedSearchParams.toast;
 
-  const patient = await prisma.patient.findUnique({
-    where: { id },
-    include: {
-      profile: {
-        select: { email: true },
-      },
-      pregnancyHistory: {
-        orderBy: { tahun: "asc" },
-      },
-      records: {
-        orderBy: { tanggal: "desc" },
+  const periode = parsePeriode(resolvedSearchParams);
+
+  // 2. Ambil data pasien dan riwayat secara paralel
+  const [patient, lastAncRecord, totalPregnancyHistory, recordsResult, growthResult, pregnancyResult] =
+    await Promise.all([
+      prisma.patient.findUnique({
+        where: { id },
         include: {
-          anc: true,
-          imunisasi: {
-            include: {
-              doses: true,
-            },
+          profile: {
+            select: { email: true },
           },
-          kb: true,
-          umum: true,
-          obat: true,
         },
-      },
-    },
-  });
+      }),
+      prisma.medicalRecord.findFirst({
+        where: { patientId: id, jenis: "ANC", anc: { isNot: null } },
+        orderBy: { tanggal: "desc" },
+        select: {
+          anc: {
+            select: { hpht: true, hpl: true },
+          },
+        },
+      }),
+      prisma.pregnancyHistory.count({
+        where: { patientId: id },
+      }),
+      getPatientRecordsHistory({
+        patientId: id,
+        halaman: resolvedSearchParams.hal,
+        ukuran: 10,
+        jenis: resolvedSearchParams.jenis,
+        dari: periode.dari,
+        sampai: periode.sampai,
+      }),
+      getPatientGrowthHistory(
+        id,
+        resolvedSearchParams.hal,
+        10,
+        periode.dari,
+        periode.sampai,
+      ),
+      getPatientPregnancyHistory(id, resolvedSearchParams.hal ? Number(resolvedSearchParams.hal) : 1),
+    ]);
 
   if (!patient || !patient.aktif) {
     notFound();
   }
 
   // Hitung status kehamilan terkini dari catatan ANC terakhir
-  const lastAncRecord = patient.records.find((r) => r.jenis === "ANC" && r.anc);
   let kehamilanAktif: { usiaMinggu: number; hpl: Date } | null = null;
-
-  if (lastAncRecord && lastAncRecord.anc) {
+  if (lastAncRecord?.anc) {
     const todayYmd = getTodayJakartaYmd();
     const usiaTerkini = hitungUsiaKehamilan(lastAncRecord.anc.hpht, todayYmd);
     if (usiaTerkini.minggu <= 42) {
@@ -86,42 +113,22 @@ export default async function DetailPasienPage({
     }
   }
 
-  // Hitung status kehamilan & GPA (Gravida, Para, Abortus)
+  // Hitung GPA (Gravida, Para, Abortus)
   const sedangHamil = isSedangHamil(lastAncRecord?.anc?.hpl);
-  const hasHistory = patient.pregnancyHistory.length > 0;
+  const hasHistory = totalPregnancyHistory > 0;
   const gpaResult =
     hasHistory || sedangHamil
-      ? hitungGpa(patient.pregnancyHistory, sedangHamil)
+      ? hitungGpa(pregnancyResult.histories, sedangHamil)
       : null;
 
-  // Serialisasikan objek records agar aman dikirim ke Client Component
-  const records = serializePatientRecords(patient.records);
-
-  // Tab Riwayat kehamilan tampil HANYA bila bolehAnc benar DAN (pasien punya minimal satu ANC ATAU minimal satu riwayat)
+  // Syarat tab Kehamilan & Tumbuh Kembang
   const eligibleAnc = bolehAnc({
     jenisKelamin: patient.jenisKelamin,
     tanggalLahir: patient.tanggalLahir,
   });
-  const hasAncRecord = patient.records.some((r) => r.jenis === "ANC");
+  const hasAncRecord = Boolean(lastAncRecord);
   const showTabKehamilan = eligibleAnc && (hasAncRecord || hasHistory);
-
-  // Tab Tumbuh kembang tampil bila pasien punya minimal satu catatan imunisasi
-  const imunisasiRecords = patient.records.filter(
-    (r) => r.jenis === "IMUNISASI" && r.imunisasi,
-  );
-  const showTabTumbuhKembang = imunisasiRecords.length > 0;
-  const growthRecords = imunisasiRecords.map((r) => ({
-    id: r.id,
-    tanggal: r.tanggal,
-    beratBadanKg: r.imunisasi?.beratBadanKg ? Number(r.imunisasi.beratBadanKg) : null,
-    tinggiBadanCm: r.imunisasi?.tinggiBadanCm ? Number(r.imunisasi.tinggiBadanCm) : null,
-    lingkarKepalaCm: r.imunisasi?.lingkarKepalaCm ? Number(r.imunisasi.lingkarKepalaCm) : null,
-    tanggalBerikutnya: r.imunisasi?.tanggalBerikutnya,
-    doses: r.imunisasi?.doses.map((d) => ({
-      jenisVaksin: d.jenisVaksin,
-      dosisKe: d.dosisKe,
-    })) || [],
-  }));
+  const showTabTumbuhKembang = growthResult.total > 0;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
@@ -150,7 +157,15 @@ export default async function DetailPasienPage({
             label: "Riwayat Kunjungan",
             icon: <FileText size={16} />,
             content: (
-              <PatientRecordsTab patientId={patient.id} records={records} />
+              <PatientRecordsTab
+                patientId={patient.id}
+                groups={recordsResult.groups}
+                total={recordsResult.total}
+                paginasi={recordsResult.paginasi}
+                currentJenis={resolvedSearchParams.jenis}
+                currentDari={periode.dari}
+                currentSampai={periode.sampai}
+              />
             ),
           },
           ...(showTabTumbuhKembang
@@ -162,7 +177,11 @@ export default async function DetailPasienPage({
                   content: (
                     <PatientGrowthTab
                       patientBirthDate={patient.tanggalLahir}
-                      growthRecords={growthRecords}
+                      growthRecords={growthResult.growthRecords}
+                      total={growthResult.total}
+                      paginasi={growthResult.paginasi}
+                      currentDari={periode.dari}
+                      currentSampai={periode.sampai}
                     />
                   ),
                 },
@@ -179,7 +198,7 @@ export default async function DetailPasienPage({
                       patientId={patient.id}
                       patientTahunLahir={new Date(patient.tanggalLahir).getFullYear()}
                       sedangHamil={sedangHamil}
-                      initialHistories={patient.pregnancyHistory.map((h) => ({
+                      initialHistories={pregnancyResult.histories.map((h) => ({
                         id: h.id,
                         patientId: h.patientId,
                         tahun: h.tahun,
@@ -191,6 +210,8 @@ export default async function DetailPasienPage({
                         penolong: h.penolong,
                         masalah: h.masalah,
                       }))}
+                      paginasi={pregnancyResult.paginasi}
+                      shouldPaginate={pregnancyResult.shouldPaginate}
                     />
                   ),
                 },
@@ -203,7 +224,9 @@ export default async function DetailPasienPage({
             content: <PatientIdentityTab patient={patient} />,
           },
         ]}
-        defaultTabId={records.length > 0 ? "riwayat" : "identitas"}
+        defaultTabId={
+          resolvedSearchParams.tab || (recordsResult.total > 0 ? "riwayat" : "identitas")
+        }
       />
     </div>
   );

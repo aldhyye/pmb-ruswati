@@ -24,12 +24,16 @@ import {
   AlertCircle,
   AlertTriangle,
 } from "lucide-react";
+import { Pagination } from "@/components/list/Pagination";
+import type { PaginasiResult } from "@/lib/paginasi";
 
 interface PregnancyHistoryTabProps {
   patientId: string;
   patientTahunLahir?: number;
   sedangHamil?: boolean;
   initialHistories: PregnancyHistoryRecordItem[];
+  paginasi?: PaginasiResult;
+  shouldPaginate?: boolean;
 }
 
 export function PregnancyHistoryTab({
@@ -37,6 +41,8 @@ export function PregnancyHistoryTab({
   patientTahunLahir,
   sedangHamil = false,
   initialHistories,
+  paginasi,
+  shouldPaginate = false,
 }: PregnancyHistoryTabProps) {
   const [histories, setHistories] = useState<PregnancyHistoryRecordItem[]>(initialHistories);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -247,6 +253,15 @@ export function PregnancyHistoryTab({
               </div>
             ))}
           </div>
+
+          {shouldPaginate && paginasi && paginasi.totalHalaman > 1 && (
+            <div className="pt-2">
+              <Pagination
+                halaman={paginasi.halaman}
+                totalHalaman={paginasi.totalHalaman}
+              />
+            </div>
+          )}
         </>
       )}
 
