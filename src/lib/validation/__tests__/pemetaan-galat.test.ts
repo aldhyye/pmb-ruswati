@@ -110,7 +110,7 @@ describe("Uji Pemetaan Galat Bersarang (Fungsi Murni)", () => {
       expect(hasil.langkahPertama).toBe(3);
       expect(hasil.galatPerBarisObat[0]).toEqual(["Data obat tidak valid"]);
       expect(hasil.daftarPesanRingkasan[0].teks).toContain(
-        "Terdapat kesalahan pada: Obat (baris 1)",
+        "Terdapat kesalahan pada obat (baris 1)",
       );
     });
   });

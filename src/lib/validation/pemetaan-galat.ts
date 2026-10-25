@@ -42,15 +42,30 @@ const LABEL_FIELD_MAP: Record<string, { label: string; langkah?: number; id?: st
 };
 
 /**
- * Uraikan string path seperti "medicines.0.jumlah" atau "obat[0].jumlahKeluar"
+ * Uraikan string path seperti "medicines.0.jumlah", "obat[0].jumlahKeluar", atau "0.jumlah"
  */
-function parseMedicinePath(path: string): { barisIndex: number; field?: string } | null {
-  const match = path.match(/(?:medicines|obat)[\.\[](\d+)[\.\]]?\.?([a-zA-Z0-9_]+)?/);
-  if (!match) return null;
-  return {
-    barisIndex: parseInt(match[1], 10),
-    field: match[2],
-  };
+function parseMedicinePath(
+  path: string,
+): { barisIndex: number; field?: string } | null {
+  const matchWithPrefix = path.match(
+    /(?:medicines|obat)[\.\[](\d+)[\.\]]?\.?([a-zA-Z0-9_]+)?/,
+  );
+  if (matchWithPrefix) {
+    return {
+      barisIndex: parseInt(matchWithPrefix[1], 10),
+      field: matchWithPrefix[2],
+    };
+  }
+
+  const matchDirectIndex = path.match(/^(\d+)(?:\.([a-zA-Z0-9_]+))?$/);
+  if (matchDirectIndex) {
+    return {
+      barisIndex: parseInt(matchDirectIndex[1], 10),
+      field: matchDirectIndex[2],
+    };
+  }
+
+  return null;
 }
 
 /**
@@ -136,9 +151,14 @@ export function petakanGalatWizard({
       }
 
       const barisLabel = `Obat (baris ${barisIndex + 1})`;
-      const teksRingkasan = field
-        ? `${barisLabel}: ${message}`
-        : `Terdapat kesalahan pada: ${barisLabel}${message ? ` (${message})` : ""}`;
+      let teksRingkasan: string;
+      if (message.includes(`(baris ${barisIndex + 1})`)) {
+        teksRingkasan = message;
+      } else if (field) {
+        teksRingkasan = `${barisLabel}: ${message}`;
+      } else {
+        teksRingkasan = `Terdapat kesalahan pada obat (baris ${barisIndex + 1})${message ? `: ${message}` : ""}`;
+      }
       ringkasanMap.set(`${path}:${message}`, {
         id: `baris-obat-${barisIndex}`,
         teks: teksRingkasan,
