@@ -75,9 +75,9 @@ export function FilterPeriodeDesktop({
   };
 
   return (
-    <div className="flex divide-x divide-line h-[252px]">
+    <div className="flex divide-x divide-line h-63">
       {/* Kolom Kiri: 200px, 6 pintasan setinggi 40px */}
-      <div className="w-[200px] shrink-0 pr-3 flex flex-col justify-between">
+      <div className="w-50 shrink-0 pr-3 flex flex-col justify-between">
         <div className="space-y-0.5">
           {SHORTCUTS.map((sc) => {
             const isSelected = matchedPreset === sc.id;
