@@ -6,7 +6,15 @@ import { formatTanggal } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
 import { formatStatusTd } from "@/lib/td";
-import { CheckCircle2, ArrowRight, Calendar, Baby, Activity, AlertTriangle } from "lucide-react";
+import {
+  CheckCircle2,
+  ArrowRight,
+  Calendar,
+  Baby,
+  Activity,
+  AlertTriangle,
+  Pill,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export const metadata = { title: "Kunjungan ANC Berhasil Disimpan" };
@@ -41,6 +49,7 @@ export default async function AncSuccessPage({
         },
       },
       anc: true,
+      obat: true,
     },
   });
 
@@ -48,7 +57,7 @@ export default async function AncSuccessPage({
     notFound();
   }
 
-  const { anc, patient } = record;
+  const { anc, patient, obat } = record;
   const bbNum = Number(anc.beratBadanKg);
   const tbNum = anc.tinggiBadanCm !== null ? Number(anc.tinggiBadanCm) : null;
   const lilaNum = anc.lilaCm !== null ? Number(anc.lilaCm) : null;
@@ -133,6 +142,35 @@ export default async function AncSuccessPage({
           </div>
         </div>
 
+        {/* Obat yang Diberikan jika ada */}
+        {obat && obat.length > 0 && (
+          <div className="bg-sunken border border-line rounded-md p-4 text-left divide-y divide-line text-xs">
+            <div className="flex items-center gap-2 font-semibold text-ink pb-2">
+              <Pill size={16} className="text-teal-700" aria-hidden />
+              <span>Obat yang Diberikan ({obat.length} obat)</span>
+            </div>
+            {obat.map((m) => (
+              <div key={m.id} className="py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-medium text-ink">{m.namaObat}</span>
+                    {!m.medicineId && (
+                      <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
+                        tidak mengurangi stok
+                      </span>
+                    )}
+                  </div>
+                  {m.aturanPakai && (
+                    <p className="text-[11px] text-ink-2 mt-0.5">Aturan: {m.aturanPakai}</p>
+                  )}
+                </div>
+                <span className="text-teal-800 font-semibold tabular-nums shrink-0 bg-teal-50 px-2 py-0.5 rounded">
+                  {m.jumlah || (m.jumlahKeluar ? `${m.jumlahKeluar} item` : "-")}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Tombol Aksi Kembali ke Pasien */}
         <div>

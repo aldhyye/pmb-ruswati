@@ -8,10 +8,11 @@ export interface RingkasanKunjunganInput {
   imunisasi?: { doses: { jenisVaksin: string; dosisKe?: number | null }[] } | null;
   kb?: { metode: string; statusAkseptor?: string | null } | null;
   umum?: { diagnosis?: string | null } | null;
+  obat?: { id?: string; namaObat: string }[] | null;
 }
 
 /**
- * Buat ringkasan ringkas dari data medis kunjungan untuk tabel register dan beranda.
+ * Buat ringkasan ringkas dari data medis kunjungan untuk tabel register, beranda, dan timeline.
  */
 export function buatRingkasanKunjungan(record: RingkasanKunjunganInput): string {
   switch (record.jenis) {
@@ -22,6 +23,9 @@ export function buatRingkasanKunjungan(record: RingkasanKunjunganInput): string 
         parts.push(`TD ${record.anc.sistolik}/${record.anc.diastolik}`);
       }
       if (record.keluhan) parts.push(record.keluhan);
+      if (record.obat && record.obat.length > 0) {
+        parts.push(`${record.obat.length} obat`);
+      }
       return parts.join(" • ") || "Pemeriksaan kehamilan";
     }
     case "IMUNISASI": {
@@ -39,10 +43,15 @@ export function buatRingkasanKunjungan(record: RingkasanKunjunganInput): string 
       return parts.join(" • ") || "Pelayanan KB";
     }
     case "UMUM": {
-      if (record.umum?.diagnosis) return record.umum.diagnosis;
-      if (record.keluhan) return record.keluhan;
-      if (record.tindakan) return record.tindakan;
-      return "Pemeriksaan umum";
+      const base =
+        record.umum?.diagnosis ||
+        record.keluhan ||
+        record.tindakan ||
+        "Pemeriksaan umum";
+      if (record.obat && record.obat.length > 0) {
+        return `${base} • ${record.obat.length} obat`;
+      }
+      return base;
     }
     default:
       return record.keluhan || record.tindakan || "-";

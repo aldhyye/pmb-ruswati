@@ -111,7 +111,9 @@ export default async function VisitDetailPage({ params }: PageProps) {
           keluhan={record.keluhan}
           tindakan={record.tindakan}
           catatan={record.catatan}
+          obat={record.obat}
         />
+
       )}
 
       {record.jenis === "IMUNISASI" && record.imunisasi && (

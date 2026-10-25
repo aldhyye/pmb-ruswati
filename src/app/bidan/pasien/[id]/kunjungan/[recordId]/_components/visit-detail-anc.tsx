@@ -2,7 +2,15 @@ import React from "react";
 import { formatTanggal } from "@/lib/format";
 import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
 import { formatStatusTd } from "@/lib/td";
-import { Calendar, Baby, AlertTriangle, HeartPulse } from "lucide-react";
+import { Calendar, Baby, AlertTriangle, HeartPulse, Pill } from "lucide-react";
+
+interface MedicineItem {
+  id: string;
+  medicineId?: string | null;
+  namaObat: string;
+  jumlah?: string | null;
+  aturanPakai?: string | null;
+}
 
 interface VisitDetailAncProps {
   anc: {
@@ -21,9 +29,16 @@ interface VisitDetailAncProps {
   keluhan?: string | null;
   tindakan?: string | null;
   catatan?: string | null;
+  obat?: MedicineItem[];
 }
 
-export function VisitDetailAnc({ anc, keluhan, tindakan, catatan }: VisitDetailAncProps) {
+export function VisitDetailAnc({
+  anc,
+  keluhan,
+  tindakan,
+  catatan,
+  obat = [],
+}: VisitDetailAncProps) {
   const imt = hitungImt(anc.beratBadanKg, anc.tinggiBadanCm);
   const kategori = imt !== null ? kategoriImt(imt) : null;
   const risikoKek = isRisikoKek(anc.lilaCm);
@@ -136,6 +151,48 @@ export function VisitDetailAnc({ anc, keluhan, tindakan, catatan }: VisitDetailA
             </span>
           </div>
         </div>
+      </div>
+
+      {/* Obat yang Diberikan */}
+      <div className="bg-card border border-line rounded-xl p-5 space-y-4">
+        <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+          <Pill size={16} className="text-teal-700" aria-hidden />
+          <span>Obat yang Diberikan</span>
+        </h3>
+
+        {obat.length === 0 ? (
+          <p className="text-xs text-ink-2">Tidak ada obat yang diberikan pada kunjungan ini.</p>
+        ) : (
+          <div className="divide-y divide-line border border-line rounded-lg overflow-hidden text-xs">
+            {obat.map((m, idx) => (
+              <div
+                key={m.id || idx}
+                className="p-3 flex flex-wrap items-center justify-between gap-2 bg-card"
+              >
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-ink">{m.namaObat}</span>
+                    {!m.medicineId && (
+                      <span className="text-[10px] text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
+                        tidak mengurangi stok
+                      </span>
+                    )}
+                  </div>
+                  {m.aturanPakai && (
+                    <span className="text-ink-2 text-[11px] block mt-0.5">
+                      Aturan: {m.aturanPakai}
+                    </span>
+                  )}
+                </div>
+                {m.jumlah && (
+                  <span className="text-teal-800 font-medium bg-teal-50 px-2.5 py-1 rounded tabular-nums">
+                    {m.jumlah}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Catatan, Keluhan, Tindakan */}

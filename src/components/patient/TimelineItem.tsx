@@ -136,8 +136,13 @@ export function TimelineItem({ record, patientId }: TimelineItemProps) {
       {isOpen && (
         <div className="mt-3 pt-3 border-t border-line space-y-3">
           {record.jenis === "ANC" && record.anc && (
-            <TimelineSummaryAnc anc={record.anc} isOpen={isOpen} />
+            <TimelineSummaryAnc
+              anc={record.anc}
+              obat={record.obat}
+              isOpen={isOpen}
+            />
           )}
+
 
           {record.jenis === "IMUNISASI" && record.imunisasi && (
             <TimelineSummaryImunisasi imunisasi={record.imunisasi} isOpen={isOpen} />
