@@ -96,9 +96,9 @@ export async function createPregnancyHistoryAction(
   const isKeguguran = parsed.data.hasil === "KEGUGURAN";
   const finalKembar = isKeguguran ? false : ("kembar" in parsed.data ? Boolean(parsed.data.kembar) : false);
   const finalBeratLahir =
-    isKeguguran || !("beratLahirGram" in parsed.data) || !parsed.data.beratLahirGram
+    isKeguguran || !("beratLahirGram" in parsed.data) || parsed.data.beratLahirGram == null
       ? null
-      : parseInt(parsed.data.beratLahirGram, 10);
+      : Number(parsed.data.beratLahirGram);
   const finalCaraPersalinan =
     isKeguguran || !("caraPersalinan" in parsed.data) || !parsed.data.caraPersalinan
       ? null
@@ -114,9 +114,10 @@ export async function createPregnancyHistoryAction(
         patientId,
         tahun: parseInt(parsed.data.tahun, 10),
         hasil: parsed.data.hasil as HasilKehamilan,
-        usiaKehamilanMinggu: parsed.data.usiaKehamilanMinggu
-          ? parseInt(parsed.data.usiaKehamilanMinggu, 10)
-          : null,
+        usiaKehamilanMinggu:
+          parsed.data.usiaKehamilanMinggu != null
+            ? Number(parsed.data.usiaKehamilanMinggu)
+            : null,
         kembar: finalKembar,
         beratLahirGram: finalBeratLahir,
         caraPersalinan: finalCaraPersalinan,
@@ -215,9 +216,9 @@ export async function updatePregnancyHistoryAction(
   const isKeguguran = parsed.data.hasil === "KEGUGURAN";
   const finalKembar = isKeguguran ? false : ("kembar" in parsed.data ? Boolean(parsed.data.kembar) : false);
   const finalBeratLahir =
-    isKeguguran || !("beratLahirGram" in parsed.data) || !parsed.data.beratLahirGram
+    isKeguguran || !("beratLahirGram" in parsed.data) || parsed.data.beratLahirGram == null
       ? null
-      : parseInt(parsed.data.beratLahirGram, 10);
+      : Number(parsed.data.beratLahirGram);
   const finalCaraPersalinan =
     isKeguguran || !("caraPersalinan" in parsed.data) || !parsed.data.caraPersalinan
       ? null
@@ -233,9 +234,10 @@ export async function updatePregnancyHistoryAction(
       data: {
         tahun: parseInt(parsed.data.tahun, 10),
         hasil: parsed.data.hasil as HasilKehamilan,
-        usiaKehamilanMinggu: parsed.data.usiaKehamilanMinggu
-          ? parseInt(parsed.data.usiaKehamilanMinggu, 10)
-          : null,
+        usiaKehamilanMinggu:
+          parsed.data.usiaKehamilanMinggu != null
+            ? Number(parsed.data.usiaKehamilanMinggu)
+            : null,
         kembar: finalKembar,
         beratLahirGram: finalBeratLahir,
         caraPersalinan: finalCaraPersalinan,

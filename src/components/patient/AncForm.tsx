@@ -22,6 +22,7 @@ import { getAncDefaultValues } from "./anc/anc-default-values";
 
 import { petakanGalatWizard } from "@/lib/validation/pemetaan-galat";
 import type { AncStep } from "./anc/use-anc-steps";
+import type { ActiveMedicineOption } from "@/components/obat-diberikan/types";
 
 interface AncFormProps {
   patientId: string;

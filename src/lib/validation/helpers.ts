@@ -110,11 +110,8 @@ export function optionalNumber(
       )
       .optional()
       .nullable(),
-  ) as unknown as z.ZodType<
-    number | string | undefined | null,
-    unknown,
-    unknown
-  >;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ) as unknown as z.ZodOptional<z.ZodType<number | null | undefined, any>>;
 }
 
 /**

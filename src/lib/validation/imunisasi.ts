@@ -80,8 +80,7 @@ export const immunizationVisitSchema = z
     const hasWeight =
       data.beratBadanKg !== undefined &&
       data.beratBadanKg !== null &&
-      data.beratBadanKg !== "" &&
-      !isNaN(Number(String(data.beratBadanKg).replace(",", ".")));
+      !isNaN(Number(data.beratBadanKg));
 
     if (!hasVaccine && !hasWeight) {
       ctx.addIssue({

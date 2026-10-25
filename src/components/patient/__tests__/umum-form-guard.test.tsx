@@ -25,15 +25,18 @@ const mockActiveMedicines: ActiveMedicineOption[] = [
     nama: "Paracetamol 500mg",
     satuan: "tablet",
     stokTersedia: 100,
-    tipe: "OBAT",
+    batasMinimum: 10,
+    kedaluwarsaTerdekat: "2027-12-31",
   },
 ];
 
 const mockPatient = {
   id: "patient-umum-1",
   nomorRm: "RM-2026-0001",
+  rmSeq: 1,
   nama: "Bpk Budi",
-  tanggalLahir: new Date("1990-01-01"),
+  tanggalLahir: "1990-01-01",
+  jenisKelamin: "LAKI_LAKI",
 };
 
 describe("Uji Penjaga Formulir Pemeriksaan Umum dan Validasi Obat", () => {
@@ -63,7 +66,7 @@ describe("Uji Penjaga Formulir Pemeriksaan Umum dan Validasi Obat", () => {
   });
 
   it("isi minimal wajib (keluhan), tanpa obat, Simpan berhasil dipanggil", async () => {
-    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue(undefined);
+    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue({});
 
     const { container } = render(
       <UmumForm
@@ -86,7 +89,7 @@ describe("Uji Penjaga Formulir Pemeriksaan Umum dan Validasi Obat", () => {
   });
 
   it("panel penyusun terisi sebagian: muncul pesan di bawah panel, Simpan dicegah", async () => {
-    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue(undefined);
+    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue({});
 
     const { container } = render(
       <UmumForm
@@ -119,7 +122,7 @@ describe("Uji Penjaga Formulir Pemeriksaan Umum dan Validasi Obat", () => {
   });
 
   it("simpan dengan satu obat berhasil sampai ke action", async () => {
-    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue(undefined);
+    const submitSpy = vi.spyOn(umumSubmitHelper, "submitGeneralVisit").mockResolvedValue({});
 
     const { container } = render(
       <UmumForm

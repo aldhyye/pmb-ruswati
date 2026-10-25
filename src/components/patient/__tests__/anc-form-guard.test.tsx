@@ -25,7 +25,8 @@ const mockActiveMedicines: ActiveMedicineOption[] = [
     nama: "Paracetamol 500mg",
     satuan: "tablet",
     stokTersedia: 100,
-    tipe: "OBAT",
+    batasMinimum: 10,
+    kedaluwarsaTerdekat: "2027-12-31",
   },
 ];
 
@@ -87,7 +88,7 @@ describe("Uji Penjaga Alur Wizard ANC dan Validasi Obat", () => {
   }
 
   it("isi minimal wajib, langkah obat kosong, Simpan berhasil dipanggil tanpa kembali ke langkah 3", async () => {
-    const submitSpy = vi.spyOn(ancSubmitHelper, "submitAncVisit").mockResolvedValue(undefined);
+    const submitSpy = vi.spyOn(ancSubmitHelper, "submitAncVisit").mockResolvedValue({});
 
     const { container } = render(
       <AncForm
@@ -155,7 +156,7 @@ describe("Uji Penjaga Alur Wizard ANC dan Validasi Obat", () => {
   });
 
   it("simpan dengan satu obat berhasil sampai ke action", async () => {
-    const submitSpy = vi.spyOn(ancSubmitHelper, "submitAncVisit").mockResolvedValue(undefined);
+    const submitSpy = vi.spyOn(ancSubmitHelper, "submitAncVisit").mockResolvedValue({});
 
     const { container } = render(
       <AncForm

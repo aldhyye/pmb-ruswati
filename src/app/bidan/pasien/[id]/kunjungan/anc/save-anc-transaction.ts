@@ -48,14 +48,14 @@ export async function saveAncTransaction(params: SaveAncTransactionParams) {
               diastolik: parseInt(parsedData.diastolik, 10),
               beratBadanKg: parseFloat(parsedData.beratBadanKg.replace(",", ".")),
               tinggiBadanCm: parseFloat(parsedData.tinggiBadanCm.replace(",", ".")),
-              lilaCm: parsedData.lilaCm
-                ? parseFloat(parsedData.lilaCm.replace(",", "."))
-                : null,
+              lilaCm:
+                parsedData.lilaCm != null ? Number(parsedData.lilaCm) : null,
               statusTd: parsedData.statusTd || null,
-              tinggiFundusCm: parsedData.tinggiFundusCm
-                ? parseFloat(parsedData.tinggiFundusCm.replace(",", "."))
-                : null,
-              djj: parsedData.djj ? parseInt(parsedData.djj, 10) : null,
+              tinggiFundusCm:
+                parsedData.tinggiFundusCm != null
+                  ? Number(parsedData.tinggiFundusCm)
+                  : null,
+              djj: parsedData.djj != null ? Number(parsedData.djj) : null,
             },
           },
         },

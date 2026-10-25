@@ -66,13 +66,11 @@ export const kbVisitSchema = z
     const hasSis =
       data.sistolik !== undefined &&
       data.sistolik !== null &&
-      data.sistolik !== "" &&
-      !isNaN(Number(String(data.sistolik).replace(",", ".")));
+      !isNaN(Number(data.sistolik));
     const hasDia =
       data.diastolik !== undefined &&
       data.diastolik !== null &&
-      data.diastolik !== "" &&
-      !isNaN(Number(String(data.diastolik).replace(",", ".")));
+      !isNaN(Number(data.diastolik));
 
     if (hasSis && !hasDia) {
       ctx.addIssue({

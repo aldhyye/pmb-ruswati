@@ -63,13 +63,15 @@ export function parseDraftPregnancyHistories(
       histories.push({
         tahun: parseInt(parsedItem.data.tahun, 10),
         hasil: parsedItem.data.hasil as HasilKehamilan,
-        usiaKehamilanMinggu: parsedItem.data.usiaKehamilanMinggu
-          ? parseInt(parsedItem.data.usiaKehamilanMinggu, 10)
-          : null,
+        usiaKehamilanMinggu:
+          parsedItem.data.usiaKehamilanMinggu != null
+            ? Number(parsedItem.data.usiaKehamilanMinggu)
+            : null,
         kembar: Boolean(parsedItem.data.kembar),
-        beratLahirGram: parsedItem.data.beratLahirGram
-          ? parseInt(parsedItem.data.beratLahirGram, 10)
-          : null,
+        beratLahirGram:
+          parsedItem.data.beratLahirGram != null
+            ? Number(parsedItem.data.beratLahirGram)
+            : null,
         caraPersalinan: (parsedItem.data.caraPersalinan as CaraPersalinan) || null,
         penolong: (parsedItem.data.penolong as PenolongPersalinan) || null,
         masalah: parsedItem.data.masalah || null,
