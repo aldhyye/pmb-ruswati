@@ -156,10 +156,21 @@ model Appointment {
 }
 
 model ClinicSetting {
-  id          Int @id @default(1)
-  kuotaHarian Int @default(10)
+  id              Int    @id @default(1)
+  kuotaHarian     Int    @default(10)
+  hariBuka        String @default("1,2,3,4,5,6")
+  maksHariBooking Int    @default(14)
 
   @@map("clinic_settings")
+}
+
+model ClinicClosure {
+  id        String   @id @default(uuid()) @db.Uuid
+  tanggal   DateTime @unique @db.Date
+  alasan    String?
+  createdAt DateTime @default(now())
+
+  @@map("clinic_closures")
 }
 
 // ---------- Rekam medis ----------

@@ -6,8 +6,9 @@ import {
   Home,
   Users,
   Calendar,
+  CalendarDays,
   Pill,
-  FileText,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -29,6 +30,11 @@ const navItems: NavItem[] = [
     exact: true,
   },
   {
+    label: "Jadwal",
+    href: "/bidan/jadwal",
+    icon: CalendarDays,
+  },
+  {
     label: "Pasien",
     href: "/bidan/pasien",
     icon: Users,
@@ -44,10 +50,9 @@ const navItems: NavItem[] = [
     icon: Pill,
   },
   {
-    label: "Laporan",
-    href: "#",
-    icon: FileText,
-    disabled: true,
+    label: "Pengaturan",
+    href: "/bidan/pengaturan",
+    icon: Settings,
   },
 ];
 

@@ -143,6 +143,12 @@ export function labelKembali(path: string): string {
   if (basePath === "/bidan/obat" || basePath.startsWith("/bidan/obat/")) {
     return "Obat";
   }
+  if (basePath === "/bidan/jadwal" || basePath.startsWith("/bidan/jadwal/")) {
+    return "Jadwal";
+  }
+  if (basePath === "/bidan/pengaturan") {
+    return "Pengaturan";
+  }
 
   return "Kembali";
 }
