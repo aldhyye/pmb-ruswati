@@ -87,12 +87,12 @@ export function PemilihObatItem({
           </span>
         )}
         {isMenipis && (
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FFF3DB] text-[#8A5300] border border-[#8A5300]/25">
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning border border-warning/25">
             Menipis
           </span>
         )}
         {isHampir && (
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FFF3DB] text-[#8A5300] border border-[#8A5300]/25">
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning border border-warning/25">
             Hampir ED
           </span>
         )}
