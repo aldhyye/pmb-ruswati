@@ -31,7 +31,7 @@ Bahasa antarmuka: Bahasa Indonesia, kalimat pendek, istilah medis disertai penje
 
 ## Desain (ikuti Design Brief)
 
-- Hanya mode terang. Font IBM Plex Sans 400/500/600 lewat next/font, angka tabular (tabular-nums).
+- Hanya mode terang. Font dipaketkan lewat @fontsource; jangan memakai next/font/google (bergantung jaringan saat build dan bermasalah di Turbopack). Font IBM Plex Sans 400/500/600, angka tabular (tabular-nums).
 - Warna: paper #FBF8F3, card #FFFFFF, sunken #F3EEE6, line #E4DDD0, line-strong #8A948F,
   ink #1E2A28, ink-2 #55625F, teal-700 #0F5C55 (aksi utama), teal-800 #0B4540 (hover), teal-50 #E3F0EE,
   success #276B42 / #E4F3EA, warning #8A5300 / #FFF3DB, danger #B3261E / #FCE8E6.
