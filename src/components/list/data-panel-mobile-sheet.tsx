@@ -81,6 +81,7 @@ export function DataPanelMobileSheet({
     <>
       <button
         type="button"
+        id="mobile-filter-btn"
         onClick={handleOpen}
         aria-label={`Buka filter (${activeCount} aktif)`}
         className="inline-flex sm:hidden items-center justify-center gap-1.5 h-10 px-3 rounded-lg border border-line bg-card text-xs font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0 min-h-10"

@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { DataPanelToolbar } from "./data-panel-toolbar";
+import { DataPanelToolbar, type FilterItemConfig } from "./data-panel-toolbar";
 import { ActiveFilterChips, type ActiveChipItem } from "./active-filter-chips";
 import { ResultSummary } from "./ResultSummary";
 import { Pagination } from "./Pagination";
@@ -21,6 +21,7 @@ export interface DataPanelProps {
   searchValue?: string;
   enableSearch?: boolean;
 
+  filters?: FilterItemConfig[] | React.ReactNode[];
   jenisOptions?: JenisOption[];
   currentJenis?: string;
   filterLabel?: string;
@@ -53,6 +54,7 @@ export function DataPanel({
   searchPlaceholder = "Cari data...",
   searchValue = "",
   enableSearch = false,
+  filters,
   jenisOptions,
   currentJenis,
   filterLabel = "Jenis",
@@ -133,6 +135,7 @@ export function DataPanel({
   };
 
   const toolbarProps = {
+    filters,
     jenisOptions,
     currentJenis,
     onSelectJenis: handleSelectJenis,
@@ -149,7 +152,12 @@ export function DataPanel({
     onResetAll: handleReset,
   };
 
+  const hasExplicitFilters = Array.isArray(filters)
+    ? filters.length > 0
+    : Boolean(filters);
+
   const hasNonSearchFilters =
+    hasExplicitFilters ||
     Boolean(jenisOptions && jenisOptions.length > 0) ||
     Boolean(enablePeriode) ||
     Boolean(extraDesktopToolbar) ||

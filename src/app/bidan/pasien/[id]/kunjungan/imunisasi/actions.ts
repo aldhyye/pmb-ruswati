@@ -32,7 +32,7 @@ export async function createImmunizationVisitAction(
 
   if (!patient || !patient.aktif) {
     return {
-      errors: ["Data pasien tidak ditemukan atau telah dinonaktifkan."],
+      errors: ["Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan."],
     };
   }
 

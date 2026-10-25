@@ -19,6 +19,7 @@ interface PatientItem {
   tanggalLahir: Date | string;
   telepon?: string | null;
   userId?: string | null;
+  aktif: boolean;
 }
 
 interface PatientViewProps {
@@ -99,7 +100,7 @@ export function PatientView({
       <BackLink requireKembali />
       <DataPanel
         title="Data Pasien"
-        description="Daftar seluruh pasien aktif Praktik Mandiri Bidan Ruswati"
+        description="Daftar rekam medis pasien Praktik Mandiri Bidan Ruswati"
         action={actionButton}
         enableSearch
         searchPlaceholder="Cari nama pasien atau No. RM..."

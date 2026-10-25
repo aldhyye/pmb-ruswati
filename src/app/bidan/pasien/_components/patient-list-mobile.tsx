@@ -30,9 +30,16 @@ export function PatientListMobile({ patients }: PatientListMobileProps) {
           className="min-h-14 flex items-center justify-between px-4 py-3 hover:bg-sunken active:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <div className="min-w-0 pr-3">
-            <p className="text-sm font-semibold text-ink truncate">
-              {p.nama}
-            </p>
+            <div className="flex items-center gap-1.5 truncate">
+              <p className="text-sm font-semibold text-ink truncate">
+                {p.nama}
+              </p>
+              {!p.aktif && (
+                <Badge variant="neutral" icon={<UserX size={12} />}>
+                  Nonaktif
+                </Badge>
+              )}
+            </div>
             <p className="text-xs text-ink-2 tabular-nums mt-0.5">
               <span className="font-medium text-teal-700">
                 {formatNomorRm(p.rmSeq)}

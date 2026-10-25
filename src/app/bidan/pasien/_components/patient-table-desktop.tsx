@@ -17,6 +17,7 @@ export interface PatientListItem {
   tanggalLahir: Date | string;
   telepon?: string | null;
   userId?: string | null;
+  aktif: boolean;
 }
 
 interface PatientTableDesktopProps {
@@ -65,12 +66,19 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
                 {formatNomorRm(p.rmSeq)}
               </td>
               <td className="px-4 py-3.5 font-medium text-ink">
-                <Link
-                  href={denganKembali(`/bidan/pasien/${p.id}`, currentUrl)}
-                  className="hover:underline hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
-                >
-                  {p.nama}
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={denganKembali(`/bidan/pasien/${p.id}`, currentUrl)}
+                    className="hover:underline hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
+                  >
+                    {p.nama}
+                  </Link>
+                  {!p.aktif && (
+                    <Badge variant="neutral" icon={<UserX size={12} />}>
+                      Nonaktif
+                    </Badge>
+                  )}
+                </div>
                 {p.namaOrangTua && (
                   <p className="text-xs text-ink-2 font-normal mt-0.5">
                     Ortu/wali: {p.namaOrangTua}

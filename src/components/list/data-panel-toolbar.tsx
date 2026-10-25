@@ -6,7 +6,14 @@ import { FilterPeriodePopover } from "./filter-periode-popover";
 import { DataPanelMobileSheet } from "./data-panel-mobile-sheet";
 import type { PresetPeriode } from "@/lib/periode";
 
+export interface FilterItemConfig {
+  id: string;
+  label: string;
+  component?: React.ReactNode;
+}
+
 export interface DataPanelToolbarProps {
+  filters?: FilterItemConfig[] | React.ReactNode[];
   jenisOptions?: JenisOption[];
   currentJenis?: string;
   onSelectJenis?: (id: string) => void;
@@ -28,6 +35,7 @@ export interface DataPanelToolbarProps {
 }
 
 export function DataPanelToolbar({
+  filters,
   jenisOptions,
   currentJenis,
   onSelectJenis,
@@ -44,7 +52,12 @@ export function DataPanelToolbar({
   onResetAll,
   align = "left",
 }: DataPanelToolbarProps) {
+  const hasExplicitFilters = Array.isArray(filters)
+    ? filters.length > 0
+    : Boolean(filters);
+
   const hasNonSearchFilters =
+    hasExplicitFilters ||
     Boolean(jenisOptions && jenisOptions.length > 0 && onSelectJenis) ||
     Boolean(enablePeriode && onApplyPeriode) ||
     Boolean(extraDesktopToolbar) ||

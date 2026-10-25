@@ -21,6 +21,7 @@ interface PatientHeaderProps {
   } | null;
   gpa?: GpaResult | null;
   kembali?: string | null;
+  aktif?: boolean;
 }
 
 /**
@@ -39,6 +40,7 @@ export function PatientHeader({
   kehamilanAktif,
   gpa,
   kembali,
+  aktif = true,
 }: PatientHeaderProps) {
   const ageYears = hitungUsiaTahun(tanggalLahir);
   const isUnderFive = ageYears >= 0 && ageYears < 5;
@@ -63,6 +65,11 @@ export function PatientHeader({
                   <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
                     {formatNomorRm(rmSeq)}
                   </span>
+                  {!aktif && (
+                    <Badge variant="neutral" icon={<UserX size={12} />}>
+                      Nonaktif
+                    </Badge>
+                  )}
                   {userId ? (
                     <Badge variant="success" icon={<UserCheck size={12} />}>
                       Akun tertaut
@@ -102,36 +109,67 @@ export function PatientHeader({
 
             {/* Menu Lainnya di HP (Pojok Kanan Atas) */}
             <div className="sm:hidden shrink-0">
-              <PatientMoreMenu patientId={id} patientNama={nama} />
+              <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} />
             </div>
           </div>
 
           {/* Sisi Kanan Desktop: Tombol Kunjungan Baru & Menu Lainnya */}
           <div className="hidden sm:flex items-center gap-2.5">
-            <Link
-              id="kunjungan-baru-btn"
-              href={`/bidan/pasien/${id}/kunjungan/baru`}
-              className="inline-flex items-center gap-2 min-h-12 px-4 text-xs sm:text-sm font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-            >
-              <CalendarPlus size={16} aria-hidden />
-              <span>Kunjungan baru</span>
-            </Link>
+            {aktif ? (
+              <Link
+                id="kunjungan-baru-btn"
+                href={`/bidan/pasien/${id}/kunjungan/baru`}
+                className="inline-flex items-center gap-2 min-h-12 px-4 text-xs sm:text-sm font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              >
+                <CalendarPlus size={16} aria-hidden />
+                <span>Kunjungan baru</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                title="Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan."
+                aria-label="Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan."
+                className="inline-flex items-center gap-2 min-h-12 px-4 text-xs sm:text-sm font-semibold rounded-xl bg-sunken text-ink-2/60 border border-line cursor-not-allowed select-none"
+              >
+                <CalendarPlus size={16} aria-hidden />
+                <span>Kunjungan baru</span>
+              </button>
+            )}
 
-            <PatientMoreMenu patientId={id} patientNama={nama} />
+            <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} />
           </div>
         </div>
       </header>
 
       {/* Tombol Kunjungan Baru Selebar Penuh di HP (Di Dalam Alur Halaman, Tanpa Menutup Konten) */}
       <div className="sm:hidden mb-4">
-        <Link
-          id="kunjungan-baru-mobile-btn"
-          href={`/bidan/pasien/${id}/kunjungan/baru`}
-          className="flex items-center justify-center gap-2 w-full min-h-12 px-5 text-sm font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 border border-teal-800"
-        >
-          <CalendarPlus size={18} aria-hidden />
-          <span>Kunjungan baru</span>
-        </Link>
+        {aktif ? (
+          <Link
+            id="kunjungan-baru-mobile-btn"
+            href={`/bidan/pasien/${id}/kunjungan/baru`}
+            className="flex items-center justify-center gap-2 w-full min-h-12 px-5 text-sm font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 border border-teal-800"
+          >
+            <CalendarPlus size={18} aria-hidden />
+            <span>Kunjungan baru</span>
+          </Link>
+        ) : (
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              disabled
+              title="Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan."
+              aria-label="Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan."
+              className="flex items-center justify-center gap-2 w-full min-h-12 px-5 text-sm font-semibold rounded-xl bg-sunken text-ink-2/60 border border-line cursor-not-allowed select-none"
+            >
+              <CalendarPlus size={18} aria-hidden />
+              <span>Kunjungan baru</span>
+            </button>
+            <p className="text-[11px] text-center text-ink-2">
+              Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan.
+            </p>
+          </div>
+        )}
       </div>
     </>
   );

@@ -3,22 +3,25 @@
 import React, { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { MoreVertical, Edit3, UserX, AlertTriangle } from "lucide-react";
+import { MoreVertical, Edit3, UserX, UserCheck, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
-import { nonaktifkanPasienAction } from "@/app/bidan/pasien/actions";
+import { nonaktifkanPasienAction, aktifkanPasienAction } from "@/app/bidan/pasien/actions";
 
 interface PatientMoreMenuProps {
   patientId: string;
   patientNama: string;
+  patientAktif?: boolean;
 }
 
 export function PatientMoreMenu({
   patientId,
   patientNama,
+  patientAktif = true,
 }: PatientMoreMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
+  const [isActivateOpen, setIsActivateOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
@@ -89,6 +92,12 @@ export function PatientMoreMenu({
     });
   };
 
+  const handleActivate = () => {
+    startTransition(async () => {
+      await aktifkanPasienAction(patientId);
+    });
+  };
+
   return (
     <>
       <button
@@ -130,18 +139,33 @@ export function PatientMoreMenu({
               <span>Ubah data</span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                setIsDeactivateOpen(true);
-              }}
-              role="menuitem"
-              className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-danger hover:bg-danger-bg font-medium transition-colors cursor-pointer text-left"
-            >
-              <UserX size={15} aria-hidden />
-              <span>Nonaktifkan pasien</span>
-            </button>
+            {patientAktif ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsDeactivateOpen(true);
+                }}
+                role="menuitem"
+                className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-danger hover:bg-danger-bg font-medium transition-colors cursor-pointer text-left"
+              >
+                <UserX size={15} aria-hidden />
+                <span>Nonaktifkan pasien</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsActivateOpen(true);
+                }}
+                role="menuitem"
+                className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-teal-700 hover:bg-teal-50 font-medium transition-colors cursor-pointer text-left"
+              >
+                <UserCheck size={15} aria-hidden />
+                <span>Aktifkan kembali</span>
+              </button>
+            )}
           </div>,
           document.body,
         )}
@@ -157,7 +181,7 @@ export function PatientMoreMenu({
           <div className="p-3.5 rounded-lg bg-warning-bg border border-warning/30 flex items-start gap-2.5">
             <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" aria-hidden />
             <p className="text-xs text-ink leading-relaxed">
-              Data pasien <span className="font-semibold">{patientNama}</span> dan seluruh riwayat rekam medis tidak akan dihapus, namun pasien tidak akan tampil di daftar pasien aktif.
+              Data pasien <span className="font-semibold">{patientNama}</span> dan seluruh riwayat rekam medis tidak akan dihapus, namun pasien tidak akan dapat menerima kunjungan baru sebelum diaktifkan kembali.
             </p>
           </div>
 
@@ -178,6 +202,43 @@ export function PatientMoreMenu({
               className="w-full sm:w-auto min-h-12 px-5 text-sm font-semibold rounded-xl bg-danger text-white hover:bg-danger/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-50 cursor-pointer"
             >
               {isPending ? "Memproses…" : "Ya, Nonaktifkan"}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+
+      {/* Dialog Konfirmasi Pengaktifan Kembali Pasien */}
+      <Dialog
+        isOpen={isActivateOpen}
+        onClose={() => setIsActivateOpen(false)}
+        title="Aktifkan Kembali Pasien?"
+        description="Konfirmasi pengaktifan kembali status rekam medis pasien"
+      >
+        <div className="space-y-4">
+          <div className="p-3.5 rounded-lg bg-teal-50 border border-teal-200 flex items-start gap-2.5">
+            <CheckCircle2 size={18} className="text-teal-700 shrink-0 mt-0.5" aria-hidden />
+            <p className="text-xs text-ink leading-relaxed">
+              Data pasien <span className="font-semibold">{patientNama}</span> akan kembali aktif dan dapat dicatatkan kunjungan baru.
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsActivateOpen(false)}
+              disabled={isPending}
+              className="w-full sm:w-auto"
+            >
+              Batal
+            </Button>
+            <button
+              type="button"
+              onClick={handleActivate}
+              disabled={isPending}
+              className="w-full sm:w-auto min-h-12 px-5 text-sm font-semibold rounded-xl bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 disabled:opacity-50 cursor-pointer"
+            >
+              {isPending ? "Memproses…" : "Ya, Aktifkan Kembali"}
             </button>
           </div>
         </div>

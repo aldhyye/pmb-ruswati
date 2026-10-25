@@ -98,7 +98,7 @@ export default async function DetailPasienPage({
       getPatientPregnancyHistory(id, resolvedSearchParams.hal ? Number(resolvedSearchParams.hal) : 1),
     ]);
 
-  if (!patient || !patient.aktif) {
+  if (!patient) {
     notFound();
   }
 
@@ -150,6 +150,7 @@ export default async function DetailPasienPage({
         kehamilanAktif={kehamilanAktif}
         gpa={gpaResult}
         kembali={resolvedSearchParams.kembali}
+        aktif={patient.aktif}
       />
 
       {/* Tabs Riwayat Kunjungan, Tumbuh Kembang, Riwayat Kehamilan, & Identitas */}

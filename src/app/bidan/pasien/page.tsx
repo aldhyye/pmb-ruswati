@@ -22,36 +22,33 @@ export default async function PasienListPage({
   const pageSize = UKURAN_HALAMAN_BARIS;
   const skip = (currentPage - 1) * pageSize;
 
-  // 2. Filter pencarian
+  // 2. Filter pencarian (mencakup semua pasien, aktif maupun nonaktif)
   const rmSeqNum = q ? parseSearchRm(q) : null;
   const where = q
-    ? {
-        aktif: true,
-        ...(rmSeqNum
-          ? {
-              OR: [
-                { rmSeq: rmSeqNum },
-                { nama: { contains: q, mode: "insensitive" as const } },
-                { namaOrangTua: { contains: q, mode: "insensitive" as const } },
-              ],
-            }
-          : {
-              OR: [
-                { nama: { contains: q, mode: "insensitive" as const } },
-                { namaOrangTua: { contains: q, mode: "insensitive" as const } },
-              ],
-            }),
-      }
-    : { aktif: true };
+    ? rmSeqNum
+      ? {
+          OR: [
+            { rmSeq: rmSeqNum },
+            { nama: { contains: q, mode: "insensitive" as const } },
+            { namaOrangTua: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {
+          OR: [
+            { nama: { contains: q, mode: "insensitive" as const } },
+            { namaOrangTua: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+    : {};
 
-  // 3. Eksekusi query
+  // 3. Eksekusi query (urutan: aktif dulu lalu nonaktif, lalu nama)
   const [totalCount, patients] = await Promise.all([
     prisma.patient.count({ where }),
     prisma.patient.findMany({
       where,
       skip,
       take: pageSize,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ aktif: "desc" }, { nama: "asc" }],
       select: {
         id: true,
         rmSeq: true,
@@ -60,6 +57,7 @@ export default async function PasienListPage({
         tanggalLahir: true,
         telepon: true,
         userId: true,
+        aktif: true,
       },
     }),
   ]);

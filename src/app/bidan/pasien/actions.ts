@@ -211,3 +211,21 @@ export async function nonaktifkanPasienAction(id: string): Promise<void> {
   const toastMsg = encodeURIComponent("Pasien berhasil dinonaktifkan");
   redirect(`/bidan/pasien?toast=${toastMsg}`);
 }
+
+/**
+ * Server Action: Aktifkan Kembali Pasien
+ * Wajib peran BIDAN, set aktif = true.
+ */
+export async function aktifkanPasienAction(id: string): Promise<void> {
+  // 1. Keamanan: wajib peran BIDAN
+  await requireBidan();
+
+  await prisma.patient.update({
+    where: { id },
+    data: { aktif: true },
+  });
+
+  const toastMsg = encodeURIComponent("Pasien berhasil diaktifkan kembali");
+  redirect(`/bidan/pasien/${id}?toast=${toastMsg}`);
+}
+

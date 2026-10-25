@@ -87,6 +87,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. Beranda: tidak boleh menduplikasi menu sidebar (tanpa pengulangan tautan/kartu menu yang sudah ada di navigasi utama).
 5. Tombol Filter hanya bila ada filter: perkakas daftar hanya menampilkan tombol "Filter" (dan lencana serta bottom sheet-nya) bila daftar itu punya minimal satu filter selain pencarian. Daftar tanpa filter hanya menampilkan SearchField di semua ukuran layar.
 6. Status stok sumber tunggal: daftar obat, detail obat, kartu "Stok perlu perhatian", dan panel "Perlu perhatian" di Beranda HARUS memakai satu fungsi `statusStok` yang sama dari `src/lib/stok.ts` dan berbasis stok TERSEDIA (batch belum kedaluwarsa).
+7. Daftar pasien hanya memiliki pencarian.
 
 ## Elemen menempel dan tata letak mobile
 
