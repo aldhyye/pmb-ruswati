@@ -127,7 +127,7 @@ export function petakanGalatWizard({
   semuaPasangan.forEach(({ path, message }) => {
     const medParsed = parseMedicinePath(path);
     if (medParsed) {
-      const { barisIndex } = medParsed;
+      const { barisIndex, field } = medParsed;
       if (!galatPerBarisObat[barisIndex]) {
         galatPerBarisObat[barisIndex] = [];
       }
