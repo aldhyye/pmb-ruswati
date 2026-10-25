@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root {
+  --font-ibm-plex-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
 /* ========== Token warna PMB Ruswati ========== */
 @theme inline {
   /* Latar */
@@ -41,7 +45,7 @@
 }
 
 html {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--color-paper);
   color: var(--color-ink);
   /* Angka tabular agar kolom angka rapi */
