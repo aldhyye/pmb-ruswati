@@ -60,7 +60,7 @@ export async function createGeneralVisitAction(
   const parsed = generalVisitSchema.safeParse(rawData);
   if (!parsed.success) {
     return {
-      errors: parsed.error.formErrors.formErrors,
+      errors: parsed.error.flatten().formErrors,
       fieldErrors: petakanZodKeFieldErrors(parsed.error),
     };
   }

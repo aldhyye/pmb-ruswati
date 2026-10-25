@@ -121,7 +121,7 @@ describe("Uji Pemetaan Galat Bersarang ke Baris dan Ringkasan UI", () => {
 
     const { container } = render(
       <UmumForm
-        patient={{ id: "patient-1", nama: "Ibu Aminah", noRm: "RM-001" }}
+        patient={{ id: "patient-1", nama: "Ibu Aminah", rmSeq: 1, tanggalLahir: "1995-05-15", jenisKelamin: "PEREMPUAN" }}
         activeMedicines={mockActiveMedicines}
       />,
     );
@@ -165,7 +165,7 @@ describe("Uji Pemetaan Galat Bersarang ke Baris dan Ringkasan UI", () => {
 
     const { container } = render(
       <UmumForm
-        patient={{ id: "patient-1", nama: "Ibu Aminah", noRm: "RM-001" }}
+        patient={{ id: "patient-1", nama: "Ibu Aminah", rmSeq: 1, tanggalLahir: "1995-05-15", jenisKelamin: "PEREMPUAN" }}
         activeMedicines={mockActiveMedicines}
       />,
     );

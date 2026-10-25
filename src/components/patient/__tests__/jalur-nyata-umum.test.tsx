@@ -113,7 +113,7 @@ describe("Uji Jalur Nyata Form Umum (Komponen -> Payload -> Skema Server -> Acti
   it("Kasus Otomatis: Kirim isian minimal Umum DAN 1 obat stok (satuan sama) berhasil sampai redirect sukses", async () => {
     const { container } = render(
       <UmumForm
-        patient={{ id: "patient-1", nama: "Ibu Aminah", noRm: "RM-001" }}
+        patient={{ id: "patient-1", nama: "Ibu Aminah", rmSeq: 1, tanggalLahir: "1995-05-15", jenisKelamin: "PEREMPUAN" }}
         activeMedicines={mockActiveMedicines}
       />,
     );
@@ -152,7 +152,7 @@ describe("Uji Jalur Nyata Form Umum (Komponen -> Payload -> Skema Server -> Acti
   it("Kasus Manual & Custom: 2 baris obat (manual kurangi stok + custom) berhasil disimpan", async () => {
     const { container } = render(
       <UmumForm
-        patient={{ id: "patient-1", nama: "Ibu Aminah", noRm: "RM-001" }}
+        patient={{ id: "patient-1", nama: "Ibu Aminah", rmSeq: 1, tanggalLahir: "1995-05-15", jenisKelamin: "PEREMPUAN" }}
         activeMedicines={mockActiveMedicines}
       />,
     );
