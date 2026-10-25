@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { UseFormTrigger, FieldErrors } from "react-hook-form";
 import type { AncVisitInput } from "@/lib/validation/anc";
+import { petakanGalatWizard } from "@/lib/validation/pemetaan-galat";
 
 export type AncStep = 1 | 2 | 3 | 4;
 
@@ -70,37 +71,12 @@ export function useAncSteps({
   };
 
   const handleFormError = (fieldErrors: FieldErrors<AncVisitInput>) => {
-    const step1Keys: (keyof AncVisitInput)[] = [
-      "tanggalKunjungan",
-      "hpht",
-      "sistolik",
-      "diastolik",
-      "beratBadanKg",
-      "tinggiBadanCm",
-      "lilaCm",
-      "keluhan",
-    ];
-    if (step1Keys.some((k) => k in fieldErrors)) {
-      goToStep(1);
-      return;
+    const pemetaan = petakanGalatWizard({ clientErrors: fieldErrors });
+    if (pemetaan.langkahPertama !== null) {
+      goToStep(pemetaan.langkahPertama as AncStep);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    const step2Keys: (keyof AncVisitInput)[] = [
-      "tinggiFundusCm",
-      "djj",
-      "statusTd",
-    ];
-    if (step2Keys.some((k) => k in fieldErrors)) {
-      goToStep(2);
-      return;
-    }
-
-    if ("medicines" in fieldErrors) {
-      goToStep(3);
-      return;
-    }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return {

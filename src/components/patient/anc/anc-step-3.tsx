@@ -16,6 +16,7 @@ interface AncStep3Props {
   activeMedicines?: ActiveMedicineOption[];
   frequentMedicineIds?: string[];
   stockWarnings?: Record<number, string>;
+  itemErrors?: Record<number, string[]>;
   onNext: () => void;
   onBack: () => void;
 }
@@ -26,6 +27,7 @@ export function AncStep3({
   activeMedicines = [],
   frequentMedicineIds = [],
   stockWarnings = {},
+  itemErrors = {},
   onNext,
   onBack,
 }: AncStep3Props) {
@@ -56,6 +58,7 @@ export function AncStep3({
         activeMedicines={activeMedicines}
         frequentMedicineIds={frequentMedicineIds}
         stockWarnings={stockWarnings}
+        itemErrors={itemErrors}
         title="Obat yang diberikan"
         isOptional
       />

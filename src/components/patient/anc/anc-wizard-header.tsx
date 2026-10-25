@@ -2,14 +2,15 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft, AlertCircle, WifiOff, RotateCcw, CheckCircle2 } from "lucide-react";
 
-interface AncWizardHeaderProps {
+export interface AncWizardHeaderProps {
   patientId: string;
   patientNama: string;
   step: 1 | 2 | 3 | 4;
   isOnline: boolean;
   draftRestored: boolean;
   onResetDraft: () => void;
-  allErrors: string[];
+  allErrors: Array<string | { id?: string; teks: string; langkah?: number }>;
+  onGoToStep?: (step: 1 | 2 | 3 | 4) => void;
 }
 
 export function AncWizardHeader({
@@ -20,6 +21,7 @@ export function AncWizardHeader({
   draftRestored,
   onResetDraft,
   allErrors,
+  onGoToStep,
 }: AncWizardHeaderProps) {
   return (
     <div className="space-y-6">
@@ -125,9 +127,41 @@ export function AncWizardHeader({
             <span>Mohon periksa isian formulir:</span>
           </div>
           <ul className="list-disc list-inside space-y-1 text-xs text-danger pl-1">
-            {allErrors.map((err, idx) => (
-              <li key={idx}>{err}</li>
-            ))}
+            {allErrors.map((err, idx) => {
+              const teks = typeof err === "string" ? err : err.teks;
+              const targetId = typeof err === "string" ? undefined : err.id;
+              const targetLangkah =
+                typeof err === "string" ? undefined : err.langkah;
+
+              const handleClick = () => {
+                if (targetLangkah && targetLangkah !== step && onGoToStep) {
+                  onGoToStep(targetLangkah as 1 | 2 | 3 | 4);
+                }
+                if (targetId) {
+                  setTimeout(() => {
+                    const el = document.getElementById(targetId);
+                    el?.focus();
+                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }, 50);
+                }
+              };
+
+              return (
+                <li key={idx}>
+                  {targetId || targetLangkah ? (
+                    <button
+                      type="button"
+                      onClick={handleClick}
+                      className="text-left underline hover:text-danger/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-danger"
+                    >
+                      {teks}
+                    </button>
+                  ) : (
+                    <span>{teks}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

@@ -14,7 +14,8 @@ import { UmumMedicinesSection } from "./umum-medicines-section";
 import { UmumHeader } from "./umum-header";
 import { submitGeneralVisit } from "./umum-submit-helper";
 import { generalVisitSchema } from "@/lib/validation/umum";
-import { extractAlertErrors } from "@/lib/validation/helpers";
+import { petakanGalatWizard } from "@/lib/validation/pemetaan-galat";
+import type { GeneralActionState } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import type { DaftarObatDiberikanRef } from "@/components/obat-diberikan/daftar-obat-diberikan";
 
@@ -26,7 +27,7 @@ export function UmumForm({
   const medicinesRef = useRef<DaftarObatDiberikanRef>(null);
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
-  const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const [serverState, setServerState] = useState<GeneralActionState>({});
   const maxDate = getTodayJakartaYmd();
 
   const {
@@ -84,17 +85,27 @@ export function UmumForm({
     if (medicinesRef.current && !medicinesRef.current.validateCanProceed()) {
       return;
     }
-    setServerErrors([]);
+    setServerState({});
     startTransition(async () => {
       const result = await submitGeneralVisit(patient.id, data);
-      if (result?.errors && result.errors.length > 0) {
-        setServerErrors(result.errors);
+      if (
+        result &&
+        ((result.errors && result.errors.length > 0) ||
+          (result.fieldErrors && Object.keys(result.fieldErrors).length > 0))
+      ) {
+        setServerState(result);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         clearDraft();
       }
     });
   };
+
+  const pemetaan = petakanGalatWizard({
+    clientErrors: errors,
+    serverErrors: serverState.errors,
+    serverFieldErrors: serverState.fieldErrors,
+  });
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
@@ -132,23 +143,44 @@ export function UmumForm({
         </div>
       )}
 
-      {(() => {
-        const allAlertErrors = extractAlertErrors(errors as Record<string, unknown>, serverErrors);
-        if (allAlertErrors.length === 0) return null;
-        return (
-          <div
-            role="alert"
-            className="p-3 bg-danger-bg border border-danger/30 rounded-lg text-xs text-danger space-y-1"
-          >
-            {allAlertErrors.map((err, i) => (
-              <div key={i} className="flex items-center gap-1.5">
-                <AlertCircle size={14} aria-hidden />
-                <span>{err}</span>
-              </div>
-            ))}
+      {pemetaan.daftarPesanRingkasan.length > 0 && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="p-4 rounded-sm border border-danger bg-danger-bg space-y-1.5"
+        >
+          <div className="flex items-center gap-2 text-danger font-medium text-sm">
+            <AlertCircle size={18} aria-hidden />
+            <span>Mohon periksa isian formulir:</span>
           </div>
-        );
-      })()}
+          <ul className="list-disc list-inside space-y-1 text-xs text-danger pl-1">
+            {pemetaan.daftarPesanRingkasan.map((item, idx) => {
+              const handleClick = () => {
+                if (item.id) {
+                  const el = document.getElementById(item.id);
+                  el?.focus();
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              };
+              return (
+                <li key={idx}>
+                  {item.id ? (
+                    <button
+                      type="button"
+                      onClick={handleClick}
+                      className="text-left underline hover:text-danger/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-danger"
+                    >
+                      {item.teks}
+                    </button>
+                  ) : (
+                    <span>{item.teks}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit(onSubmit, () => {
@@ -175,6 +207,7 @@ export function UmumForm({
           watch={watch}
           activeMedicines={activeMedicines}
           frequentMedicineIds={frequentMedicineIds}
+          itemErrors={pemetaan.galatPerBarisObat}
         />
 
 

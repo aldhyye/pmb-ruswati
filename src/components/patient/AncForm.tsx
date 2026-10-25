@@ -20,7 +20,8 @@ import { AncStep4 } from "./anc/anc-step-4";
 import { AncHistoryDialogModal } from "./anc/anc-history-dialog-modal";
 import { getAncDefaultValues } from "./anc/anc-default-values";
 
-import type { ActiveMedicineOption } from "@/components/obat-diberikan/types";
+import { petakanGalatWizard } from "@/lib/validation/pemetaan-galat";
+import type { AncStep } from "./anc/use-anc-steps";
 
 interface AncFormProps {
   patientId: string;
@@ -148,17 +149,26 @@ export function AncForm({
 
       if (result) {
         setServerState(result);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const pemetaanServer = petakanGalatWizard({
+          serverErrors: result.errors,
+          serverFieldErrors: result.fieldErrors,
+        });
+        if (pemetaanServer.langkahPertama !== null) {
+          goToStep(pemetaanServer.langkahPertama as AncStep);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       } else {
         clearDraft();
       }
     });
   };
 
-  const clientErrorList = Object.values(errors)
-    .map((e) => e?.message)
-    .filter(Boolean) as string[];
-  const allErrors = [...(serverState.errors || []), ...clientErrorList];
+  const pemetaan = petakanGalatWizard({
+    clientErrors: errors,
+    serverErrors: serverState.errors,
+    serverFieldErrors: serverState.fieldErrors,
+  });
 
   return (
     <div className="mx-auto space-y-6 transition-all duration-200 max-w-140">
@@ -172,7 +182,8 @@ export function AncForm({
           handleResetDraft();
           goToStep(1);
         }}
-        allErrors={allErrors}
+        allErrors={pemetaan.daftarPesanRingkasan}
+        onGoToStep={(s) => goToStep(s)}
       />
 
       <form onSubmit={handleSubmit(onSubmit, handleFormError)} noValidate className="space-y-6 scroll-pb-28 pb-4">
@@ -224,6 +235,7 @@ export function AncForm({
             activeMedicines={activeMedicines}
             frequentMedicineIds={frequentMedicineIds}
             stockWarnings={stockWarnings}
+            itemErrors={pemetaan.galatPerBarisObat}
             onNext={handleNextStep3}
             onBack={() => goToStep(2)}
           />

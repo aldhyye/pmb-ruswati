@@ -21,6 +21,7 @@ export interface DaftarObatDiberikanProps {
   activeMedicines: ActiveMedicineOption[];
   frequentMedicineIds?: string[];
   stockWarnings?: Record<number, string>;
+  itemErrors?: Record<number, string[]>;
   title?: string;
   subtitle?: string;
   isOptional?: boolean;
@@ -36,6 +37,7 @@ export const DaftarObatDiberikan = forwardRef<
     activeMedicines,
     frequentMedicineIds = [],
     stockWarnings = {},
+    itemErrors = {},
     title = "Obat yang diberikan",
     subtitle,
     isOptional = false,
@@ -160,6 +162,7 @@ export const DaftarObatDiberikan = forwardRef<
                 activeMedicines={activeMedicines}
                 duplicateError={duplicateMap[idx]}
                 stockWarning={stockWarnings[idx]}
+                itemErrors={itemErrors?.[idx]}
                 onEdit={handleDesktopEdit}
                 onRemove={handleRemove}
               />
@@ -184,6 +187,7 @@ export const DaftarObatDiberikan = forwardRef<
                 activeMedicines={activeMedicines}
                 duplicateError={duplicateMap[idx]}
                 stockWarning={stockWarnings[idx]}
+                itemErrors={itemErrors?.[idx]}
                 onEdit={handleMobileEdit}
                 onRemove={handleRemove}
               />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, AlertCircle } from "lucide-react";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 interface BarisObatRampingProps {
@@ -9,6 +9,7 @@ interface BarisObatRampingProps {
   activeMedicines: ActiveMedicineOption[];
   duplicateError?: string;
   stockWarning?: string;
+  itemErrors?: string[];
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
 }
@@ -19,6 +20,7 @@ export function BarisObatRamping({
   activeMedicines,
   duplicateError,
   stockWarning,
+  itemErrors,
   onEdit,
   onRemove,
 }: BarisObatRampingProps) {
@@ -39,7 +41,11 @@ export function BarisObatRamping({
   }
 
   return (
-    <div className="min-h-14 py-2 px-1 border-b border-line last:border-b-0 flex flex-col justify-center gap-0.5">
+    <div
+      id={`baris-obat-${index}`}
+      tabIndex={-1}
+      className="min-h-14 py-2 px-1 border-b border-line last:border-b-0 flex flex-col justify-center gap-0.5 focus:outline-none focus:ring-1 focus:ring-teal-700 rounded"
+    >
       {/* Baris 1: Nama obat tebal di kiri, jumlah di kanan, tombol aksi di ujung kanan */}
       <div className="flex items-center justify-between gap-3">
         <span className="font-semibold text-sm text-ink truncate">
@@ -90,6 +96,13 @@ export function BarisObatRamping({
           </span>
         )}
       </div>
+
+      {itemErrors && itemErrors.length > 0 && (
+        <div role="alert" className="text-xs text-danger font-medium flex items-center gap-1.5 pt-0.5">
+          <AlertCircle size={13} aria-hidden />
+          <span>{itemErrors.join(". ")}</span>
+        </div>
+      )}
     </div>
   );
 }

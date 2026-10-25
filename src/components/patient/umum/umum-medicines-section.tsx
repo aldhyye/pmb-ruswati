@@ -20,6 +20,7 @@ interface UmumMedicinesSectionProps {
   watch: UseFormWatch<GeneralVisitInput>;
   activeMedicines: ActiveMedicineOption[];
   frequentMedicineIds?: string[];
+  itemErrors?: Record<number, string[]>;
 }
 
 export const UmumMedicinesSection = forwardRef<
@@ -32,6 +33,7 @@ export const UmumMedicinesSection = forwardRef<
     watch,
     activeMedicines,
     frequentMedicineIds = [],
+    itemErrors = {},
   }: UmumMedicinesSectionProps,
   ref,
 ) {
@@ -52,6 +54,7 @@ export const UmumMedicinesSection = forwardRef<
       }}
       activeMedicines={activeMedicines}
       frequentMedicineIds={frequentMedicineIds}
+      itemErrors={itemErrors}
       title="Obat yang diberikan"
       isOptional
     />
