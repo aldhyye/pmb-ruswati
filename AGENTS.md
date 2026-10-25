@@ -101,13 +101,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 1. **Satu jalur simpan obat**: Semua jenis kunjungan yang memberikan obat (ANC, Umum, dsb.) HARUS memakai fungsi tunggal `simpanObatDiberikan(tx, recordId, baris)` di `src/lib/queries/obat-diberikan.ts`. Dilarang menduplikasi logika pemisahan stok/obat lain, validasi FEFO, pengurangan stok, atau pencatatan riwayat. Uji vitest penjaga regresi wajib ada dan lulus.
 2. **Revalidasi cache stok wajib**: Setiap aksi server (Server Action) yang mengubah jumlah stok atau batch obat HARUS memanggil `revalidatePath` untuk `/bidan`, `/bidan/obat`, `/bidan/obat/[id]`, dan halaman kartu stok/pergerakan terkait agar UI selalu sinkron tanpa data basi.
+3. **Larangan satuan tertulis tetap**: Dilarang menuliskan satuan obat secara tetap (hardcoded) seperti "tablet", "dosis", atau satuan bawaan lainnya di kode tampilan maupun pemrosesan obat. Satuan obat dari inventaris stok selalu mengikuti data obat (`medicine.satuan`, berupa teks baca-saja, bukan isian); sedangkan untuk "obat lain" (tanpa stok), satuan adalah isian teks bebas yang wajib diketik oleh pengguna (maksimal 20 karakter).
 
 ## Integritas data dan penanganan galat
 
 1. **Penanganan constraint unik lewat petaGalatPrisma**: Semua penangkapan galat Prisma (khususnya P2002 Unique Constraint Violation seperti nama obat, nomor RM, email profil, userId) di seluruh Server Action WAJIB dipetakan lewat `petaGalatPrisma` (`src/lib/galat-prisma.ts`) menjadi pesan berbahasa Indonesia yang jelas dan ramah pengguna. Tidak boleh ada pesan error 500 mentah ke pengguna.
 2. **Data dinonaktifkan harus dapat ditemukan dan diaktifkan kembali**: Data yang disembunyikan karena status nonaktif (seperti obat nonaktif atau pasien nonaktif) HARUS selalu memiliki jalur untuk ditemukan (mis. filter status) dan diaktifkan kembali. Deteksi duplikat pada formulir pendaftaran/penambahan baru harus mencakup data nonaktif dan menawarkan aksi "Aktifkan kembali" alih-alih menolak tanpa jalan keluar atau membuat entri duplikat.
 3. **Ketahanan koneksi database**: Galat koneksi database (Prisma P1001, P1002, P1008, P1017, ECONNREFUSED, ETIMEDOUT, ENOTFOUND) dideteksi via `adalahGalatKoneksiDb` (`src/lib/galat-db.ts`) dan ditampilkan sebagai pesan ramah "Database tidak dapat dijangkau. Periksa koneksi internet lalu coba lagi." dengan tombol "Coba lagi". Catatan log hanya memuat kode error tanpa data medis/pasien.
+4. **Kueri mentah hanya lewat Prisma.sql terparameter**: Pemanggilan kueri SQL mentah (`$queryRaw`) DILARANG menyusun string query dari masukan pengguna secara langsung. Semua kondisi dan parameter WAJIB dibungkus dengan `Prisma.sql` terparameter dan potongan kondisi statis yang dipetakan secara ketat (mis. lewat switch-case).
+
+## Kategori umur pasien
+
+1. **Sumber tunggal kategori umur**: Seluruh kategori umur pasien dan definisinya (balita: kurang dari 5 tahun; anak: 5 sampai kurang dari 12; remaja: 12 sampai kurang dari 18; dewasa: 18 sampai kurang dari 60; lansia: 60 ke atas) HARUS berada di satu berkas `src/lib/kategori-umur.ts` dan dipakai ulang di seluruh komponen filter register kunjungan maupun laporan mendatang.
 
 ## Pola formulir dan wizard
 
 1. **Langkah wizard maksimal ringan**: Satu tugas per langkah form wizard (mis. Langkah 1 Pemeriksaan fisik, Langkah 2 Kandungan/Kehamilan, Langkah 3 Obat yang diberikan, Langkah 4 Tinjauan ringkas). Dilarang menggabungkan tugas berbeda dalam satu langkah yang membebani kognisi pengguna.
+2. **Langkah wizard daftar-isian memakai container query dan satu grid bersama**: Pada langkah formulir atau wizard yang memuat penyusun dan daftar baris (seperti "Obat yang diberikan"), wadah wajib memakai container query (`@container`) dan satu grid bersama untuk baris judul kolom, baris penyusun, dan daftar baris agar seluruh kolom sejajar vertikal. Wadah konten pada langkah tersebut diperluas di desktop hingga batas maksimal yang proporsional (mis. 880px) tanpa mengubah lebar langkah formulir lainnya.
