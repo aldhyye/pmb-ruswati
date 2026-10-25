@@ -45,9 +45,11 @@ export async function buatBooking(
       hariBuka: "1,2,3,4,5,6",
       maksHariBooking: 14,
     };
-    const closure = await tx.clinicClosure.findUnique({
-      where: { tanggal: dTanggal },
-    });
+    const closure = tx.clinicClosure?.findUnique
+      ? await tx.clinicClosure.findUnique({
+          where: { tanggal: dTanggal },
+        })
+      : null;
 
     // 3. Hitung jumlah janji temu aktif pada tanggal tersebut
     const terisi = await tx.appointment.count({

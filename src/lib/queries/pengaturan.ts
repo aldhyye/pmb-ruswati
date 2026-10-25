@@ -19,9 +19,11 @@ export const DEFAULT_CLINIC_SETTING: ClinicSettingData = {
  * Mengambil pengaturan klinik dari database atau mengembalikan default jika belum ada.
  */
 export async function getClinicSetting(): Promise<ClinicSettingData> {
-  const setting = await prisma.clinicSetting.findFirst({
-    where: { id: 1 },
-  });
+  const setting = prisma.clinicSetting?.findFirst
+    ? await prisma.clinicSetting.findFirst({
+        where: { id: 1 },
+      })
+    : null;
   if (!setting) {
     return DEFAULT_CLINIC_SETTING;
   }
@@ -57,6 +59,10 @@ export async function getClinicClosures(options?: {
   const page = Math.max(1, options?.page || 1);
   const limit = Math.max(1, options?.limit || 5);
   const skip = (page - 1) * limit;
+
+  if (!prisma.clinicClosure?.count || !prisma.clinicClosure?.findMany) {
+    return { items: [], total: 0, page: 1, totalPages: 1 };
+  }
 
   const todayStr = getTodayJakartaYmd();
   const dToday = parsePureUtcDate(todayStr);

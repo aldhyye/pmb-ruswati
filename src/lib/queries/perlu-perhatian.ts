@@ -52,15 +52,19 @@ export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> 
           },
         },
       }),
-      prisma.appointment.count({
-        where: { status: "MENUNGGU" },
-      }),
-      prisma.profile.count({
-        where: {
-          role: "PASIEN",
-          patient: null,
-        },
-      }),
+      prisma.appointment?.count
+        ? prisma.appointment.count({
+            where: { status: "MENUNGGU" },
+          })
+        : Promise.resolve(0),
+      prisma.profile?.count
+        ? prisma.profile.count({
+            where: {
+              role: "PASIEN",
+              patient: null,
+            },
+          })
+        : Promise.resolve(0),
     ]);
 
   const items: PerluPerhatianItem[] = [];

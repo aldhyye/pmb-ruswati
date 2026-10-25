@@ -68,7 +68,9 @@ export async function getJadwalJanji(options?: {
   const [setting, closure, terisiCount, menungguCount, total, items] =
     await Promise.all([
       getClinicSetting(),
-      prisma.clinicClosure.findUnique({ where: { tanggal: dTanggal } }),
+      prisma.clinicClosure?.findUnique
+        ? prisma.clinicClosure.findUnique({ where: { tanggal: dTanggal } })
+        : Promise.resolve(null),
       prisma.appointment.count({
         where: {
           tanggal: dTanggal,
