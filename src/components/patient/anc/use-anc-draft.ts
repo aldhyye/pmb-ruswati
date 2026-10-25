@@ -7,8 +7,9 @@ import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import type { StatusTdCode } from "@/lib/td";
 import { useIsDraftRestored, dismissDraft } from "@/lib/draft";
+import type { ActiveMedicineOption, PrescribedMedicineItem } from "@/components/obat-diberikan/types";
 
-export const DRAFT_VERSION = 3;
+export const DRAFT_VERSION = 4;
 
 interface UseAncDraftProps {
   patientId: string;
@@ -18,6 +19,7 @@ interface UseAncDraftProps {
   initialStatusTd?: StatusTdCode;
   formValues: Partial<AncVisitInput>;
   reset: UseFormReset<AncVisitInput>;
+  activeMedicines?: ActiveMedicineOption[];
 }
 
 export function useAncDraft({
@@ -28,6 +30,7 @@ export function useAncDraft({
   initialStatusTd,
   formValues,
   reset,
+  activeMedicines = [],
 }: UseAncDraftProps) {
   const draftKey = `pmb_anc_draft_${patientId}`;
 
@@ -70,6 +73,39 @@ export function useAncDraft({
   });
 
   const [riwayatError, setRiwayatError] = useState<string | null>(null);
+  const [stockWarnings, setStockWarnings] = useState<Record<number, string>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
+      if (!saved) return {};
+      const parsed = JSON.parse(saved);
+      if (
+        parsed?.version === DRAFT_VERSION &&
+        parsed?.formValues &&
+        Array.isArray(parsed.formValues.medicines)
+      ) {
+        const warnings: Record<number, string> = {};
+        parsed.formValues.medicines.forEach(
+          (med: PrescribedMedicineItem, idx: number) => {
+            if (med.medicineId) {
+              const found = activeMedicines.find((m) => m.id === med.medicineId);
+              if (!found) {
+                warnings[idx] = `Obat "${med.namaObat}" sudah tidak aktif atau tidak ada di stok.`;
+              } else if (found.stokTersedia <= 0) {
+                warnings[idx] = `Stok "${found.nama}" habis (tersedia: 0 ${found.satuan}).`;
+              } else if (Number(med.jumlahKeluar || 1) > found.stokTersedia) {
+                warnings[idx] = `Stok "${found.nama}" tidak cukup (diminta: ${med.jumlahKeluar}, tersedia: ${found.stokTersedia} ${found.satuan}).`;
+              }
+            }
+          },
+        );
+        return warnings;
+      }
+    } catch {
+      // ignore
+    }
+    return {};
+  });
   const draftRestored = useIsDraftRestored(draftKey, DRAFT_VERSION);
 
   // Pulihkan data draf ke form saat komponen mount dengan pengecekan nomor versi
@@ -95,6 +131,7 @@ export function useAncDraft({
       dismissDraft(draftKey);
     }
   }, [draftKey, reset]);
+
 
   // Simpan draf otomatis berversi ke localStorage per pasien
   useEffect(() => {
@@ -129,10 +166,12 @@ export function useAncDraft({
       hpht: lastHpht || "",
       tindakan: "",
       catatan: "",
+      medicines: [],
     });
     setDraftHistories([]);
     setRiwayatPilihan(savedHistories.length > 0 ? "ADA_RIWAYAT" : "");
     setRiwayatError(null);
+    setStockWarnings({});
   };
 
   const clearDraft = () => {
@@ -151,5 +190,6 @@ export function useAncDraft({
     draftRestored,
     handleResetDraft,
     clearDraft,
+    stockWarnings,
   };
 }

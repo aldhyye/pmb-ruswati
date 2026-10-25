@@ -19,6 +19,8 @@ import { AncStep3 } from "./anc/anc-step-3";
 import { AncHistoryDialogModal } from "./anc/anc-history-dialog-modal";
 import { getAncDefaultValues } from "./anc/anc-default-values";
 
+import type { ActiveMedicineOption } from "@/components/obat-diberikan/types";
+
 interface AncFormProps {
   patientId: string;
   patientNama: string;
@@ -29,6 +31,8 @@ interface AncFormProps {
   lastStatusTd?: StatusTdCode | string | null;
   initialPregnancyHistories?: PregnancyHistoryRecordItem[];
   isFirstAnc?: boolean;
+  activeMedicines?: ActiveMedicineOption[];
+  frequentMedicineIds?: string[];
 }
 
 export function AncForm({
@@ -40,7 +44,10 @@ export function AncForm({
   lastStatusTd,
   initialPregnancyHistories = [],
   isFirstAnc = false,
+  activeMedicines = [],
+  frequentMedicineIds = [],
 }: AncFormProps) {
+
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<AncActionState>({});
@@ -79,6 +86,7 @@ export function AncForm({
     draftRestored,
     handleResetDraft,
     clearDraft,
+    stockWarnings,
   } = useAncDraft({
     patientId,
     initialPregnancyHistories,
@@ -87,7 +95,9 @@ export function AncForm({
     initialStatusTd,
     formValues,
     reset,
+    activeMedicines,
   });
+
 
   const {
     activeHistories,
@@ -234,6 +244,7 @@ export function AncForm({
         {step === 3 && (
           <AncStep3
             register={register}
+            setValue={setValue}
             formValues={formValues}
             calculatedResults={calculatedResults}
             liveImt={liveImt}
@@ -244,10 +255,14 @@ export function AncForm({
             gpaResult={gpaResult}
             activeHistories={activeHistories}
             isPending={isPending}
+            activeMedicines={activeMedicines}
+            frequentMedicineIds={frequentMedicineIds}
+            stockWarnings={stockWarnings}
             onGoToStep={(s) => goToStep(s)}
             onBack={() => goToStep(2)}
           />
         )}
+
       </form>
 
       <AncHistoryDialogModal

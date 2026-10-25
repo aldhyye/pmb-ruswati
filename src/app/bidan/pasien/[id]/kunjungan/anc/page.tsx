@@ -3,6 +3,8 @@ import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatUtcToYmd } from "@/lib/pregnancy";
 import { bolehAnc } from "@/lib/kelayakan";
+import { getActiveMedicinesForPrescription } from "@/lib/queries/obat";
+import { getFrequentMedicineIds } from "@/lib/queries/obat-sering";
 import { AncForm } from "@/components/patient/AncForm";
 
 export const metadata = { title: "Pemeriksaan Kehamilan (ANC)" };
@@ -40,8 +42,14 @@ export default async function AncPage({ params }: PageProps) {
     notFound();
   }
 
-  // Ambil riwayat kehamilan, ANC terakhir, dan cek apakah ini kunjungan ANC pertama
-  const [lastAnc, pregnancyHistories, ancCount] = await Promise.all([
+  // Ambil riwayat kehamilan, ANC terakhir, hitungan kunjungan, serta daftar obat aktif dan sering dipakai
+  const [
+    lastAnc,
+    pregnancyHistories,
+    ancCount,
+    activeMedicines,
+    frequentMedicineIds,
+  ] = await Promise.all([
     prisma.ancRecord.findFirst({
       where: {
         record: {
@@ -70,6 +78,8 @@ export default async function AncPage({ params }: PageProps) {
         jenis: "ANC",
       },
     }),
+    getActiveMedicinesForPrescription(),
+    getFrequentMedicineIds(5),
   ]);
 
   const isFirstAnc = ancCount === 0;
@@ -92,6 +102,8 @@ export default async function AncPage({ params }: PageProps) {
         lastTb={lastTb}
         lastStatusTd={lastStatusTd}
         isFirstAnc={isFirstAnc}
+        activeMedicines={activeMedicines}
+        frequentMedicineIds={frequentMedicineIds}
         initialPregnancyHistories={pregnancyHistories.map((h) => ({
           id: h.id,
           patientId: h.patientId,
@@ -108,4 +120,3 @@ export default async function AncPage({ params }: PageProps) {
     </div>
   );
 }
-

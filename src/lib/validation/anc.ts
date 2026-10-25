@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { optionalEnum } from "./helpers";
+import { prescribedMedicinesListSchema } from "./obat-diberikan";
 
 export const ancVisitSchema = z
   .object({
@@ -78,7 +79,9 @@ export const ancVisitSchema = z
       }, "Format HPHT tidak valid."),
     tindakan: z.string().trim().max(1000, "Tindakan maksimal 1000 karakter.").optional(),
     catatan: z.string().trim().max(1000, "Catatan bidan maksimal 1000 karakter.").optional(),
+    medicines: prescribedMedicinesListSchema.default([]),
   })
+
   .refine(
     (data) => {
       const sis = Number(data.sistolik);

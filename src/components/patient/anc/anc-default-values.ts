@@ -21,5 +21,7 @@ export function getAncDefaultValues(
     hpht: lastHpht || "",
     tindakan: "",
     catatan: "",
+    medicines: [],
   };
 }
+

@@ -36,6 +36,10 @@ export async function submitAncVisit({
   if (data.tindakan) formData.set("tindakan", data.tindakan);
   if (data.catatan) formData.set("catatan", data.catatan);
 
+  if (data.medicines && data.medicines.length > 0) {
+    formData.set("medicinesJson", JSON.stringify(data.medicines));
+  }
+
   if (isFirstAnc) {
     formData.set("riwayatPilihan", riwayatPilihan);
     if (draftHistories.length > 0) {
