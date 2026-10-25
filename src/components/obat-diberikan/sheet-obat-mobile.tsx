@@ -34,6 +34,7 @@ export function SheetObatMobile({
   const [customNama, setCustomNama] = useState("");
   const [isCustom, setIsCustom] = useState(false);
   const [jumlah, setJumlah] = useState("1");
+  const [satuanCustom, setSatuanCustom] = useState("");
   const [aturanPakai, setAturanPakai] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -51,6 +52,7 @@ export function SheetObatMobile({
           setSelectedMed(found || null);
           setCustomNama("");
           setIsCustom(false);
+          setSatuanCustom("");
           setJumlah(
             initialItem.jumlahKeluar
               ? String(initialItem.jumlahKeluar)
@@ -60,13 +62,15 @@ export function SheetObatMobile({
           setSelectedMed(null);
           setCustomNama(initialItem.namaObat);
           setIsCustom(true);
-          setJumlah(initialItem.jumlah || "1");
+          setSatuanCustom(initialItem.satuan || "");
+          setJumlah(initialItem.jumlah?.split(/\s+/)[0] || "1");
         }
         setAturanPakai(initialItem.aturanPakai || "");
       } else {
         setSelectedMed(null);
         setCustomNama("");
         setIsCustom(false);
+        setSatuanCustom("");
         setJumlah("1");
         setAturanPakai("");
       }
@@ -100,6 +104,7 @@ export function SheetObatMobile({
     setSelectedMed(med);
     setCustomNama("");
     setIsCustom(false);
+    setSatuanCustom("");
     setQuery("");
     setErrorMsg(null);
     if (!jumlah || jumlah === "0") setJumlah("1");
@@ -110,6 +115,7 @@ export function SheetObatMobile({
     setSelectedMed(null);
     setCustomNama(query.trim());
     setIsCustom(true);
+    setSatuanCustom("");
     setErrorMsg(null);
   };
 
@@ -119,6 +125,7 @@ export function SheetObatMobile({
       selectedMed,
       customNama,
       jumlah,
+      satuan: isCustom ? satuanCustom : selectedMed?.satuan,
       aturanPakai,
       existingItems,
       editingIndex,
@@ -223,11 +230,24 @@ export function SheetObatMobile({
                   value={jumlah}
                   onChange={(e) => setJumlah(e.target.value)}
                   placeholder="Jumlah"
-                  className="w-28 h-12 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                  aria-label="Jumlah obat"
+                  className="w-24 h-12 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0"
                 />
-                <span className="text-xs text-ink-2 font-medium">
-                  {selectedMed ? selectedMed.satuan : isCustom ? "dosis" : ""}
-                </span>
+                {selectedMed ? (
+                  <span className="text-xs text-ink-2 font-medium truncate">
+                    {selectedMed.satuan}
+                  </span>
+                ) : isCustom ? (
+                  <input
+                    type="text"
+                    value={satuanCustom}
+                    onChange={(e) => setSatuanCustom(e.target.value)}
+                    placeholder="Satuan (mis. tube, ml)"
+                    maxLength={20}
+                    aria-label="Satuan obat"
+                    className="flex-1 h-12 px-3 bg-card border border-line rounded-lg text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                  />
+                ) : null}
               </div>
             </div>
 

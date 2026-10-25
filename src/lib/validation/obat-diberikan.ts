@@ -14,6 +14,12 @@ export const prescribedMedicineItemSchema = z
       .min(1, "Jumlah minimal 1")
       .optional()
       .nullable(),
+    satuan: z
+      .string()
+      .trim()
+      .max(20, "Satuan maksimal 20 karakter")
+      .optional()
+      .nullable(),
     jumlah: z.string().trim().optional().nullable(),
     aturanPakai: z.string().trim().optional().nullable(),
   })
@@ -24,6 +30,34 @@ export const prescribedMedicineItemSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["jumlahKeluar"],
+          message: "Jumlah obat wajib diisi",
+        });
+      }
+    } else {
+      // Obat lain (tanpa stok): Satuan wajib (maks 20 karakter)
+      const satuan = data.satuan?.trim();
+      const jumlahStr = data.jumlah?.trim() || "";
+
+      let hasUnit = Boolean(satuan);
+      if (!hasUnit && jumlahStr) {
+        const parts = jumlahStr.split(/\s+/);
+        if (parts.length >= 2 && parts[parts.length - 1].length > 0) {
+          hasUnit = true;
+        }
+      }
+
+      if (!hasUnit) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["satuan"],
+          message: "Satuan wajib diisi untuk obat lain",
+        });
+      }
+
+      if (!jumlahStr && !satuan) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["jumlah"],
           message: "Jumlah obat wajib diisi",
         });
       }

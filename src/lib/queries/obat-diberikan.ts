@@ -97,13 +97,23 @@ export async function simpanObatDiberikan(
     } else {
       // Obat lain (tidak mengurangi stok)
       const namaObat = m.namaObat.trim();
+      let jumlahText = m.jumlah?.trim() || null;
+      if (m.satuan?.trim()) {
+        const sat = m.satuan.trim();
+        if (jumlahText && !jumlahText.endsWith(sat)) {
+          jumlahText = `${jumlahText} ${sat}`.trim();
+        } else if (!jumlahText) {
+          jumlahText = sat;
+        }
+      }
+
       const recMed = await tx.recordMedicine.create({
         data: {
           recordId,
           medicineId: null,
           jumlahKeluar: null,
           namaObat,
-          jumlah: m.jumlah?.trim() || null,
+          jumlah: jumlahText,
           aturanPakai: m.aturanPakai?.trim() || null,
         },
         select: { id: true },
@@ -113,7 +123,8 @@ export async function simpanObatDiberikan(
         recordMedicineId: recMed.id,
         medicineId: null,
         namaObat,
-        jumlah: m.jumlah?.trim() || "-",
+        jumlah: jumlahText || "-",
+        satuan: m.satuan?.trim(),
         jumlahKeluar: null,
         isFromStock: false,
       });

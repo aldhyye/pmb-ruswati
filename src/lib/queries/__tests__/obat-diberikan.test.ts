@@ -173,6 +173,65 @@ describe("simpanObatDiberikan", () => {
     expect(stokQueries.keluarkanStok).not.toHaveBeenCalled();
   });
 
+  it("mendukung obat dari stok dengan satuan botol/ml dan obat lain berformat '{jumlah} {satuan}'", async () => {
+    const mockTx = {
+      medicine: {
+        findUnique: vi.fn().mockImplementation(({ where }) => {
+          if (where.id === "med-botol") {
+            return Promise.resolve({
+              id: "med-botol",
+              nama: "Sirup OBH",
+              satuan: "botol",
+              aktif: true,
+              batches: [{ id: "b-1", jumlahSisa: 20 }],
+            });
+          }
+          if (where.id === "med-ml") {
+            return Promise.resolve({
+              id: "med-ml",
+              nama: "Alkohol 70%",
+              satuan: "ml",
+              aktif: true,
+              batches: [{ id: "b-2", jumlahSisa: 500 }],
+            });
+          }
+          return Promise.resolve(null);
+        }),
+      },
+      recordMedicine: {
+        create: vi.fn().mockResolvedValue({ id: "rm-test" }),
+      },
+    } as unknown as MockTx;
+
+    const result = await simpanObatDiberikan(mockTx, mockRecordId, [
+      {
+        medicineId: "med-botol",
+        namaObat: "Sirup OBH",
+        jumlahKeluar: 2,
+        satuan: "botol",
+      },
+      {
+        medicineId: "med-ml",
+        namaObat: "Alkohol 70%",
+        jumlahKeluar: 150,
+        satuan: "ml",
+      },
+      {
+        medicineId: null,
+        namaObat: "Salep Kloramfenikol",
+        jumlah: "1",
+        satuan: "tube",
+      },
+    ]);
+
+    expect(result.items[0].jumlah).toBe("2 botol");
+    expect(result.items[0].satuan).toBe("botol");
+    expect(result.items[1].jumlah).toBe("150 ml");
+    expect(result.items[1].satuan).toBe("ml");
+    expect(result.items[2].jumlah).toBe("1 tube");
+    expect(result.items[2].satuan).toBe("tube");
+  });
+
   it("penjaga regresi: kedua aksi (ANC dan Umum) memakai simpanObatDiberikan", () => {
     const ancSavePath = path.resolve(
       __dirname,
