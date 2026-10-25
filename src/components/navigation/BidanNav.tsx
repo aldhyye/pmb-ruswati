@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { isFormOrWizardPath } from "./bidan-nav-utils";
+
 interface NavItem {
   label: string;
   href: string;
@@ -66,6 +68,10 @@ export function BidanNav({ mode }: BidanNavProps) {
   };
 
   if (mode === "mobile") {
+    if (isFormOrWizardPath(pathname)) {
+      return null;
+    }
+
     return (
       <nav
         aria-label="Navigasi bawah mobile"

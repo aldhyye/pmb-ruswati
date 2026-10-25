@@ -189,7 +189,7 @@ export function AncForm({
         allErrors={allErrors}
       />
 
-      <form onSubmit={handleSubmit(onSubmit, onFormError)} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit, onFormError)} noValidate className="space-y-6 scroll-pb-28 pb-4">
         {step === 1 && (
           <AncStep1
             register={register}

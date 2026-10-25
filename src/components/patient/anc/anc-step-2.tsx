@@ -162,7 +162,7 @@ export function AncStep2({
       />
 
       {/* Tombol Navigasi Langkah 2: menempel di bawah layar pada HP */}
-      <div className="sticky bottom-0 bg-card border-t border-line -mx-5 -mb-5 sm:static sm:mx-0 sm:mb-0 sm:border-0 p-4 sm:p-0 sm:pt-6 sm:border-t sm:border-line flex items-center justify-between z-10">
+      <div className="sticky bottom-0 bg-card border-t border-line -mx-5 -mb-5 sm:static sm:mx-0 sm:mb-0 sm:border-0 p-4 sm:p-0 sm:pt-6 sm:border-t sm:border-line pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-0 flex items-center justify-between z-10">
         <Button
           type="button"
           variant="ghost"

@@ -163,7 +163,7 @@ export function PatientForm({
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-5"
+        className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-5 scroll-pb-28 pb-4"
       >
         <PatientFormFields
           register={register}
@@ -172,8 +172,8 @@ export function PatientForm({
           isUnderFive={isUnderFive}
         />
 
-        {/* Tombol Simpan (Menempel di Bawah pada Mobile) */}
-        <div className="pt-4 border-t border-line sticky bottom-16 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0">
+        {/* Tombol Simpan (Menempel di Bawah pada Mobile di dalam kontainer form) */}
+        <div className="pt-4 border-t border-line sticky bottom-0 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-0 z-10">
           <Button
             id="patient-submit"
             type="submit"

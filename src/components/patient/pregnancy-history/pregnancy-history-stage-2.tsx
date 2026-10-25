@@ -45,7 +45,7 @@ export function PregnancyHistoryStage2({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="overflow-y-auto p-5 space-y-4 text-sm"
+      className="overflow-y-auto p-5 space-y-4 text-sm scroll-pb-24"
     >
       {/* Indikator Hasil Terpilih & Tautan Ganti Hasil */}
       <div className="p-3 rounded-md bg-sunken border border-line flex items-center justify-between gap-3 text-xs">
@@ -147,7 +147,7 @@ export function PregnancyHistoryStage2({
       </div>
 
       {/* Tombol Aksi */}
-      <div className="pt-3 border-t border-line flex items-center justify-end gap-3 sticky bottom-0 bg-card -mx-5 px-5 py-3">
+      <div className="pt-3 border-t border-line flex items-center justify-end gap-3 sticky bottom-0 bg-card -mx-5 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-10">
         <Button
           type="button"
           variant="secondary"

@@ -66,12 +66,12 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
 
   return (
     <div className={`space-y-4 ${className}`}>
-      {/* Tab List */}
+      {/* Tab List: menempel di HP di bawah topbar (total <= 112px), statis di desktop */}
       <div
         ref={tabListRef}
         role="tablist"
         aria-orientation="horizontal"
-        className="flex items-center gap-1 border-b border-line"
+        className="sticky top-[49px] sm:static z-20 bg-card -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1 border-b border-line overflow-x-auto scrollbar-none py-0.5"
       >
         {items.map((tab, idx) => {
           const isSelected = tab.id === activeId;

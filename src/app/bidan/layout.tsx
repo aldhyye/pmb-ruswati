@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { requireBidan } from "@/lib/auth";
 import { BidanNav } from "@/components/navigation/BidanNav";
+import { BidanContentWrapper } from "@/components/navigation/BidanContentWrapper";
 import { LogoutButton } from "@/components/navigation/LogoutButton";
 import { keluarAction } from "./actions";
 import { UserCheck } from "lucide-react";
@@ -81,13 +82,7 @@ export default async function BidanLayout({
       </aside>
 
       {/* Area Konten Utama */}
-      <main
-        id="konten-utama"
-        tabIndex={-1}
-        className="flex-1 min-w-0 pb-20 lg:pb-8 focus:outline-none"
-      >
-        {children}
-      </main>
+      <BidanContentWrapper>{children}</BidanContentWrapper>
 
       {/* Navigasi Bar Bawah Mobile */}
       <BidanNav mode="mobile" />
