@@ -11,6 +11,7 @@ export interface PemilihObatProps {
   frequentMedicineIds?: string[];
   placeholder?: string;
   disabled?: boolean;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
   onSelectMedicine: (medicine: ActiveMedicineOption) => void;
   onConvertToCustom: (namaObat: string) => void;
 }

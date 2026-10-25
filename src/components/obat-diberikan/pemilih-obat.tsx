@@ -16,6 +16,7 @@ export function PemilihObat({
   frequentMedicineIds = [],
   placeholder = "Ketik atau pilih obat...",
   disabled = false,
+  inputRef: externalInputRef,
   onSelectMedicine,
   onConvertToCustom,
 }: PemilihObatProps) {
@@ -29,7 +30,8 @@ export function PemilihObat({
   const [isMobile, setIsMobile] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const internalInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = externalInputRef || internalInputRef;
 
   // Deteksi ukuran layar HP (< 640px)
   useEffect(() => {

@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Pill, Plus } from "lucide-react";
-import { BarisObatDiberikan } from "./baris-obat-diberikan";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { PenyusunObatDesktop } from "./penyusun-obat-desktop";
+import { BarisObatRamping } from "./baris-obat-ramping";
+import { SheetObatMobile } from "./sheet-obat-mobile";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 export interface DaftarObatDiberikanProps {
@@ -24,7 +27,9 @@ export function DaftarObatDiberikan({
   title = "Obat yang diberikan (jika ada)",
   subtitle = "Pemberian obat dari inventaris stok klinik atau obat lain.",
 }: DaftarObatDiberikanProps) {
-  const [newlyAddedIndex, setNewlyAddedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+  const [mobileEditingIndex, setMobileEditingIndex] = useState<number | null>(null);
 
   // Deteksi duplikasi ID obat dari stok di sisi klien
   const duplicateMap = useMemo(() => {
@@ -45,149 +50,129 @@ export function DaftarObatDiberikan({
     return map;
   }, [items]);
 
-  const handleAddFromStock = () => {
-    const nextIdx = items.length;
-    setNewlyAddedIndex(nextIdx);
-    onChange([
-      ...items,
-      {
-        medicineId: "",
-        namaObat: "",
-        jumlahKeluar: 1,
-        jumlah: "1",
-        aturanPakai: "",
-      },
-    ]);
-  };
-
-  const handleAddCustom = () => {
-    const nextIdx = items.length;
-    setNewlyAddedIndex(nextIdx);
-    onChange([
-      ...items,
-      {
-        medicineId: "",
-        namaObat: "",
-        jumlahKeluar: null,
-        jumlah: "",
-        aturanPakai: "",
-      },
-    ]);
+  const handleAdd = (item: PrescribedMedicineItem) => {
+    onChange([...items, item]);
   };
 
   const handleUpdate = (index: number, updated: PrescribedMedicineItem) => {
     const next = [...items];
     next[index] = updated;
     onChange(next);
+    setEditingIndex(null);
   };
 
   const handleRemove = (index: number) => {
     const next = items.filter((_, idx) => idx !== index);
     onChange(next);
+    if (editingIndex === index) {
+      setEditingIndex(null);
+    }
   };
 
-  const handleConvertToCustom = (index: number, nama: string) => {
-    const next = [...items];
-    next[index] = {
-      medicineId: null,
-      namaObat: nama,
-      jumlahKeluar: null,
-      jumlah: "",
-      aturanPakai: next[index]?.aturanPakai || "",
-    };
-    setNewlyAddedIndex(index);
-    onChange(next);
+  const handleDesktopEdit = (index: number) => {
+    setEditingIndex(index);
   };
+
+  const handleMobileEdit = (index: number) => {
+    setMobileEditingIndex(index);
+    setIsMobileSheetOpen(true);
+  };
+
+  const handleMobileSheetSubmit = (
+    item: PrescribedMedicineItem,
+    index: number | null,
+  ) => {
+    if (index !== null) {
+      handleUpdate(index, item);
+    } else {
+      handleAdd(item);
+    }
+    setMobileEditingIndex(null);
+  };
+
+  const editingItem = editingIndex !== null ? items[editingIndex] || null : null;
+  const mobileEditingItem =
+    mobileEditingIndex !== null ? items[mobileEditingIndex] || null : null;
 
   return (
-    <section className="bg-card border border-line rounded-xl p-5 space-y-4">
+    <div className="space-y-4">
       {/* Header Bagian */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-2.5">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700">
-            <Pill size={18} aria-hidden />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-ink">{title}</h3>
-            <p className="text-xs text-ink-2">{subtitle}</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddFromStock}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
-          >
-            <Plus size={14} aria-hidden />
-            <span>Tambah Obat dari Stok</span>
-          </button>
-        </div>
+      <div>
+        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        {subtitle && <p className="text-xs text-ink-2 mt-0.5">{subtitle}</p>}
       </div>
 
-      {/* Konten Daftar / Keadaan Kosong */}
+      {/* Penyusun Satu Baris Desktop (>= 768px) */}
+      <PenyusunObatDesktop
+        activeMedicines={activeMedicines}
+        frequentMedicineIds={frequentMedicineIds}
+        existingItems={items}
+        editingIndex={editingIndex}
+        editingItem={editingItem}
+        onAdd={handleAdd}
+        onUpdate={handleUpdate}
+        onCancelEdit={() => setEditingIndex(null)}
+      />
+
+      {/* Konten Daftar Ramping / Keadaan Kosong */}
       {items.length === 0 ? (
-        <div className="p-6 text-center border border-dashed border-line rounded-lg bg-sunken/20 space-y-2">
-          <p className="text-xs text-ink-2">
-            Belum ada obat yang diberikan pada kunjungan ini.
-          </p>
-          <div className="flex items-center justify-center gap-4 pt-1">
-            <button
-              type="button"
-              onClick={handleAddFromStock}
-              className="text-xs font-semibold text-teal-700 hover:underline min-h-12 inline-flex items-center"
-            >
-              + Tambah dari Stok
-            </button>
-            <span className="text-line-strong">•</span>
-            <button
-              type="button"
-              onClick={handleAddCustom}
-              className="text-xs font-medium text-ink-2 hover:text-ink hover:underline min-h-12 inline-flex items-center"
-            >
-              Tambah obat lain (tidak mengurangi stok)
-            </button>
-          </div>
-        </div>
+        <p className="text-xs text-ink-2 py-3">
+          Belum ada obat. Cari obat di atas untuk menambahkan.
+        </p>
       ) : (
-        <div className="space-y-3">
+        <div className="border border-line rounded-lg divide-y divide-line bg-card">
           {items.map((item, idx) => (
-            <BarisObatDiberikan
+            <BarisObatRamping
               key={idx}
               index={idx}
               item={item}
               activeMedicines={activeMedicines}
-              frequentMedicineIds={frequentMedicineIds}
               duplicateError={duplicateMap[idx]}
               stockWarning={stockWarnings[idx]}
-              isFocusedForEdit={newlyAddedIndex === idx}
-              onUpdate={handleUpdate}
+              onEdit={(i) => {
+                if (typeof window !== "undefined" && window.innerWidth >= 768) {
+                  handleDesktopEdit(i);
+                } else {
+                  handleMobileEdit(i);
+                }
+              }}
               onRemove={handleRemove}
-              onEnterAturanPakai={handleAddFromStock}
-              onConvertToCustom={handleConvertToCustom}
             />
           ))}
-
-          {/* Bar Aksi Bawah */}
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={handleAddFromStock}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline min-h-12"
-            >
-              <Plus size={14} aria-hidden />
-              <span>Tambah Obat dari Stok</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAddCustom}
-              className="text-xs text-ink-2 hover:text-ink hover:underline font-medium min-h-12 inline-flex items-center"
-            >
-              Tambah obat lain (tidak mengurangi stok)
-            </button>
-          </div>
         </div>
       )}
-    </section>
+
+      {/* Tombol Tambah Obat di HP (< 768px): Secondary, Lebar Penuh */}
+      <div className="md:hidden pt-1">
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          onClick={() => {
+            setMobileEditingIndex(null);
+            setIsMobileSheetOpen(true);
+          }}
+          className="min-h-12 flex items-center justify-center gap-2"
+        >
+          <Plus size={16} aria-hidden />
+          <span>Tambah obat</span>
+        </Button>
+      </div>
+
+      {/* Bottom Sheet 90dvh Mobile */}
+      <SheetObatMobile
+        isOpen={isMobileSheetOpen}
+        editingIndex={mobileEditingIndex}
+        initialItem={mobileEditingItem}
+        activeMedicines={activeMedicines}
+        frequentMedicineIds={frequentMedicineIds}
+        existingItems={items}
+        onClose={() => {
+          setIsMobileSheetOpen(false);
+          setMobileEditingIndex(null);
+        }}
+        onSubmit={handleMobileSheetSubmit}
+      />
+    </div>
   );
 }
