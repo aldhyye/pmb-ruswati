@@ -7,6 +7,7 @@ import { presetPeriode, type PresetPeriode } from "@/lib/periode";
 import { formatLabelPeriode } from "@/lib/periode-label";
 import { FilterPeriodeShortcuts } from "./filter-periode-shortcuts";
 import { FilterPeriodeCustomRange } from "./filter-periode-custom-range";
+import { FilterPeriodeDesktop } from "./filter-periode-desktop";
 
 interface FilterPeriodePopoverProps {
   currentDari?: string | null;
@@ -30,6 +31,7 @@ export function FilterPeriodePopover({
     left: 0,
     width: 320,
     maxHeight: 340,
+    isDesktop: false,
   });
 
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -50,7 +52,8 @@ export function FilterPeriodePopover({
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const panelWidth = Math.min(320, window.innerWidth - 32);
+    const desktop = typeof window !== "undefined" && window.innerWidth >= 768;
+    const panelWidth = Math.min(desktop ? 480 : 320, window.innerWidth - 32);
     const collisionPadding = 16;
 
     const isRightHalf =
@@ -62,7 +65,7 @@ export function FilterPeriodePopover({
       Math.min(window.innerWidth - panelWidth - collisionPadding, targetLeft),
     );
 
-    const estimatedHeight = view === "custom" ? 280 : 340;
+    const estimatedHeight = desktop ? 285 : (view === "custom" ? 280 : 340);
     const spaceBelow = window.innerHeight - rect.bottom - collisionPadding;
     const spaceAbove = rect.top - collisionPadding;
 
@@ -85,6 +88,7 @@ export function FilterPeriodePopover({
       left: clampedLeft,
       width: panelWidth,
       maxHeight: Math.min(estimatedHeight, availableHeight),
+      isDesktop: desktop,
     });
   }, [align, view]);
 
@@ -199,8 +203,18 @@ export function FilterPeriodePopover({
             }}
             className="z-50 bg-card border border-line rounded-xl shadow-md p-3 overflow-y-auto focus:outline-none text-ink"
           >
-            {view === "shortcuts" ? (
-              /* TAMPILAN 1: Enam Pintasan + Satu Baris Pilih Rentang Tanggal (<= 340px) */
+            {position.isDesktop ? (
+              /* LAYAR LEBAR (>= 768px): Dua Kolom (Pintasan Kiri + Rentang Tanggal Kanan) <= 300px */
+              <FilterPeriodeDesktop
+                currentDari={currentDari}
+                currentSampai={currentSampai}
+                defaultRange={defaultRange}
+                onSelectShortcut={handleSelectShortcut}
+                onApply={onApply}
+                onClose={handleClose}
+              />
+            ) : view === "shortcuts" ? (
+              /* LAYAR HP (< 768px) TAMPILAN 1: Enam Pintasan + Satu Baris Pilih Rentang Tanggal (<= 340px) */
               <FilterPeriodeShortcuts
                 currentDari={currentDari}
                 currentSampai={currentSampai}
@@ -209,7 +223,7 @@ export function FilterPeriodePopover({
                 onOpenCustom={() => setView("custom")}
               />
             ) : (
-              /* TAMPILAN 2: Rentang Kustom Bertumpuk (<= 280px) */
+              /* LAYAR HP (< 768px) TAMPILAN 2: Rentang Kustom Bertumpuk (<= 280px) */
               <FilterPeriodeCustomRange
                 initialDari={currentDari || ""}
                 initialSampai={currentSampai || ""}

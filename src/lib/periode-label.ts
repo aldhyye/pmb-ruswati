@@ -63,6 +63,19 @@ export function formatLabelPeriode(
     if (dari === sampai) {
       return formatTglPendek(dari);
     }
+    if (isValidYmd(dari) && isValidYmd(sampai)) {
+      const [y1, m1, d1] = dari.split("-").map(Number);
+      const [y2, m2, d2] = sampai.split("-").map(Number);
+      const b1 = BULAN_PENDEK[m1 - 1] ?? "";
+      const b2 = BULAN_PENDEK[m2 - 1] ?? "";
+      if (y1 === y2 && m1 === m2) {
+        return `${d1}-${d2} ${b1} ${y1}`;
+      }
+      if (y1 === y2) {
+        return `${d1} ${b1} - ${d2} ${b2} ${y1}`;
+      }
+      return `${d1} ${b1} ${y1} - ${d2} ${b2} ${y2}`;
+    }
     return `${formatTglPendek(dari)} - ${formatTglPendek(sampai)}`;
   }
 

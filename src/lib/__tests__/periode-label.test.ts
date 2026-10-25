@@ -20,8 +20,10 @@ describe("formatLabelPeriode", () => {
     expect(formatLabelPeriode(tigaPuluhHari.dari, tigaPuluhHari.sampai)).toBe("30 hari terakhir");
   });
 
-  it("memformat rentang kustom dengan tanggal pendek", () => {
-    expect(formatLabelPeriode("2026-10-01", "2026-10-24")).toBe("1 Okt 2026 - 24 Okt 2026");
+  it("memformat rentang kustom dengan tanggal pendek dan ringkas", () => {
+    expect(formatLabelPeriode("2026-10-01", "2026-10-24")).toBe("1-24 Okt 2026");
+    expect(formatLabelPeriode("2026-09-25", "2026-10-05")).toBe("25 Sep - 5 Okt 2026");
+    expect(formatLabelPeriode("2025-12-25", "2026-01-05")).toBe("25 Des 2025 - 5 Jan 2026");
     expect(formatLabelPeriode("2026-05-15", "2026-05-15")).toBe("15 Mei 2026");
     expect(formatLabelPeriode("2026-01-01", null)).toBe("Mulai 1 Jan 2026");
     expect(formatLabelPeriode(null, "2026-12-31")).toBe("Sampai 31 Des 2026");
