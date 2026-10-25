@@ -82,16 +82,16 @@ export async function simpanObatDiberikan(
         kurangiStokManual: m.jumlahKeluar,
       });
 
-      const jumlahKeluar = pengurangan.jumlahKeluar ?? (m.jumlahKeluar !== undefined && m.jumlahKeluar !== null ? Number(m.jumlahKeluar) : 0);
+      if (pengurangan.galat) {
+        throw new Error(pengurangan.galat);
+      }
+
+      const jumlahKeluar = pengurangan.jumlahKeluar ?? 0;
 
       if (jumlahKeluar > stokTersedia) {
         throw new Error(
           `Stok obat "${med.nama}" tidak mencukupi. Tersedia: ${stokTersedia} ${med.satuan}, diminta: ${jumlahKeluar} ${med.satuan}.`,
         );
-      }
-
-      if (pengurangan.galat) {
-        throw new Error(pengurangan.galat);
       }
 
       const namaObat = med.nama;

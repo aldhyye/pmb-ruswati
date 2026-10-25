@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   hitungPenguranganStok,
   normalisasiSatuan,
+  apakahSatuanSama,
   isValidJumlahFormat,
 } from "../pengurangan-stok";
 
@@ -199,4 +200,15 @@ describe("normalisasiSatuan", () => {
     expect(normalisasiSatuan("Kapsul   Kecil")).toBe("kapsul kecil");
   });
 });
+
+describe("apakahSatuanSama", () => {
+  it("membandingkan kesetaraan satuan secara konsisten", () => {
+    expect(apakahSatuanSama("Tablet", " tablet ")).toBe(true);
+    expect(apakahSatuanSama("STRIP", "strip")).toBe(true);
+    expect(apakahSatuanSama("tablet", "strip")).toBe(false);
+    expect(apakahSatuanSama("", "tablet")).toBe(false);
+    expect(apakahSatuanSama(null, undefined)).toBe(false);
+  });
+});
+
 

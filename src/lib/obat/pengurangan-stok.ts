@@ -30,6 +30,18 @@ export function normalisasiSatuan(s?: string | null): string {
 }
 
 /**
+ * Membandingkan apakah dua satuan setara setelah normalisasi (trim, lowercase, kompres spasi).
+ */
+export function apakahSatuanSama(
+  a?: string | null,
+  b?: string | null,
+): boolean {
+  const normA = normalisasiSatuan(a);
+  const normB = normalisasiSatuan(b);
+  return Boolean(normA && normA === normB);
+}
+
+/**
  * Validasi apakah teks berupa bilangan bulat positif >= 1.
  */
 export function isBilanganBulatPositif(val: string): boolean {
@@ -85,9 +97,7 @@ export function hitungPenguranganStok(input: HitungPenguranganStokInput): Pengur
     };
   }
 
-  const satuanStokNorm = normalisasiSatuan(input.satuanStok);
-  const satuanInputNorm = normalisasiSatuan(input.satuanInput);
-  const satuanSama = Boolean(satuanStokNorm && satuanStokNorm === satuanInputNorm);
+  const satuanSama = apakahSatuanSama(input.satuanStok, input.satuanInput);
   const isBulat = isBilanganBulatPositif(input.jumlahInput);
   const satuanLabel = input.satuanStok?.trim() || "";
 
