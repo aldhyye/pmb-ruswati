@@ -83,7 +83,7 @@ export async function simpanObatDiberikan(
       });
 
       if (pengurangan.galat) {
-        throw new Error(pengurangan.galat);
+        throw new Error(`Stok obat "${med.nama}" tidak mencukupi: ${pengurangan.galat}`);
       }
 
       const jumlahKeluar = pengurangan.jumlahKeluar ?? 0;

@@ -38,7 +38,7 @@ describe("Validasi Obat yang Diberikan", () => {
     expect(res.success).toBe(false);
     if (!res.success) {
       const issue = res.error.issues.find((i) =>
-        i.message.includes("sudah ada di daftar"),
+        i.message.includes("sudah ada di baris lain"),
       );
       expect(issue).toBeDefined();
     }

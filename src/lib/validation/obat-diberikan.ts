@@ -155,7 +155,7 @@ export const prescribedMedicinesListSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [idx, "namaObat"],
-            message: `${nama} (baris ${idx + 1}): Obat ini sudah ada di daftar.`,
+            message: `${nama} (baris ${idx + 1}): Obat ini sudah ada di baris lain.`,
           });
         }
         seenIds.add(medId);
