@@ -26,6 +26,14 @@ describe("statusStok", () => {
     expect(statusStok(11, 10)).toBe("aman");
     expect(statusStok(100, 10)).toBe("aman");
   });
+
+  it("memenuhi spesifikasi: 0 -> habis; 5 batas 10 -> menipis; 10 batas 10 -> menipis; 11 -> aman; batas 0 dan stok 3 -> aman", () => {
+    expect(statusStok(0, 10)).toBe("habis");
+    expect(statusStok(5, 10)).toBe("menipis");
+    expect(statusStok(10, 10)).toBe("menipis");
+    expect(statusStok(11, 10)).toBe("aman");
+    expect(statusStok(3, 0)).toBe("aman");
+  });
 });
 
 describe("statusKedaluwarsa", () => {

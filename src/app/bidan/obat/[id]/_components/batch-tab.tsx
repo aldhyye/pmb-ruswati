@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { DataPanel } from "@/components/list/data-panel";
 import { EmptyState } from "@/components/list/EmptyState";
 import type { PaginasiResult } from "@/lib/paginasi";
-import { CheckCircle2, Clock, AlertTriangle, AlertOctagon } from "lucide-react";
+import { CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 import type { ActiveChipItem } from "@/components/list/active-filter-chips";
 
 interface BatchItemData {
@@ -95,73 +95,126 @@ export function BatchTab({
           />
         </div>
       ) : (
-        <div className="divide-y divide-line">
-          {batches.map((batch, idx) => {
-            const expStatus = statusKedaluwarsa(batch.kedaluwarsa);
-            const isHabis = batch.jumlahSisa <= 0;
-            const nomorUrut = (paginasi.halaman - 1) * paginasi.take + idx + 1;
+        <div>
+          {/* Tampilan Desktop: Tabel Padat dengan Judul Kolom "Kedaluwarsa" */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-line bg-sunken/60 text-ink-2 font-medium">
+                  <th scope="col" className="px-4 py-2.5">Batch & Dibuat</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Sisa Stok (Awal)</th>
+                  <th scope="col" className="px-4 py-2.5">Tanggal Kedaluwarsa</th>
+                  <th scope="col" className="px-4 py-2.5">Kedaluwarsa</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line text-ink">
+                {batches.map((batch, idx) => {
+                  const expStatus = statusKedaluwarsa(batch.kedaluwarsa);
+                  const nomorUrut = (paginasi.halaman - 1) * paginasi.take + idx + 1;
 
-            return (
-              <div
-                key={batch.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-sunken/20 transition-colors"
-              >
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-ink-2 uppercase tracking-wider">
+                  return (
+                    <tr key={batch.id} className="hover:bg-sunken/40 transition-colors">
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className="font-semibold text-ink uppercase tracking-wider mr-2">
+                          Batch #{nomorUrut}
+                        </span>
+                        <span className="text-xs text-ink-2">
+                          ({formatTanggalIndo(batch.createdAt)})
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3 text-right whitespace-nowrap font-bold tabular-nums">
+                        <span className="text-sm text-ink">{batch.jumlahSisa}</span>{" "}
+                        <span className="text-xs font-normal text-ink-2">{satuan}</span>
+                        <span className="text-xs text-ink-2 font-normal ml-2">
+                          (Awal: {batch.jumlahAwal})
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-ink">
+                        {batch.kedaluwarsa ? (
+                          formatTanggalIndo(batch.kedaluwarsa)
+                        ) : (
+                          <span className="text-ink-2 italic">Tanpa tanggal</span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {!batch.kedaluwarsa ? (
+                          <Badge variant="neutral" icon={<Clock size={12} />}>
+                            Tanpa tanggal
+                          </Badge>
+                        ) : expStatus === "kedaluwarsa" ? (
+                          <Badge variant="danger" icon={<AlertTriangle size={12} />}>
+                            Kedaluwarsa
+                          </Badge>
+                        ) : expStatus === "hampir" ? (
+                          <Badge variant="warning" icon={<Clock size={12} />}>
+                            Hampir kedaluwarsa
+                          </Badge>
+                        ) : (
+                          <Badge variant="success" icon={<CheckCircle2 size={12} />}>
+                            Belum kedaluwarsa
+                          </Badge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Tampilan HP: Baris Padat Responsif */}
+          <div className="md:hidden divide-y divide-line">
+            {batches.map((batch, idx) => {
+              const expStatus = statusKedaluwarsa(batch.kedaluwarsa);
+              const nomorUrut = (paginasi.halaman - 1) * paginasi.take + idx + 1;
+
+              return (
+                <div key={batch.id} className="p-3.5 space-y-1.5 hover:bg-sunken/20 transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-ink uppercase tracking-wide">
                       Batch #{nomorUrut}
                     </span>
-                    <span className="text-xs text-ink-2">
-                      (Dibuat {formatTanggalIndo(batch.createdAt)})
-                    </span>
-                  </div>
-
-                  <p className="text-sm font-medium text-ink mt-1">
-                    Kedaluwarsa:{" "}
-                    <span className="font-semibold">
-                      {batch.kedaluwarsa
-                        ? formatTanggalIndo(batch.kedaluwarsa)
-                        : "Tanpa Tanggal (Prioritas Terakhir)"}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between sm:justify-end gap-4">
-                  <div className="text-right">
-                    <p className="text-base font-bold text-ink tabular-nums">
+                    <span className="text-sm font-bold text-ink tabular-nums">
                       {batch.jumlahSisa}{" "}
-                      <span className="text-xs font-normal text-ink-2">
-                        {satuan}
-                      </span>
-                    </p>
-                    <p className="text-xs text-ink-2">
-                      Awal: {batch.jumlahAwal} {satuan}
-                    </p>
+                      <span className="text-xs font-normal text-ink-2">{satuan}</span>
+                    </span>
                   </div>
 
-                  <div>
-                    {isHabis ? (
-                      <Badge variant="neutral" icon={<AlertOctagon size={13} />}>
-                        Habis
-                      </Badge>
-                    ) : expStatus === "kedaluwarsa" ? (
-                      <Badge variant="danger" icon={<AlertTriangle size={13} />}>
-                        Kedaluwarsa
-                      </Badge>
-                    ) : expStatus === "hampir" ? (
-                      <Badge variant="warning" icon={<Clock size={13} />}>
-                        Hampir exp
-                      </Badge>
-                    ) : (
-                      <Badge variant="success" icon={<CheckCircle2 size={13} />}>
-                        Aman
-                      </Badge>
-                    )}
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-ink-2">
+                      Kedaluwarsa:{" "}
+                      <span className="font-medium text-ink">
+                        {batch.kedaluwarsa ? formatTanggalIndo(batch.kedaluwarsa) : "Tanpa tanggal"}
+                      </span>
+                    </span>
+
+                    <div>
+                      {!batch.kedaluwarsa ? (
+                        <Badge variant="neutral" icon={<Clock size={11} />}>
+                          Tanpa tanggal
+                        </Badge>
+                      ) : expStatus === "kedaluwarsa" ? (
+                        <Badge variant="danger" icon={<AlertTriangle size={11} />}>
+                          Kedaluwarsa
+                        </Badge>
+                      ) : expStatus === "hampir" ? (
+                        <Badge variant="warning" icon={<Clock size={11} />}>
+                          Hampir kedaluwarsa
+                        </Badge>
+                      ) : (
+                        <Badge variant="success" icon={<CheckCircle2 size={11} />}>
+                          Belum kedaluwarsa
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </DataPanel>

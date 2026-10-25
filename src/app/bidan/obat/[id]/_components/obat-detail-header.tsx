@@ -2,8 +2,14 @@
 
 import { Button } from "@/components/ui/Button";
 import { BackLink } from "@/components/navigation/back-link";
-import { ArrowDownCircle, SlidersHorizontal } from "lucide-react";
-import { ObatStatusBadge } from "../../_components/obat-status-badge";
+import { Badge } from "@/components/ui/Badge";
+import {
+  ArrowDownCircle,
+  SlidersHorizontal,
+  AlertOctagon,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
 import type { StatusStok, StatusKedaluwarsa } from "@/lib/stok";
 
 interface ObatDetailHeaderProps {
@@ -39,18 +45,28 @@ export function ObatDetailHeader({
             <h1 className="text-xl sm:text-2xl font-semibold text-ink">
               {medicine.nama}
             </h1>
-            <ObatStatusBadge
-              statusStok={medicine.statusStok}
-              statusKedaluwarsa={medicine.statusKedaluwarsa}
-              stokTersedia={medicine.stokTersedia}
-              stokKedaluwarsa={medicine.stokKedaluwarsa}
-            />
+            {medicine.statusStok === "habis" ? (
+              <Badge variant="danger" icon={<AlertOctagon size={13} />}>
+                Habis
+              </Badge>
+            ) : medicine.statusStok === "menipis" ? (
+              <Badge variant="warning" icon={<AlertCircle size={13} />}>
+                Menipis
+              </Badge>
+            ) : (
+              <Badge variant="success" icon={<CheckCircle2 size={13} />}>
+                Aman
+              </Badge>
+            )}
           </div>
           <p className="text-xs sm:text-sm text-ink-2 mt-1">
-            Satuan: <span className="font-medium text-ink">{medicine.satuan}</span> •
-            Batas minimum:{" "}
-            <span className="font-medium text-ink">
-              {medicine.batasMinimum} {medicine.satuan}
+            Stok tersedia{" "}
+            <span className="font-semibold text-ink tabular-nums">
+              {medicine.stokTersedia} {medicine.satuan}
+            </span>{" "}
+            · Batas minimum{" "}
+            <span className="font-semibold text-ink tabular-nums">
+              {medicine.batasMinimum}
             </span>
           </p>
         </div>
