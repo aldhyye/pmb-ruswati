@@ -11,6 +11,7 @@ import {
 } from "@/lib/stok";
 
 export type ObatFilterType = "semua" | "menipis" | "hampir" | "kedaluwarsa";
+export type ObatStatusFilter = "aktif" | "nonaktif" | "semua";
 
 export interface MedicineListItem {
   id: string;
@@ -24,6 +25,7 @@ export interface MedicineListItem {
   statusStok: StatusStok;
   statusKedaluwarsa: StatusKedaluwarsa;
   prioritasMasalah: number;
+  aktif: boolean;
 }
 
 export interface MedicinesListResult {
@@ -59,15 +61,28 @@ function hitungPrioritas(item: {
 export async function getMedicinesList(options: {
   q?: string;
   filter?: ObatFilterType;
+  status?: ObatStatusFilter;
   page?: number;
   perPage?: number;
 }): Promise<MedicinesListResult> {
-  const { q = "", filter = "semua", page = 1, perPage = UKURAN_HALAMAN_BARIS } = options;
+  const {
+    q = "",
+    filter = "semua",
+    status = "aktif",
+    page = 1,
+    perPage = UKURAN_HALAMAN_BARIS,
+  } = options;
 
   const whereClause: {
-    aktif: boolean;
+    aktif?: boolean;
     nama?: { contains: string; mode: "insensitive" };
-  } = { aktif: true };
+  } = {};
+
+  if (status === "aktif") {
+    whereClause.aktif = true;
+  } else if (status === "nonaktif") {
+    whereClause.aktif = false;
+  }
 
   const trimmedQ = q.trim();
   if (trimmedQ) {
@@ -117,6 +132,7 @@ export async function getMedicinesList(options: {
       statusStok: sStok,
       statusKedaluwarsa: sExp,
       prioritasMasalah: prioritas,
+      aktif: med.aktif,
     };
   });
 

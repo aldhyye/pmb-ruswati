@@ -7,6 +7,7 @@ interface DuplicateWarningData {
   id: string;
   nama: string;
   rmSeq: number;
+  aktif?: boolean;
 }
 
 interface DuplicatePatientAlertProps {
@@ -20,6 +21,8 @@ export function DuplicatePatientAlert({
   konfirmasiDuplikat,
   onKonfirmasiChange,
 }: DuplicatePatientAlertProps) {
+  const isNonaktif = duplicateWarning.aktif === false;
+
   return (
     <div
       role="alert"
@@ -29,10 +32,14 @@ export function DuplicatePatientAlert({
         <AlertTriangle size={20} className="text-warning shrink-0 mt-0.5" aria-hidden />
         <div className="space-y-1 text-sm text-ink">
           <p className="font-semibold text-warning">
-            Pasien dengan data serupa sudah terdaftar
+            {isNonaktif
+              ? "Pasien pernah terdaftar dan saat ini nonaktif"
+              : "Pasien dengan data serupa sudah terdaftar"}
           </p>
           <p className="text-xs text-ink-2">
-            Ditemukan pasien dengan nama dan tanggal lahir yang sama:{" "}
+            {isNonaktif
+              ? "Ditemukan pasien dengan nama dan tanggal lahir yang sama yang saat ini nonaktif. Disarankan untuk mengaktifkan kembali data pasien ini alih-alih membuat entri baru: "
+              : "Ditemukan pasien dengan nama dan tanggal lahir yang sama: "}
             <span className="font-semibold text-ink">
               {duplicateWarning.nama}
             </span>{" "}
@@ -48,7 +55,7 @@ export function DuplicatePatientAlert({
               target="_blank"
               className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2"
             >
-              <span>Buka data pasien tersebut</span>
+              <span>{isNonaktif ? "Buka profil pasien untuk mengaktifkan kembali" : "Buka data pasien tersebut"}</span>
               <ExternalLink size={12} aria-hidden />
             </Link>
           </div>

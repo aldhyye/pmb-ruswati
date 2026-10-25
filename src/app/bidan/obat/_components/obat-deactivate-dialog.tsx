@@ -69,9 +69,7 @@ export function ObatDeactivateDialog({
             Apakah Anda yakin ingin menonaktifkan obat{" "}
             <span className="font-semibold text-ink">{medicine.nama}</span>?
             <p className="mt-1 text-ink-2">
-              Obat yang dinonaktifkan tidak akan lagi muncul dalam pilihan obat pada
-              Pemeriksaan Umum. Riwayat rekam medis dan pergerakan stok sebelumnya tetap
-              tersimpan aman.
+              Obat tidak akan muncul di pilihan. Riwayat dan stok tetap tersimpan. Bisa diaktifkan kembali.
             </p>
           </div>
         </div>

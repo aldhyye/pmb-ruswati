@@ -49,6 +49,7 @@ export function ObatListMobile({
               statusKedaluwarsa={item.statusKedaluwarsa}
               stokTersedia={item.stokTersedia}
               stokKedaluwarsa={item.stokKedaluwarsa}
+              aktif={item.aktif}
             />
           </div>
 

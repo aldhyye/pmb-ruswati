@@ -25,15 +25,14 @@ interface ObatViewProps {
   perPage: number;
   totalPages: number;
   q: string;
-  filter: string;
+  status?: string;
+  filter?: string;
 }
 
 const STATUS_OPTIONS: JenisOption[] = [
-  { id: "semua", label: "Semua Status" },
-  { id: "menipis", label: "Stok Menipis" },
-  { id: "habis", label: "Stok Habis" },
-  { id: "hampir", label: "Hampir Exp" },
-  { id: "kedaluwarsa", label: "Kedaluwarsa" },
+  { id: "aktif", label: "Aktif" },
+  { id: "nonaktif", label: "Nonaktif" },
+  { id: "semua", label: "Semua" },
 ];
 
 export function ObatView({
@@ -43,7 +42,7 @@ export function ObatView({
   perPage,
   totalPages,
   q,
-  filter,
+  status = "aktif",
 }: ObatViewProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -85,7 +84,7 @@ export function ObatView({
     skip: (page - 1) * perPage,
   };
 
-  const isStatusFiltered = filter && filter !== "semua";
+  const isStatusFiltered = status && status !== "aktif";
   const isSearchFiltered = Boolean(q);
 
   const activeChips: ActiveChipItem[] = [];
@@ -104,13 +103,13 @@ export function ObatView({
   }
 
   if (isStatusFiltered) {
-    const opt = STATUS_OPTIONS.find((s) => s.id === filter);
+    const opt = STATUS_OPTIONS.find((s) => s.id === status);
     activeChips.push({
       key: "status",
-      label: `Status: ${opt?.label || filter}`,
+      label: `Status: ${opt?.label || status}`,
       onRemove: () => {
         const params = new URLSearchParams(window.location.search);
-        params.delete("filter");
+        params.delete("status");
         params.delete("page");
         router.push(`/bidan/obat?${params.toString()}`);
       },
@@ -157,10 +156,10 @@ export function ObatView({
         searchPlaceholder="Cari nama obat (mis. Amoxicillin)..."
         searchValue={q}
         filterLabel="Status"
-        filterTitle="Pilih Status Persediaan"
-        filterParamName="filter"
+        filterTitle="Pilih Status Obat"
+        filterParamName="status"
         jenisOptions={STATUS_OPTIONS}
-        currentJenis={filter}
+        currentJenis={status}
         activeChips={activeChips}
         onResetAll={handleResetAll}
         paginasi={paginasi}

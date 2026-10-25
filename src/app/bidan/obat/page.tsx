@@ -1,5 +1,9 @@
 import { requireBidan } from "@/lib/auth";
-import { getMedicinesList, type ObatFilterType } from "@/lib/queries/obat";
+import {
+  getMedicinesList,
+  type ObatFilterType,
+  type ObatStatusFilter,
+} from "@/lib/queries/obat";
 import { UKURAN_HALAMAN_BARIS } from "@/lib/paginasi";
 import { ObatView } from "./_components/obat-view";
 
@@ -9,7 +13,12 @@ export const metadata = {
 };
 
 interface ObatPageProps {
-  searchParams: Promise<{ q?: string; filter?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    filter?: string;
+    page?: string;
+  }>;
 }
 
 export default async function ObatPage({ searchParams }: ObatPageProps) {
@@ -19,11 +28,13 @@ export default async function ObatPage({ searchParams }: ObatPageProps) {
   const resolvedParams = await searchParams;
   const q = (resolvedParams.q ?? "").trim();
   const filter = (resolvedParams.filter as ObatFilterType) ?? "semua";
+  const status = (resolvedParams.status as ObatStatusFilter) || "aktif";
   const page = Math.max(1, parseInt(resolvedParams.page ?? "1", 10) || 1);
 
   const data = await getMedicinesList({
     q,
     filter,
+    status,
     page,
     perPage: UKURAN_HALAMAN_BARIS,
   });
@@ -37,6 +48,7 @@ export default async function ObatPage({ searchParams }: ObatPageProps) {
         perPage={data.perPage}
         totalPages={data.totalPages}
         q={q}
+        status={status}
         filter={filter}
       />
     </div>

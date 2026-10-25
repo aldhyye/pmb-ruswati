@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { patientSchema } from "@/lib/validation/patient";
+import { petaGalatPrisma } from "@/lib/galat-prisma";
 
 export interface DuplicatePatientInfo {
   id: string;
   rmSeq: number;
   nama: string;
+  aktif?: boolean;
 }
 
 export interface PatientActionState {
@@ -58,12 +60,12 @@ export async function tambahPasienAction(
       where: {
         nama: { equals: nama, mode: "insensitive" },
         tanggalLahir: birthDate,
-        aktif: true,
       },
       select: {
         id: true,
         rmSeq: true,
         nama: true,
+        aktif: true,
       },
     });
 
@@ -73,6 +75,7 @@ export async function tambahPasienAction(
           id: duplicate.id,
           rmSeq: duplicate.rmSeq,
           nama: duplicate.nama,
+          aktif: duplicate.aktif,
         },
       };
     }
@@ -99,9 +102,9 @@ export async function tambahPasienAction(
     });
     newPatientId = newPatient.id;
     newPatientNama = newPatient.nama;
-  } catch {
+  } catch (err) {
     return {
-      errors: ["Gagal menyimpan data pasien baru. Silakan coba lagi."],
+      errors: [petaGalatPrisma(err, "Gagal menyimpan data pasien baru. Silakan coba lagi.")],
     };
   }
 
@@ -151,12 +154,12 @@ export async function ubahPasienAction(
         id: { not: id },
         nama: { equals: nama, mode: "insensitive" },
         tanggalLahir: birthDate,
-        aktif: true,
       },
       select: {
         id: true,
         rmSeq: true,
         nama: true,
+        aktif: true,
       },
     });
 
@@ -166,6 +169,7 @@ export async function ubahPasienAction(
           id: duplicate.id,
           rmSeq: duplicate.rmSeq,
           nama: duplicate.nama,
+          aktif: duplicate.aktif,
         },
       };
     }
@@ -184,9 +188,9 @@ export async function ubahPasienAction(
         namaOrangTua: namaOrangTua ? namaOrangTua.trim() : null,
       },
     });
-  } catch {
+  } catch (err) {
     return {
-      errors: ["Gagal memperbarui data pasien. Silakan coba lagi."],
+      errors: [petaGalatPrisma(err, "Gagal memperbarui data pasien. Silakan coba lagi.")],
     };
   }
 

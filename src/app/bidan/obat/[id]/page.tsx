@@ -88,6 +88,7 @@ export default async function ObatDetailPage({
       kedaluwarsa: b.kedaluwarsa,
       jumlahSisa: b.jumlahSisa,
     })),
+    aktif: medicine.aktif,
   };
 
   return (

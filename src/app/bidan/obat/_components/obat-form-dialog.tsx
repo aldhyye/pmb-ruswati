@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { createMedicineAction, updateMedicineAction } from "../actions";
 import { Loader2 } from "lucide-react";
+import { ObatConflictAlert } from "./obat-conflict-alert";
 
 export interface ObatEditData {
   id: string;
@@ -40,11 +41,17 @@ function ObatFormContent({
   const [stokAwalKedaluwarsa, setStokAwalKedaluwarsa] = useState("");
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [conflictState, setConflictState] = useState<{
+    conflict: "AKTIF" | "NONAKTIF";
+    medicineId: string;
+    nama: string;
+  } | null>(null);
   const [isPending, setIsPending] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setConflictState(null);
     setIsPending(true);
 
     try {
@@ -68,6 +75,15 @@ function ObatFormContent({
           stokAwalKedaluwarsa: stokAwalKedaluwarsa || undefined,
         });
         if (!res.success) {
+          if (res.conflict && res.conflictMedicine) {
+            setConflictState({
+              conflict: res.conflict,
+              medicineId: res.conflictMedicine.id,
+              nama: res.conflictMedicine.nama,
+            });
+            setIsPending(false);
+            return;
+          }
           setErrorMsg(res.error ?? "Gagal menambahkan obat");
           setIsPending(false);
           return;
@@ -92,6 +108,10 @@ function ObatFormContent({
         >
           {errorMsg}
         </div>
+      )}
+
+      {conflictState && (
+        <ObatConflictAlert conflictState={conflictState} onClose={onClose} />
       )}
 
       {/* Nama Obat */}

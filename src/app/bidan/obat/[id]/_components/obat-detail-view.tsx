@@ -28,6 +28,7 @@ interface ObatDetailViewProps {
       kedaluwarsa: Date | string | null;
       jumlahSisa: number;
     }>;
+    aktif: boolean;
   };
   activeTab: string;
   kartuStokData: GetKartuStokResult;

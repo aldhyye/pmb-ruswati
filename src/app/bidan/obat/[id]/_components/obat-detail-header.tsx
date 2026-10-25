@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { BackLink } from "@/components/navigation/back-link";
 import { Badge } from "@/components/ui/Badge";
+import { toggleMedicineActiveAction } from "../../actions";
 import {
   ArrowDownCircle,
   SlidersHorizontal,
   AlertOctagon,
   AlertCircle,
   CheckCircle2,
+  PowerOff,
 } from "lucide-react";
 import type { StatusStok, StatusKedaluwarsa } from "@/lib/stok";
 
@@ -23,6 +27,7 @@ interface ObatDetailHeaderProps {
     stokKedaluwarsa: number;
     statusStok: StatusStok;
     statusKedaluwarsa: StatusKedaluwarsa;
+    aktif: boolean;
   };
   onOpenStokMasuk: () => void;
   onOpenKoreksi: () => void;
@@ -33,10 +38,41 @@ export function ObatDetailHeader({
   onOpenStokMasuk,
   onOpenKoreksi,
 }: ObatDetailHeaderProps) {
+  const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
+
+  const handleToggleActive = async (aktif: boolean) => {
+    setIsPending(true);
+    await toggleMedicineActiveAction(medicine.id, aktif);
+    setIsPending(false);
+    router.refresh();
+  };
+
   return (
     <div className="space-y-4">
       {/* Tombol Kembali */}
       <BackLink fallback="/bidan/obat" />
+
+      {/* Banner Peringatan jika Obat Nonaktif */}
+      {!medicine.aktif && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-sunken border border-line rounded-lg text-xs sm:text-sm">
+          <div className="flex items-center gap-2.5 text-ink">
+            <AlertCircle size={18} className="text-ink-2 shrink-0" aria-hidden />
+            <span>
+              Obat ini sedang <strong>nonaktif</strong>. Obat tidak akan muncul di pilihan resep kunjungan. Riwayat dan stok tetap tersimpan.
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            className="min-h-10 h-10 px-4 text-xs sm:text-sm"
+            disabled={isPending}
+            onClick={() => handleToggleActive(true)}
+          >
+            {isPending ? "Mengaktifkan..." : "Aktifkan kembali"}
+          </Button>
+        </div>
+      )}
 
       {/* Baris Judul & Aksi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-lg p-5">
@@ -45,7 +81,11 @@ export function ObatDetailHeader({
             <h1 className="text-xl sm:text-2xl font-semibold text-ink">
               {medicine.nama}
             </h1>
-            {medicine.statusStok === "habis" ? (
+            {!medicine.aktif ? (
+              <Badge variant="neutral" icon={<PowerOff size={13} />}>
+                Nonaktif
+              </Badge>
+            ) : medicine.statusStok === "habis" ? (
               <Badge variant="danger" icon={<AlertOctagon size={13} />}>
                 Habis
               </Badge>
@@ -72,23 +112,37 @@ export function ObatDetailHeader({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onOpenKoreksi}
-            className="inline-flex items-center gap-1.5"
-          >
-            <SlidersHorizontal size={16} aria-hidden />
-            <span>Koreksi Stok</span>
-          </Button>
-          <Button
-            type="button"
-            onClick={onOpenStokMasuk}
-            className="inline-flex items-center gap-1.5"
-          >
-            <ArrowDownCircle size={16} aria-hidden />
-            <span>Catat Stok Masuk</span>
-          </Button>
+          {medicine.aktif ? (
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={onOpenKoreksi}
+                className="inline-flex items-center gap-1.5"
+              >
+                <SlidersHorizontal size={16} aria-hidden />
+                <span>Koreksi Stok</span>
+              </Button>
+              <Button
+                type="button"
+                onClick={onOpenStokMasuk}
+                className="inline-flex items-center gap-1.5"
+              >
+                <ArrowDownCircle size={16} aria-hidden />
+                <span>Catat Stok Masuk</span>
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              disabled={isPending}
+              onClick={() => handleToggleActive(true)}
+              className="inline-flex items-center gap-1.5"
+            >
+              <span>{isPending ? "Mengaktifkan..." : "Aktifkan kembali"}</span>
+            </Button>
+          )}
         </div>
       </div>
 

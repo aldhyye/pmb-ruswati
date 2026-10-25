@@ -85,6 +85,7 @@ export function ObatTableDesktop({
                   statusKedaluwarsa={item.statusKedaluwarsa}
                   stokTersedia={item.stokTersedia}
                   stokKedaluwarsa={item.stokKedaluwarsa}
+                  aktif={item.aktif}
                 />
               </td>
 
