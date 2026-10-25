@@ -2,9 +2,10 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Calendar, ChevronDown, Check } from "lucide-react";
+import { Calendar, ChevronDown } from "lucide-react";
 import { presetPeriode, type PresetPeriode } from "@/lib/periode";
 import { formatLabelPeriode } from "@/lib/periode-label";
+import { FilterPeriodeShortcuts } from "./filter-periode-shortcuts";
 import { FilterPeriodeCustomRange } from "./filter-periode-custom-range";
 
 interface FilterPeriodePopoverProps {
@@ -15,15 +16,6 @@ interface FilterPeriodePopoverProps {
   align?: "left" | "right";
 }
 
-const SHORTCUTS: { id: PresetPeriode; label: string }[] = [
-  { id: "hari-ini", label: "Hari ini" },
-  { id: "7-hari", label: "7 hari" },
-  { id: "30-hari", label: "30 hari" },
-  { id: "bulan-ini", label: "Bulan ini" },
-  { id: "bulan-lalu", label: "Bulan lalu" },
-  { id: "tahun-ini", label: "Tahun ini" },
-];
-
 export function FilterPeriodePopover({
   currentDari,
   currentSampai,
@@ -32,7 +24,13 @@ export function FilterPeriodePopover({
   align = "left",
 }: FilterPeriodePopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [position, setPosition] = useState({ top: 0, left: 0, width: 320 });
+  const [view, setView] = useState<"shortcuts" | "custom">("shortcuts");
+  const [position, setPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 320,
+    maxHeight: 340,
+  });
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -48,7 +46,7 @@ export function FilterPeriodePopover({
     Boolean(currentDari || currentSampai) &&
     (currentDari !== defaultRange.dari || currentSampai !== defaultRange.sampai);
 
-  // Perbarui posisi portal di bawah pemicu & deteksi batas layar (collisionPadding 16px)
+  // Perbarui posisi portal di bawah pemicu (atau membalik ke atas) & deteksi batas layar (collisionPadding 16px)
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
@@ -64,14 +62,34 @@ export function FilterPeriodePopover({
       Math.min(window.innerWidth - panelWidth - collisionPadding, targetLeft),
     );
 
+    const estimatedHeight = view === "custom" ? 280 : 340;
+    const spaceBelow = window.innerHeight - rect.bottom - collisionPadding;
+    const spaceAbove = rect.top - collisionPadding;
+
+    const shouldFlip = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+
+    let top: number;
+    let availableHeight: number;
+
+    if (shouldFlip) {
+      availableHeight = Math.max(120, spaceAbove - 8);
+      const panelActualHeight = Math.min(estimatedHeight, availableHeight);
+      top = Math.max(collisionPadding, rect.top - 8 - panelActualHeight);
+    } else {
+      availableHeight = Math.max(120, spaceBelow - 8);
+      top = rect.bottom + 8;
+    }
+
     setPosition({
-      top: rect.bottom + 8,
+      top,
       left: clampedLeft,
       width: panelWidth,
+      maxHeight: Math.min(estimatedHeight, availableHeight),
     });
-  }, [align]);
+  }, [align, view]);
 
   const handleOpen = () => {
+    setView("shortcuts");
     updatePosition();
     setIsOpen(true);
   };
@@ -143,7 +161,7 @@ export function FilterPeriodePopover({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         title={`Periode: ${displayLabel}`}
-        className={`inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 ${
+        className={`inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 cursor-pointer ${
           isCustomOrNonDefault
             ? "border-teal-700 bg-teal-50 text-teal-800"
             : "border-line bg-card text-ink hover:bg-sunken"
@@ -177,48 +195,29 @@ export function FilterPeriodePopover({
               top: `${position.top}px`,
               left: `${position.left}px`,
               width: `${position.width}px`,
-              maxHeight: "calc(100dvh - 120px)",
+              maxHeight: `${position.maxHeight}px`,
             }}
             className="z-50 bg-card border border-line rounded-xl shadow-md p-3 overflow-y-auto focus:outline-none text-ink"
           >
-            {/* Daftar Pintasan Satu Kolom: Tinggi 44px tiap baris */}
-            <div className="space-y-0.5">
-              {SHORTCUTS.map((sc) => {
-                const range = presetPeriode(sc.id);
-                const isSelected =
-                  (currentDari || defaultRange.dari) === range.dari &&
-                  (currentSampai || defaultRange.sampai) === range.sampai;
-
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => handleSelectShortcut(sc.id)}
-                    className="w-full h-11 min-h-11 px-3 rounded-lg flex items-center justify-between text-xs font-medium text-ink hover:bg-sunken transition-colors cursor-pointer text-left"
-                  >
-                    <span>{sc.label}</span>
-                    {isSelected && (
-                      <Check
-                        size={16}
-                        className="text-teal-700 shrink-0"
-                        aria-hidden
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Pemisah Tipis */}
-            <div className="border-b border-line my-1.5" />
-
-            {/* Accordion Rentang Tanggal di Tempat */}
-            <FilterPeriodeCustomRange
-              initialDari={currentDari || ""}
-              initialSampai={currentSampai || ""}
-              onApply={onApply}
-              onClose={handleClose}
-            />
+            {view === "shortcuts" ? (
+              /* TAMPILAN 1: Enam Pintasan + Satu Baris Pilih Rentang Tanggal (<= 340px) */
+              <FilterPeriodeShortcuts
+                currentDari={currentDari}
+                currentSampai={currentSampai}
+                defaultRange={defaultRange}
+                onSelectShortcut={handleSelectShortcut}
+                onOpenCustom={() => setView("custom")}
+              />
+            ) : (
+              /* TAMPILAN 2: Rentang Kustom Bertumpuk (<= 280px) */
+              <FilterPeriodeCustomRange
+                initialDari={currentDari || ""}
+                initialSampai={currentSampai || ""}
+                onBackToShortcuts={() => setView("shortcuts")}
+                onApply={onApply}
+                onClose={handleClose}
+              />
+            )}
           </div>,
           document.body,
         )}

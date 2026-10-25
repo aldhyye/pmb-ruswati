@@ -100,7 +100,7 @@ export function DataPanelMobileSheet({
         title="Filter Data"
         description="Sesuaikan filter pencarian dan periode data."
       >
-        <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+        <div className="space-y-4 max-h-[85dvh] overflow-y-auto pr-1">
           {/* Pilihan Jenis */}
           {jenisOptions && jenisOptions.length > 0 && (
             <div className="space-y-2">
