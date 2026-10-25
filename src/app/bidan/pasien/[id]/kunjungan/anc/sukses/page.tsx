@@ -6,6 +6,7 @@ import { formatTanggal } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { hitungImt, kategoriImt, isRisikoKek } from "@/lib/anthropometry";
 import { formatStatusTd } from "@/lib/td";
+import { hitungStokTersedia } from "@/lib/stok";
 import {
   CheckCircle2,
   ArrowRight,
@@ -49,7 +50,19 @@ export default async function AncSuccessPage({
         },
       },
       anc: true,
-      obat: true,
+      obat: {
+        include: {
+          medicine: {
+            select: {
+              satuan: true,
+              batches: {
+                where: { jumlahSisa: { gt: 0 } },
+                select: { jumlahSisa: true, kedaluwarsa: true },
+              },
+            },
+          },
+        },
+      },
     },
   });
 
@@ -149,26 +162,45 @@ export default async function AncSuccessPage({
               <Pill size={16} className="text-teal-700" aria-hidden />
               <span>Obat yang Diberikan ({obat.length} obat)</span>
             </div>
-            {obat.map((m) => (
-              <div key={m.id} className="py-2 flex items-center justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-medium text-ink">{m.namaObat}</span>
-                    {!m.medicineId && (
-                      <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
-                        tidak mengurangi stok
-                      </span>
+            {obat.map((m) => {
+              const isStock = Boolean(m.medicineId && m.medicine);
+              const sisaTersedia = isStock
+                ? hitungStokTersedia(m.medicine!.batches)
+                : null;
+              return (
+                <div key={m.id} className="py-2.5 flex items-start justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-semibold text-ink">{m.namaObat}</span>
+                      {!isStock && (
+                        <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
+                          tidak mengurangi stok
+                        </span>
+                      )}
+                    </div>
+                    {isStock && (
+                      <p className="text-[11px] text-teal-800 font-medium">
+                        Stok berkurang:{" "}
+                        <span className="font-semibold tabular-nums">
+                          {m.jumlahKeluar} {m.medicine?.satuan || ""}
+                        </span>
+                        {" · "}
+                        Sisa stok tersedia:{" "}
+                        <span className="font-semibold tabular-nums">
+                          {sisaTersedia} {m.medicine?.satuan || ""}
+                        </span>
+                      </p>
+                    )}
+                    {m.aturanPakai && (
+                      <p className="text-[11px] text-ink-2">Aturan: {m.aturanPakai}</p>
                     )}
                   </div>
-                  {m.aturanPakai && (
-                    <p className="text-[11px] text-ink-2 mt-0.5">Aturan: {m.aturanPakai}</p>
-                  )}
+                  <span className="text-teal-800 font-semibold tabular-nums shrink-0 bg-teal-50 px-2 py-0.5 rounded text-xs">
+                    {m.jumlah || (m.jumlahKeluar ? `${m.jumlahKeluar} ${m.medicine?.satuan || ""}` : "-")}
+                  </span>
                 </div>
-                <span className="text-teal-800 font-semibold tabular-nums shrink-0 bg-teal-50 px-2 py-0.5 rounded">
-                  {m.jumlah || (m.jumlahKeluar ? `${m.jumlahKeluar} item` : "-")}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

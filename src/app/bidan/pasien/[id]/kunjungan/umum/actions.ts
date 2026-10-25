@@ -1,11 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { parsePureUtcDate } from "@/lib/pregnancy";
-import { keluarkanStok } from "@/lib/queries/stok";
+import { simpanObatDiberikan } from "@/lib/queries/obat-diberikan";
 
 export interface GeneralActionState {
   errors?: string[];
@@ -76,90 +77,69 @@ export async function createGeneralVisitAction(
   );
 
   // 5. Simpan transaksi MedicalRecord + GeneralExamRecord + RecordMedicine + keluarkanStok
+  let newRecordId: string;
   try {
-    await prisma.$transaction(async (tx) => {
-      const record = await tx.medicalRecord.create({
-        data: {
-          patientId,
-          jenis: "UMUM",
-          tanggal: kunjunganDate,
-          keluhan: parsed.data.keluhan,
-          tindakan: parsed.data.tindakan || null,
-          catatan: null,
-          umum: {
-            create: {
-              sistolik: parsed.data.sistolik
-                ? parseInt(String(parsed.data.sistolik), 10)
-                : null,
-              diastolik: parsed.data.diastolik
-                ? parseInt(String(parsed.data.diastolik), 10)
-                : null,
-              suhuC: parsed.data.suhuC
-                ? parseFloat(String(parsed.data.suhuC).replace(",", "."))
-                : null,
-              nadi: parsed.data.nadi
-                ? parseInt(String(parsed.data.nadi), 10)
-                : null,
-              napas: parsed.data.napas
-                ? parseInt(String(parsed.data.napas), 10)
-                : null,
-              beratBadanKg: parsed.data.beratBadanKg
-                ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
-                : null,
-              diagnosis: parsed.data.diagnosis || null,
+    const { recordId, medsResult } = await prisma.$transaction(
+      async (tx) => {
+        const record = await tx.medicalRecord.create({
+          data: {
+            patientId,
+            jenis: "UMUM",
+            tanggal: kunjunganDate,
+            keluhan: parsed.data.keluhan,
+            tindakan: parsed.data.tindakan || null,
+            catatan: null,
+            umum: {
+              create: {
+                sistolik: parsed.data.sistolik
+                  ? parseInt(String(parsed.data.sistolik), 10)
+                  : null,
+                diastolik: parsed.data.diastolik
+                  ? parseInt(String(parsed.data.diastolik), 10)
+                  : null,
+                suhuC: parsed.data.suhuC
+                  ? parseFloat(String(parsed.data.suhuC).replace(",", "."))
+                  : null,
+                nadi: parsed.data.nadi
+                  ? parseInt(String(parsed.data.nadi), 10)
+                  : null,
+                napas: parsed.data.napas
+                  ? parseInt(String(parsed.data.napas), 10)
+                  : null,
+                beratBadanKg: parsed.data.beratBadanKg
+                  ? parseFloat(String(parsed.data.beratBadanKg).replace(",", "."))
+                  : null,
+                diagnosis: parsed.data.diagnosis || null,
+              },
             },
           },
-        },
-        select: { id: true },
-      });
+          select: { id: true },
+        });
 
-      for (const m of validMedicines) {
-        if (m.medicineId) {
-          // Obat dari inventaris
-          const med = await tx.medicine.findUnique({
-            where: { id: m.medicineId },
-            select: { id: true, nama: true, satuan: true, aktif: true },
-          });
+        const medsResult = await simpanObatDiberikan(
+          tx,
+          record.id,
+          validMedicines,
+        );
 
-          if (!med || !med.aktif) {
-            throw new Error(
-              `Obat "${m.namaObat}" tidak ditemukan atau sudah tidak aktif.`,
-            );
-          }
+        return { recordId: record.id, medsResult };
+      },
+      {
+        maxWait: 15000,
+        timeout: 15000,
+      },
+    );
 
-          const jumlahKeluar = m.jumlahKeluar ? Number(m.jumlahKeluar) : 1;
-          const namaObat = med.nama;
-          const jumlahText = `${jumlahKeluar} ${med.satuan}`;
+    newRecordId = recordId;
 
-          const recMed = await tx.recordMedicine.create({
-            data: {
-              recordId: record.id,
-              medicineId: med.id,
-              jumlahKeluar,
-              namaObat,
-              jumlah: jumlahText,
-              aturanPakai: m.aturanPakai?.trim() || null,
-            },
-            select: { id: true },
-          });
-
-          // Keluarkan stok FEFO di dalam transaksi ini
-          await keluarkanStok(tx, med.id, jumlahKeluar, recMed.id);
-        } else {
-          // Obat lain (tidak mengurangi stok)
-          await tx.recordMedicine.create({
-            data: {
-              recordId: record.id,
-              medicineId: null,
-              jumlahKeluar: null,
-              namaObat: m.namaObat.trim(),
-              jumlah: m.jumlah?.trim() || null,
-              aturanPakai: m.aturanPakai?.trim() || null,
-            },
-          });
-        }
-      }
-    });
+    // Revalidasi cache halaman obat dan pasien bila ada perubahan stok
+    revalidatePath("/bidan");
+    revalidatePath("/bidan/obat");
+    revalidatePath("/bidan/obat/pergerakan");
+    revalidatePath(`/bidan/pasien/${patientId}`);
+    for (const medId of medsResult.affectedMedicineIds) {
+      revalidatePath(`/bidan/obat/${medId}`);
+    }
   } catch (error) {
     if (error instanceof Error) {
       return {
@@ -173,6 +153,6 @@ export async function createGeneralVisitAction(
     };
   }
 
-  // 6. Redirect ke halaman detail pasien setelah berhasil
-  redirect(`/bidan/pasien/${patientId}`);
+  // 6. Redirect ke halaman sukses kunjungan umum
+  redirect(`/bidan/pasien/${patientId}/kunjungan/umum/sukses?recordId=${newRecordId}`);
 }

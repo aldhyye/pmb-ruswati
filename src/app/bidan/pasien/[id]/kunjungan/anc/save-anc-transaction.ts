@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { AncVisitInput } from "@/lib/validation/anc";
 import type { PrescribedMedicineItem } from "@/lib/validation/obat-diberikan";
-import { hitungStokTersedia } from "@/lib/stok";
-import { keluarkanStok } from "@/lib/queries/stok";
+import { simpanObatDiberikan } from "@/lib/queries/obat-diberikan";
 import type { DraftHistoryToSave } from "./parse-draft-histories";
 
 export interface SaveAncTransactionParams {
@@ -82,67 +81,10 @@ export async function saveAncTransaction(params: SaveAncTransactionParams) {
         }
       }
 
-      // Simpan resep obat dan kurangi stok inventaris secara FEFO
-      for (const m of validMedicines) {
-        if (m.medicineId) {
-          const med = await tx.medicine.findUnique({
-            where: { id: m.medicineId },
-            include: {
-              batches: {
-                where: { jumlahSisa: { gt: 0 } },
-                select: { id: true, kedaluwarsa: true, jumlahSisa: true },
-              },
-            },
-          });
+      // Simpan resep obat dan kurangi stok inventaris secara FEFO lewat fungsi bersama
+      const medsResult = await simpanObatDiberikan(tx, rec.id, validMedicines);
 
-          if (!med || !med.aktif) {
-            throw new Error(
-              `Obat "${m.namaObat}" tidak ditemukan atau sudah tidak aktif.`,
-            );
-          }
-
-          const stokTersedia = hitungStokTersedia(med.batches);
-          const jumlahKeluar = m.jumlahKeluar ? Number(m.jumlahKeluar) : 1;
-
-          if (jumlahKeluar > stokTersedia) {
-            throw new Error(
-              `Stok obat "${med.nama}" tidak mencukupi. Tersedia: ${stokTersedia} ${med.satuan}, diminta: ${jumlahKeluar} ${med.satuan}.`,
-            );
-          }
-
-          const namaObat = med.nama;
-          const jumlahText = `${jumlahKeluar} ${med.satuan}`;
-
-          const recMed = await tx.recordMedicine.create({
-            data: {
-              recordId: rec.id,
-              medicineId: med.id,
-              jumlahKeluar,
-              namaObat,
-              jumlah: jumlahText,
-              aturanPakai: m.aturanPakai?.trim() || null,
-            },
-            select: { id: true },
-          });
-
-          // Pengeluaran stok FEFO atomik
-          await keluarkanStok(tx, med.id, jumlahKeluar, recMed.id);
-        } else {
-          // Obat lain (tidak mengurangi stok)
-          await tx.recordMedicine.create({
-            data: {
-              recordId: rec.id,
-              medicineId: null,
-              jumlahKeluar: null,
-              namaObat: m.namaObat.trim(),
-              jumlah: m.jumlah?.trim() || null,
-              aturanPakai: m.aturanPakai?.trim() || null,
-            },
-          });
-        }
-      }
-
-      return rec;
+      return { record: rec, medsResult };
     },
     {
       maxWait: 15000,

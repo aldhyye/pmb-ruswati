@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ancVisitSchema } from "@/lib/validation/anc";
@@ -169,7 +170,7 @@ export async function createAncVisitAction(
   // 6. Simpan transaksi MedicalRecord + AncRecord + PregnancyHistory + RecordMedicine + FEFO
   let newRecordId: string;
   try {
-    const record = await saveAncTransaction({
+    const { record, medsResult } = await saveAncTransaction({
       patientId,
       parsedData: parsed.data,
       kunjunganDate,
@@ -181,6 +182,15 @@ export async function createAncVisitAction(
       validMedicines,
     });
     newRecordId = record.id;
+
+    // Revalidasi cache halaman obat dan pasien bila ada perubahan stok
+    revalidatePath("/bidan");
+    revalidatePath("/bidan/obat");
+    revalidatePath("/bidan/obat/pergerakan");
+    revalidatePath(`/bidan/pasien/${patientId}`);
+    for (const medId of medsResult.affectedMedicineIds) {
+      revalidatePath(`/bidan/obat/${medId}`);
+    }
   } catch (error) {
     if (error instanceof Error) {
       return {
