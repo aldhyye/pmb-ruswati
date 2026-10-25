@@ -1,48 +1,37 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, AlertTriangle, AlertOctagon, Clock, CheckCircle2 } from "lucide-react";
+import {
+  AlertTriangle,
+  AlertOctagon,
+  Clock,
+  UserCheck,
+  CheckCircle2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { denganKembali } from "@/lib/navigasi";
-import type { UrgentMedicineItem } from "@/lib/queries/beranda";
+import type { PerluPerhatianItem } from "@/lib/queries/perlu-perhatian";
 
 interface BerandaStokPanelProps {
-  items: UrgentMedicineItem[];
+  items: PerluPerhatianItem[];
 }
 
 export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
-  const renderBadge = (item: UrgentMedicineItem) => {
-    switch (item.urgencyRank) {
-      case 1:
-        return (
-          <Badge variant="danger" icon={<AlertTriangle size={12} />}>
-            Kedaluwarsa
-          </Badge>
-        );
-      case 2:
-        return (
-          <Badge variant="neutral" icon={<AlertOctagon size={12} />}>
-            Habis
-          </Badge>
-        );
-      case 3:
-        return (
-          <Badge variant="warning" icon={<Clock size={12} />}>
-            Hampir exp
-          </Badge>
-        );
-      case 4:
-        return (
-          <Badge variant="warning" icon={<AlertTriangle size={12} />}>
-            Menipis
-          </Badge>
-        );
-      default:
-        return (
-          <Badge variant="success" icon={<CheckCircle2 size={12} />}>
-            Aman
-          </Badge>
-        );
+  const renderBadge = (item: PerluPerhatianItem) => {
+    let icon = <CheckCircle2 size={12} />;
+    if (item.badgeIcon === "alert-triangle") {
+      icon = <AlertTriangle size={12} />;
+    } else if (item.badgeIcon === "alert-octagon") {
+      icon = <AlertOctagon size={12} />;
+    } else if (item.badgeIcon === "clock") {
+      icon = <Clock size={12} />;
+    } else if (item.badgeIcon === "user-check") {
+      icon = <UserCheck size={12} />;
     }
+
+    return (
+      <Badge variant={item.badgeVariant} icon={icon}>
+        {item.badgeText}
+      </Badge>
+    );
   };
 
   return (
@@ -54,20 +43,12 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
             Perlu perhatian
           </h2>
           <p className="text-xs text-ink-2 mt-0.5">
-            Peringatan stok obat mendesak
+            Pemberitahuan operasional mendesak
           </p>
         </div>
-
-        <Link
-          href={denganKembali("/bidan/obat", "/bidan")}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded py-1 px-1.5"
-        >
-          <span>Lihat semua</span>
-          <ArrowRight size={13} aria-hidden />
-        </Link>
       </div>
 
-      {/* Konten Daftar Obat */}
+      {/* Konten Daftar Item */}
       <div className="flex-1">
         {items.length === 0 ? (
           <div className="p-8 text-center flex flex-col items-center justify-center min-h-52">
@@ -75,40 +56,33 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
               <CheckCircle2 size={18} aria-hidden />
             </div>
             <p className="text-xs sm:text-sm text-ink-2">
-              Semua persediaan obat dalam batas aman.
+              Semua operasional dan persediaan dalam batas aman.
             </p>
           </div>
         ) : (
           <div className="divide-y divide-line">
-            {items.map((item) => {
-              const detailHref = denganKembali(`/bidan/obat/${item.id}`, "/bidan");
-
-              return (
-                <div
-                  key={item.id}
-                  className="p-3.5 sm:p-4 hover:bg-sunken/40 transition-colors flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <Link
-                      href={detailHref}
-                      className="text-xs sm:text-sm font-semibold text-ink hover:text-teal-700 truncate block"
-                    >
-                      {item.nama}
-                    </Link>
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="p-3.5 sm:p-4 hover:bg-sunken/40 transition-colors flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <Link
+                    href={item.href}
+                    className="text-xs sm:text-sm font-semibold text-ink hover:text-teal-700 truncate block"
+                  >
+                    {item.judul}
+                  </Link>
+                  {item.subjudul && (
                     <p className="text-[11px] text-ink-2 tabular-nums">
-                      Sisa: <span className="font-semibold text-ink">{item.stokTersedia}</span> {item.satuan}
-                      {item.stokKedaluwarsa > 0 && (
-                        <span className="text-danger font-medium ml-1">
-                          ({item.stokKedaluwarsa} kedaluwarsa)
-                        </span>
-                      )}
+                      {item.subjudul}
                     </p>
-                  </div>
-
-                  <div className="shrink-0">{renderBadge(item)}</div>
+                  )}
                 </div>
-              );
-            })}
+
+                <div className="shrink-0">{renderBadge(item)}</div>
+              </div>
+            ))}
           </div>
         )}
       </div>

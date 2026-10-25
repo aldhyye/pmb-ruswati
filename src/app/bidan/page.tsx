@@ -4,11 +4,13 @@ import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
 import {
   getBerandaStats,
   getBerandaKunjunganHariIni,
-  getBerandaObatMendesak,
   type BerandaStats,
   type KunjunganHariIniItem,
-  type UrgentMedicineItem,
 } from "@/lib/queries/beranda";
+import {
+  getBerandaPerluPerhatian,
+  type PerluPerhatianItem,
+} from "@/lib/queries/perlu-perhatian";
 import { BerandaHeader } from "./_components/beranda-header";
 import {
   BerandaStatsCards,
@@ -56,10 +58,10 @@ async function KunjunganHariIniSection() {
   return <BerandaKunjunganPanel items={items} />;
 }
 
-async function StokPerluPerhatianSection() {
-  let items: UrgentMedicineItem[] | null = null;
+async function PerluPerhatianSection() {
+  let items: PerluPerhatianItem[] | null = null;
   try {
-    items = await getBerandaObatMendesak();
+    items = await getBerandaPerluPerhatian();
   } catch {
     items = null;
   }
@@ -97,7 +99,7 @@ export default async function BidanPage() {
         </div>
         <div className="lg:col-span-2">
           <Suspense fallback={<BerandaStokPanelSkeleton />}>
-            <StokPerluPerhatianSection />
+            <PerluPerhatianSection />
           </Suspense>
         </div>
       </div>
