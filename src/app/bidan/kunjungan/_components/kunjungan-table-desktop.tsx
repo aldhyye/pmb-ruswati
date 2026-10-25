@@ -24,6 +24,14 @@ export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
   return (
     <div className="hidden md:block overflow-x-auto border border-line rounded-lg bg-card">
       <table className="w-full text-left text-sm border-collapse">
+        <colgroup>
+          <col className="w-36" />
+          <col className="w-48" />
+          <col className="w-28" />
+          <col className="w-32" />
+          <col />
+          <col className="w-24" />
+        </colgroup>
         <thead>
           <tr className="border-b border-line bg-sunken/60 text-ink-2 font-medium text-xs">
             <th scope="col" className="px-4 py-3">
@@ -31,6 +39,9 @@ export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
             </th>
             <th scope="col" className="px-4 py-3">
               Pasien & No. RM
+            </th>
+            <th scope="col" className="px-4 py-3">
+              Usia
             </th>
             <th scope="col" className="px-4 py-3">
               Jenis Kunjungan
@@ -65,6 +76,12 @@ export function KunjunganTableDesktop({ items }: KunjunganTableDesktopProps) {
                 <p className="text-xs font-mono text-ink-2 tabular-nums mt-0.5">
                   RM-{formatNomorRm(item.patient.rmSeq)}
                 </p>
+              </td>
+
+              <td className="px-4 py-3 align-top whitespace-nowrap">
+                <span className="text-xs text-ink tabular-nums">
+                  {item.usiaDisplay}
+                </span>
               </td>
 
               <td className="px-4 py-3 align-top whitespace-nowrap">

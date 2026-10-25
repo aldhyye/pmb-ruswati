@@ -13,6 +13,7 @@ interface KunjunganPageProps {
     dari?: string;
     sampai?: string;
     jenis?: string;
+    usia?: string;
     q?: string;
   }>;
 }
@@ -27,6 +28,7 @@ export default async function KunjunganPage({ searchParams }: KunjunganPageProps
     dari: params.dari,
     sampai: params.sampai,
     jenis: params.jenis,
+    usia: params.usia,
     q: params.q,
   });
 

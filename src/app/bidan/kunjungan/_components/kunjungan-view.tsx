@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import type { RegisterKunjunganResult } from "@/lib/queries/kunjungan";
 import { KunjunganTableDesktop } from "./kunjungan-table-desktop";
 import { KunjunganListMobile } from "./kunjungan-list-mobile";
+import { FilterUsiaPopover } from "./filter-usia-popover";
+import { FilterUsiaMobile } from "./filter-usia-mobile";
+import { DAFTAR_KATEGORI_UMUR } from "@/lib/kategori-umur";
 import { DataPanel } from "@/components/list/data-panel";
 import { EmptyState } from "@/components/list/EmptyState";
 import { getTodayJakartaYmd } from "@/lib/periode";
 import { formatLabelPeriode } from "@/lib/periode-label";
 import type { ActiveChipItem } from "@/components/list/active-filter-chips";
 import type { JenisOption } from "@/components/list/filter-jenis-popover";
-
 import { BackLink } from "@/components/navigation/back-link";
 
 interface KunjunganViewProps {
@@ -25,6 +27,7 @@ export function KunjunganView({ data }: KunjunganViewProps) {
   const isDateFiltered = data.dari !== today || data.sampai !== today;
   const isJenisFiltered = data.jenisAktif !== "SEMUA";
   const isSearchFiltered = Boolean(data.q);
+  const isUsiaFiltered = Boolean(data.usiaAktif);
 
   const jenisOptions: JenisOption[] = [
     { id: "SEMUA", label: "Semua Jenis", count: data.summary.total },
@@ -63,6 +66,21 @@ export function KunjunganView({ data }: KunjunganViewProps) {
     });
   }
 
+  if (isUsiaFiltered && data.usiaAktif) {
+    const opt = DAFTAR_KATEGORI_UMUR.find((k) => k.id === data.usiaAktif);
+    const label = opt ? opt.label : data.usiaAktif;
+    activeChips.push({
+      key: "usia",
+      label: `Usia: ${label}`,
+      onRemove: () => {
+        const params = new URLSearchParams(window.location.search);
+        params.delete("usia");
+        params.delete("hal");
+        router.push(`/bidan/kunjungan?${params.toString()}`);
+      },
+    });
+  }
+
   if (isDateFiltered) {
     activeChips.push({
       key: "periode",
@@ -76,6 +94,17 @@ export function KunjunganView({ data }: KunjunganViewProps) {
       },
     });
   }
+
+  const handleSelectUsia = (val: string) => {
+    const params = new URLSearchParams(window.location.search);
+    if (!val || val === "semua") {
+      params.delete("usia");
+    } else {
+      params.set("usia", val);
+    }
+    params.delete("hal");
+    router.push(`/bidan/kunjungan?${params.toString()}`);
+  };
 
   const handleResetAll = () => {
     const params = new URLSearchParams(window.location.search);
@@ -102,6 +131,18 @@ export function KunjunganView({ data }: KunjunganViewProps) {
         currentDari={data.dari}
         currentSampai={data.sampai}
         defaultPreset="hari-ini"
+        extraDesktopToolbar={
+          <FilterUsiaPopover
+            currentUsia={data.usiaAktif}
+            onSelect={handleSelectUsia}
+          />
+        }
+        extraMobileFilters={
+          <FilterUsiaMobile
+            currentUsia={data.usiaAktif}
+            onSelect={handleSelectUsia}
+          />
+        }
         activeChips={activeChips}
         onResetAll={handleResetAll}
         paginasi={data.paginasi}

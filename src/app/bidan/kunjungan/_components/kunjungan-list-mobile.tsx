@@ -49,7 +49,7 @@ export function KunjunganListMobile({ items }: KunjunganListMobileProps) {
               {item.patient.nama}
             </Link>
             <p className="text-xs font-mono text-ink-2 tabular-nums mt-0.5">
-              RM-{formatNomorRm(item.patient.rmSeq)}
+              RM-{formatNomorRm(item.patient.rmSeq)} • {item.usiaDisplay}
             </p>
           </div>
 
