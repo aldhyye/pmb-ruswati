@@ -149,6 +149,9 @@ export function labelKembali(path: string): string {
   if (basePath === "/bidan/pengaturan") {
     return "Pengaturan";
   }
+  if (basePath === "/bidan/akun-pasien") {
+    return "Akun belum tertaut";
+  }
 
   return "Kembali";
 }

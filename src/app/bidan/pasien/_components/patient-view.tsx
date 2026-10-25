@@ -9,6 +9,7 @@ import { BackLink } from "@/components/navigation/back-link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PatientTableDesktop } from "./patient-table-desktop";
 import { PatientListMobile } from "./patient-list-mobile";
+import { PasienListMoreMenu } from "./pasien-list-more-menu";
 import type { PaginasiResult } from "@/lib/paginasi";
 
 interface PatientItem {
@@ -85,14 +86,17 @@ export function PatientView({
     : [];
 
   const actionButton = (
-    <Link
-      id="tambah-pasien-btn"
-      href="/bidan/pasien/baru"
-      className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
-    >
-      <UserPlus size={16} aria-hidden />
-      <span>Tambah pasien</span>
-    </Link>
+    <div className="flex items-center gap-2">
+      <Link
+        id="tambah-pasien-btn"
+        href="/bidan/pasien/baru"
+        className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+      >
+        <UserPlus size={16} aria-hidden />
+        <span>Tambah pasien</span>
+      </Link>
+      <PasienListMoreMenu />
+    </div>
   );
 
   return (

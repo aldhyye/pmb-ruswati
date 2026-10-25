@@ -109,7 +109,7 @@ export function PatientHeader({
 
             {/* Menu Lainnya di HP (Pojok Kanan Atas) */}
             <div className="sm:hidden shrink-0">
-              <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} />
+              <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} userId={userId} />
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export function PatientHeader({
               </button>
             )}
 
-            <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} />
+            <PatientMoreMenu patientId={id} patientNama={nama} patientAktif={aktif} userId={userId} />
           </div>
         </div>
       </header>
