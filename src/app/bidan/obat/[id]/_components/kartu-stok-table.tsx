@@ -109,7 +109,7 @@ export function KartuStokTable({ items, satuan }: KartuStokTableProps) {
           return (
             <div
               key={item.id}
-              className="bg-card border border-line rounded-lg p-2.5 min-h-[56px] max-h-[72px] flex flex-col justify-center space-y-1"
+              className="bg-card border border-line rounded-lg p-2.5 min-h-14 max-h-18 flex flex-col justify-center space-y-1"
             >
               {/* Tingkat 1: Tipe + Alasan di kiri, Jumlah di kanan */}
               <div className="flex items-center justify-between gap-2">

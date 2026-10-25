@@ -188,7 +188,7 @@ export function DataPanel({
             {enableSearch && (
               <form
                 onSubmit={handleSearchSubmit}
-                className="relative flex-1 sm:flex-[0_1_260px] min-w-0 max-w-full sm:max-w-[260px]"
+                className="relative flex-1 sm:flex-[0_1_260px] min-w-0 max-w-full sm:max-w-65"
               >
                 <Search
                   size={15}
