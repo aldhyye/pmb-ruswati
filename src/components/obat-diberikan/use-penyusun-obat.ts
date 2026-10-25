@@ -179,6 +179,36 @@ export function usePenyusunObat({
     }
   };
 
+  const checkCanProceed = (): boolean => {
+    const hasSearchText = Boolean(
+      pemilihInputRef.current?.value && pemilihInputRef.current.value.trim(),
+    );
+    const hasMed = Boolean(selectedMed || customNama.trim() || hasSearchText);
+    const hasSatuan = Boolean(satuan.trim());
+    const hasAturanPakai = Boolean(aturanPakai.trim());
+    const hasKurangiStok = Boolean(kurangiStokManual.trim());
+    const hasCustomJumlah = Boolean(
+      jumlah.trim() !== "" && jumlah.trim() !== "1",
+    );
+    const isPartiallyFilled =
+      editingIndex !== null ||
+      hasMed ||
+      hasSatuan ||
+      hasAturanPakai ||
+      hasKurangiStok ||
+      hasCustomJumlah;
+
+    if (isPartiallyFilled) {
+      setBuilderError(
+        "Obat belum ditambahkan. Tekan 'Tambah obat' atau kosongkan isian.",
+      );
+      pemilihInputRef.current?.focus();
+      return false;
+    }
+    setBuilderError(null);
+    return true;
+  };
+
   const currentDisplayValue = selectedMed ? selectedMed.nama : customNama;
 
   return {
@@ -186,14 +216,26 @@ export function usePenyusunObat({
     customNama,
     isCustom,
     jumlah,
-    setJumlah,
+    setJumlah: (val: string) => {
+      setJumlah(val);
+      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
+    },
     satuan,
-    setSatuan,
+    setSatuan: (val: string) => {
+      setSatuan(val);
+      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
+    },
     kurangiStokManual,
-    setKurangiStokManual,
+    setKurangiStokManual: (val: string) => {
+      setKurangiStokManual(val);
+      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
+    },
     butuhKurangiStokManual,
     aturanPakai,
-    setAturanPakai,
+    setAturanPakai: (val: string) => {
+      setAturanPakai(val);
+      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
+    },
     builderError,
     currentDisplayValue,
     pemilihInputRef,
@@ -206,5 +248,6 @@ export function usePenyusunObat({
     handleReset,
     handleSubmit,
     handleKeyDownEnter,
+    checkCanProceed,
   };
 }

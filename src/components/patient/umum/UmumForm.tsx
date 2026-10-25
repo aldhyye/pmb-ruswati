@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -12,16 +12,18 @@ import { UmumVitalsSection } from "./umum-vitals-section";
 import { UmumDiagnosisTindakanSection } from "./umum-diagnosis-tindakan-section";
 import { UmumMedicinesSection } from "./umum-medicines-section";
 import { UmumHeader } from "./umum-header";
-import { createGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
+import { submitGeneralVisit } from "./umum-submit-helper";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { extractAlertErrors } from "@/lib/validation/helpers";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
+import type { DaftarObatDiberikanRef } from "@/components/obat-diberikan/daftar-obat-diberikan";
 
 export function UmumForm({
   patient,
   activeMedicines = [],
   frequentMedicineIds = [],
 }: UmumFormProps) {
+  const medicinesRef = useRef<DaftarObatDiberikanRef>(null);
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
@@ -79,61 +81,12 @@ export function UmumForm({
   };
 
   const onSubmit = (data: GeneralVisitInput) => {
+    if (medicinesRef.current && !medicinesRef.current.validateCanProceed()) {
+      return;
+    }
     setServerErrors([]);
     startTransition(async () => {
-      const formData = new FormData();
-      formData.set("tanggalKunjungan", data.tanggalKunjungan);
-      formData.set("keluhan", data.keluhan);
-
-      if (
-        data.sistolik !== undefined &&
-        data.sistolik !== null &&
-        String(data.sistolik).trim() !== ""
-      ) {
-        formData.set("sistolik", String(data.sistolik));
-      }
-      if (
-        data.diastolik !== undefined &&
-        data.diastolik !== null &&
-        String(data.diastolik).trim() !== ""
-      ) {
-        formData.set("diastolik", String(data.diastolik));
-      }
-      if (
-        data.suhuC !== undefined &&
-        data.suhuC !== null &&
-        String(data.suhuC).trim() !== ""
-      ) {
-        formData.set("suhuC", String(data.suhuC));
-      }
-      if (
-        data.nadi !== undefined &&
-        data.nadi !== null &&
-        String(data.nadi).trim() !== ""
-      ) {
-        formData.set("nadi", String(data.nadi));
-      }
-      if (
-        data.napas !== undefined &&
-        data.napas !== null &&
-        String(data.napas).trim() !== ""
-      ) {
-        formData.set("napas", String(data.napas));
-      }
-      if (
-        data.beratBadanKg !== undefined &&
-        data.beratBadanKg !== null &&
-        String(data.beratBadanKg).trim() !== ""
-      ) {
-        formData.set("beratBadanKg", String(data.beratBadanKg));
-      }
-      if (data.diagnosis) formData.set("diagnosis", data.diagnosis);
-      if (data.tindakan) formData.set("tindakan", data.tindakan);
-      if (data.medicines && data.medicines.length > 0) {
-        formData.set("medicinesJson", JSON.stringify(data.medicines));
-      }
-
-      const result = await createGeneralVisitAction(patient.id, {}, formData);
+      const result = await submitGeneralVisit(patient.id, data);
       if (result?.errors && result.errors.length > 0) {
         setServerErrors(result.errors);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -216,6 +169,7 @@ export function UmumForm({
         <UmumDiagnosisTindakanSection register={register} />
 
         <UmumMedicinesSection
+          ref={medicinesRef}
           control={control}
           setValue={setValue}
           watch={watch}

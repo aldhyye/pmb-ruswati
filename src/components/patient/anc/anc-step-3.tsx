@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import type { AncVisitInput } from "@/lib/validation/anc";
 import { Button } from "@/components/ui/Button";
-import { DaftarObatDiberikan } from "@/components/obat-diberikan/daftar-obat-diberikan";
+import {
+  DaftarObatDiberikan,
+  type DaftarObatDiberikanRef,
+} from "@/components/obat-diberikan/daftar-obat-diberikan";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "@/components/obat-diberikan/types";
 
 interface AncStep3Props {
@@ -26,6 +29,7 @@ export function AncStep3({
   onNext,
   onBack,
 }: AncStep3Props) {
+  const daftarObatRef = useRef<DaftarObatDiberikanRef>(null);
   const medicines = formValues.medicines || [];
   const hasMedicines = medicines.length > 0;
 
@@ -36,9 +40,17 @@ export function AncStep3({
     });
   };
 
+  const handleNext = () => {
+    if (daftarObatRef.current && !daftarObatRef.current.validateCanProceed()) {
+      return;
+    }
+    onNext();
+  };
+
   return (
     <div className="space-y-6">
       <DaftarObatDiberikan
+        ref={daftarObatRef}
         items={medicines}
         onChange={handleChangeMedicines}
         activeMedicines={activeMedicines}
@@ -52,7 +64,7 @@ export function AncStep3({
         <Button type="button" variant="secondary" onClick={onBack}>
           Kembali
         </Button>
-        <Button type="button" variant="primary" onClick={onNext}>
+        <Button type="button" variant="primary" onClick={handleNext}>
           {hasMedicines ? "Lanjut" : "Lanjut tanpa obat"}
         </Button>
       </div>

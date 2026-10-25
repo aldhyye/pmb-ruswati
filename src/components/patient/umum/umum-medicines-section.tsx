@@ -1,5 +1,6 @@
 "use client";
 
+import { forwardRef } from "react";
 import { useFieldArray } from "react-hook-form";
 import type {
   Control,
@@ -8,7 +9,10 @@ import type {
 } from "react-hook-form";
 import type { GeneralVisitInput } from "./types";
 import type { ActiveMedicineOption } from "@/components/obat-diberikan/types";
-import { DaftarObatDiberikan } from "@/components/obat-diberikan/daftar-obat-diberikan";
+import {
+  DaftarObatDiberikan,
+  type DaftarObatDiberikanRef,
+} from "@/components/obat-diberikan/daftar-obat-diberikan";
 
 interface UmumMedicinesSectionProps {
   control: Control<GeneralVisitInput>;
@@ -18,13 +22,19 @@ interface UmumMedicinesSectionProps {
   frequentMedicineIds?: string[];
 }
 
-export function UmumMedicinesSection({
-  control,
-  setValue,
-  watch,
-  activeMedicines,
-  frequentMedicineIds = [],
-}: UmumMedicinesSectionProps) {
+export const UmumMedicinesSection = forwardRef<
+  DaftarObatDiberikanRef,
+  UmumMedicinesSectionProps
+>(function UmumMedicinesSection(
+  {
+    control,
+    setValue,
+    watch,
+    activeMedicines,
+    frequentMedicineIds = [],
+  }: UmumMedicinesSectionProps,
+  ref,
+) {
   const { replace } = useFieldArray({
     control,
     name: "medicines",
@@ -34,6 +44,7 @@ export function UmumMedicinesSection({
 
   return (
     <DaftarObatDiberikan
+      ref={ref}
       items={medicines}
       onChange={(items) => {
         replace(items);
@@ -45,4 +56,4 @@ export function UmumMedicinesSection({
       isOptional
     />
   );
-}
+});

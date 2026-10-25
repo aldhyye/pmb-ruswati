@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useImperativeHandle, forwardRef } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { PenyusunObatDesktop } from "./penyusun-obat-desktop";
+import {
+  PenyusunObatDesktop,
+  type PenyusunObatDesktopHandle,
+} from "./penyusun-obat-desktop";
 import { BarisObatRamping } from "./baris-obat-ramping";
 import { SheetObatMobile } from "./sheet-obat-mobile";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
+
+export interface DaftarObatDiberikanRef {
+  validateCanProceed: () => boolean;
+}
 
 export interface DaftarObatDiberikanProps {
   items: PrescribedMedicineItem[];
@@ -19,19 +26,35 @@ export interface DaftarObatDiberikanProps {
   isOptional?: boolean;
 }
 
-export function DaftarObatDiberikan({
-  items,
-  onChange,
-  activeMedicines,
-  frequentMedicineIds = [],
-  stockWarnings = {},
-  title = "Obat yang diberikan",
-  subtitle,
-  isOptional = false,
-}: DaftarObatDiberikanProps) {
+export const DaftarObatDiberikan = forwardRef<
+  DaftarObatDiberikanRef,
+  DaftarObatDiberikanProps
+>(function DaftarObatDiberikan(
+  {
+    items,
+    onChange,
+    activeMedicines,
+    frequentMedicineIds = [],
+    stockWarnings = {},
+    title = "Obat yang diberikan",
+    subtitle,
+    isOptional = false,
+  }: DaftarObatDiberikanProps,
+  ref,
+) {
+  const desktopRef = useRef<PenyusunObatDesktopHandle>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [mobileEditingIndex, setMobileEditingIndex] = useState<number | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    validateCanProceed: () => {
+      if (desktopRef.current) {
+        return desktopRef.current.validateCanProceed();
+      }
+      return true;
+    },
+  }));
 
   // Deteksi duplikasi ID obat dari stok di sisi klien
   const duplicateMap = useMemo(() => {
@@ -112,6 +135,7 @@ export function DaftarObatDiberikan({
       {/* Desktop (>= 768px): Panel Penyusun Langsung di Halaman + Daftar Ramping Tanpa Kotak */}
       <div className="hidden md:block space-y-3">
         <PenyusunObatDesktop
+          ref={desktopRef}
           activeMedicines={activeMedicines}
           frequentMedicineIds={frequentMedicineIds}
           existingItems={items}
@@ -201,4 +225,4 @@ export function DaftarObatDiberikan({
       />
     </div>
   );
-}
+});

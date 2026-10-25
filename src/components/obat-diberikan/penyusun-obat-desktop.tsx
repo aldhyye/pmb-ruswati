@@ -17,16 +17,26 @@ interface PenyusunObatDesktopProps {
   onCancelEdit?: () => void;
 }
 
-export function PenyusunObatDesktop({
-  activeMedicines,
-  frequentMedicineIds = [],
-  existingItems,
-  editingIndex,
-  editingItem,
-  onAdd,
-  onUpdate,
-  onCancelEdit,
-}: PenyusunObatDesktopProps) {
+export interface PenyusunObatDesktopHandle {
+  validateCanProceed: () => boolean;
+}
+
+export const PenyusunObatDesktop = React.forwardRef<
+  PenyusunObatDesktopHandle,
+  PenyusunObatDesktopProps
+>(function PenyusunObatDesktop(
+  {
+    activeMedicines,
+    frequentMedicineIds = [],
+    existingItems,
+    editingIndex,
+    editingItem,
+    onAdd,
+    onUpdate,
+    onCancelEdit,
+  }: PenyusunObatDesktopProps,
+  ref,
+) {
   const {
     selectedMed,
     isCustom,
@@ -51,6 +61,7 @@ export function PenyusunObatDesktop({
     handleReset,
     handleSubmit,
     handleKeyDownEnter,
+    checkCanProceed,
   } = usePenyusunObat({
     activeMedicines,
     existingItems,
@@ -60,6 +71,10 @@ export function PenyusunObatDesktop({
     onUpdate,
     onCancelEdit,
   });
+
+  React.useImperativeHandle(ref, () => ({
+    validateCanProceed: checkCanProceed,
+  }));
 
   return (
     <div className="@container bg-sunken border border-line rounded-xl p-4 space-y-3">
@@ -231,4 +246,4 @@ export function PenyusunObatDesktop({
       </div>
     </div>
   );
-}
+});
