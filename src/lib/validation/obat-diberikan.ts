@@ -3,8 +3,56 @@ import {
   hitungPenguranganStok,
   isValidJumlahFormat,
 } from "@/lib/obat/pengurangan-stok";
-
 import { optionalNumber } from "./helpers";
+
+export const MEDICINES_FORM_KEY = "medicinesJson";
+
+/**
+ * Serialisasi daftar obat yang diberikan ke string JSON untuk FormData.
+ */
+export function serialisasiDaftarObat(
+  items: PrescribedMedicineItem[] | undefined | null,
+): string {
+  return JSON.stringify(items || []);
+}
+
+/**
+ * Deserialisasi nilai FormData mentah (string JSON atau array) menjadi array objek obat.
+ */
+export function deserialisasiDaftarObat(raw: unknown): unknown[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/**
+ * Mengubah ZodError menjadi Record<string, string[]> dengan path lengkap titik
+ * (mis. "medicines.0.jumlah", "medicines.1.jumlahKeluar") agar indeks baris tidak hilang.
+ */
+export function petakanZodKeFieldErrors(
+  error: z.ZodError,
+): Record<string, string[]> {
+  const fieldErrors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const pathStr = issue.path.join(".");
+    if (!pathStr) continue;
+    if (!fieldErrors[pathStr]) {
+      fieldErrors[pathStr] = [];
+    }
+    fieldErrors[pathStr].push(issue.message);
+  }
+  return fieldErrors;
+}
 
 /**
  * Skema validasi untuk satu baris obat yang diberikan, baik dari stok klinik
@@ -21,7 +69,12 @@ export const prescribedMedicineItemSchema = z
       .min(1, "Satuan wajib diisi")
       .max(20, "Satuan maksimal 20 karakter"),
     aturanPakai: z.string().trim().optional().nullable(),
-    jumlahKeluar: optionalNumber(0, undefined, "Kurangi stok minimal 0.", true),
+    jumlahKeluar: optionalNumber(
+      0,
+      undefined,
+      "Kurangi stok harus berupa bilangan bulat 0 atau lebih",
+      true,
+    ),
     satuanStok: z.string().trim().optional().nullable(),
     stokTersedia: z.number().optional().nullable(),
   })
@@ -59,11 +112,14 @@ export const prescribedMedicineItemSchema = z
         });
 
         // Pada mode manual (satuan beda / pecahan), kurangi stok wajib diisi (boleh 0)
-        if (hasil.butuhManual && (data.jumlahKeluar === null || data.jumlahKeluar === undefined)) {
+        if (
+          hasil.butuhManual &&
+          (data.jumlahKeluar === null || data.jumlahKeluar === undefined)
+        ) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["jumlahKeluar"],
-            message: "Kurangi stok wajib diisi",
+            message: "Kurangi stok wajib diisi (isi 0 jika tidak mengurangi stok)",
           });
           return;
         }
@@ -75,16 +131,6 @@ export const prescribedMedicineItemSchema = z
             message: hasil.galat,
           });
         }
-      } else {
-        // Bila satuanStok belum diketahui di skema, pastikan jika bukan bulat otomatis maka jumlahKeluar wajib
-        const isBulat = /^[1-9]\d*$/.test(data.jumlah.trim());
-        if (!isBulat && (data.jumlahKeluar === null || data.jumlahKeluar === undefined)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ["jumlahKeluar"],
-            message: "Kurangi stok wajib diisi",
-          });
-        }
       }
     }
   });
@@ -93,7 +139,8 @@ export type PrescribedMedicineItem = z.infer<typeof prescribedMedicineItemSchema
 
 /**
  * Skema daftar obat yang diberikan pada kunjungan (Pemeriksaan Umum / ANC).
- * Menolak duplikat obat stok yang sama, mengizinkan daftar kosong.
+ * Menolak duplikat obat stok yang sama, mengizinkan daftar kosong,
+ * dan memastikan pesan galat menyertakan nama obat dan nomor baris.
  */
 export const prescribedMedicinesListSchema = z
   .array(prescribedMedicineItemSchema)
@@ -102,12 +149,13 @@ export const prescribedMedicinesListSchema = z
     const seenIds = new Set<string>();
     medicines.forEach((med, idx) => {
       const medId = med.medicineId?.trim();
+      const nama = med.namaObat?.trim() || `Obat ${idx + 1}`;
       if (medId) {
         if (seenIds.has(medId)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [idx, "namaObat"],
-            message: "Obat ini sudah ada di baris lain",
+            message: `${nama} (baris ${idx + 1}): Obat ini sudah ada di daftar.`,
           });
         }
         seenIds.add(medId);
@@ -116,3 +164,4 @@ export const prescribedMedicinesListSchema = z
   });
 
 export type PrescribedMedicinesList = z.infer<typeof prescribedMedicinesListSchema>;
+

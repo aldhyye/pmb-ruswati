@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   prescribedMedicineItemSchema,
   prescribedMedicinesListSchema,
+  serialisasiDaftarObat,
+  deserialisasiDaftarObat,
+  petakanZodKeFieldErrors,
 } from "../validation/obat-diberikan";
 
 describe("Validasi Obat yang Diberikan", () => {
@@ -35,7 +38,7 @@ describe("Validasi Obat yang Diberikan", () => {
     expect(res.success).toBe(false);
     if (!res.success) {
       const issue = res.error.issues.find((i) =>
-        i.message.includes("Obat ini sudah ada di baris lain"),
+        i.message.includes("sudah ada di daftar"),
       );
       expect(issue).toBeDefined();
     }
@@ -155,4 +158,51 @@ describe("Validasi Obat yang Diberikan", () => {
       expect(resMl.success).toBe(true);
     });
   });
+
+  describe("Serialisasi dan Deserialisasi Daftar Obat", () => {
+    it("serialisasi dan deserialisasi bekerja bolak-balik dengan benar", () => {
+      const items = [
+        {
+          medicineId: "med-1",
+          namaObat: "Paracetamol",
+          jumlah: "10",
+          satuan: "tablet",
+          jumlahKeluar: 10,
+        },
+      ];
+      const serialized = serialisasiDaftarObat(items);
+      expect(typeof serialized).toBe("string");
+      const deserialized = deserialisasiDaftarObat(serialized);
+      expect(deserialized).toEqual(items);
+    });
+
+    it("deserialisasi menangani nilai kosong atau format JSON rusak secara aman", () => {
+      expect(deserialisasiDaftarObat(null)).toEqual([]);
+      expect(deserialisasiDaftarObat("")).toEqual([]);
+      expect(deserialisasiDaftarObat("   ")).toEqual([]);
+      expect(deserialisasiDaftarObat("{ broken json")).toEqual([]);
+      expect(deserialisasiDaftarObat({ notAnArray: true })).toEqual([]);
+    });
+  });
+
+  describe("petakanZodKeFieldErrors", () => {
+    it("mempertahankan path bersarang lengkap titik", () => {
+      const parsed = prescribedMedicinesListSchema.safeParse([
+        {
+          medicineId: "med-1",
+          namaObat: "",
+          jumlah: "0",
+          satuan: "",
+        },
+      ]);
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) {
+        const fieldErrors = petakanZodKeFieldErrors(parsed.error);
+        expect(fieldErrors["0.namaObat"]).toBeDefined();
+        expect(fieldErrors["0.jumlah"]).toBeDefined();
+        expect(fieldErrors["0.satuan"]).toBeDefined();
+      }
+    });
+  });
 });
+
