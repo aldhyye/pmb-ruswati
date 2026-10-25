@@ -81,24 +81,32 @@ export function UmumForm({
     });
   };
 
-  const onSubmit = (data: GeneralVisitInput) => {
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (medicinesRef.current && !medicinesRef.current.validateCanProceed()) {
       return;
     }
-    setServerState({});
-    startTransition(async () => {
-      const result = await submitGeneralVisit(patient.id, data);
-      if (
-        result &&
-        ((result.errors && result.errors.length > 0) ||
-          (result.fieldErrors && Object.keys(result.fieldErrors).length > 0))
-      ) {
-        setServerState(result);
+    handleSubmit(
+      (data) => {
+        setServerState({});
+        startTransition(async () => {
+          const result = await submitGeneralVisit(patient.id, data);
+          if (
+            result &&
+            ((result.errors && result.errors.length > 0) ||
+              (result.fieldErrors && Object.keys(result.fieldErrors).length > 0))
+          ) {
+            setServerState(result);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            clearDraft();
+          }
+        });
+      },
+      () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        clearDraft();
-      }
-    });
+      },
+    )(e);
   };
 
   const pemetaan = petakanGalatWizard({
@@ -183,9 +191,7 @@ export function UmumForm({
       )}
 
       <form
-        onSubmit={handleSubmit(onSubmit, () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        })}
+        onSubmit={handleFormSubmit}
         noValidate
         className="space-y-6 scroll-pb-28 pb-4"
       >
