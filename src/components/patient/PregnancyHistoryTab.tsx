@@ -177,7 +177,7 @@ export function PregnancyHistoryTab({
                       <td className="px-4 py-3.5 text-ink">
                         {formatPenolongPersalinan(h.penolong)}
                       </td>
-                      <td className="px-4 py-3.5 text-ink-2 max-w-xs truncate">
+                      <td className="px-4 py-3.5 text-ink-2 max-w-xs break-words">
                         {h.masalah || "—"}
                       </td>
                       <td className="px-4 py-3.5 text-right">
@@ -246,7 +246,7 @@ export function PregnancyHistoryTab({
                     </div>
                     <div>
                       <span className="block font-medium text-ink">Masalah:</span>
-                      <span className="truncate block">{h.masalah || "—"}</span>
+                      <span className="break-words block">{h.masalah || "—"}</span>
                     </div>
                   </div>
                 </div>

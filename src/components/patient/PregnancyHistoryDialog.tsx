@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type {
   PregnancyHistoryFormValues,
@@ -49,16 +50,16 @@ export function PregnancyHistoryDialog({
     onSaveDraft,
   });
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="pregnancy-history-dialog-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/50 backdrop-blur-xs"
     >
-      <div className="w-full sm:max-w-lg bg-card rounded-t-2xl sm:rounded-2xl border border-line shadow-none overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full sm:max-w-lg bg-card rounded-t-2xl sm:rounded-2xl border border-line shadow-none overflow-hidden max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Header Dialog */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-sunken/40">
           <div>
@@ -114,6 +115,7 @@ export function PregnancyHistoryDialog({
           />
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

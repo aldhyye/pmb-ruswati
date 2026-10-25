@@ -23,7 +23,7 @@ export default async function BidanLayout({
   const { user } = await requireBidan();
 
   return (
-    <div className="min-h-screen bg-paper flex flex-col lg:flex-row">
+    <div className="min-h-dvh bg-paper flex flex-col lg:flex-row">
       {/* Tautan Lewati ke Konten Utama (elemen fokus pertama) */}
       <a
         href="#konten-utama"
@@ -45,7 +45,7 @@ export default async function BidanLayout({
       {/* Navigasi Samping Desktop (>=1024px: lebar 240px) */}
       <aside
         aria-label="Navigasi Bidan"
-        className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-card border-r border-line min-h-screen sticky top-0 h-screen"
+        className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-card border-r border-line min-h-dvh sticky top-0 h-dvh"
       >
         {/* Brand Bidan */}
         <div className="p-4 border-b border-line">

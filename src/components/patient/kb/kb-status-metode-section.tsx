@@ -86,7 +86,7 @@ export function KbStatusMetodeSection({
             min={patient.tanggalLahir}
             max={maxDate}
             {...register("tanggalKunjungan")}
-            className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+            className="w-full sm:w-44 px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
           {errors.tanggalKunjungan?.message && (
             <p className="text-xs text-danger mt-1 font-medium">
@@ -110,7 +110,7 @@ export function KbStatusMetodeSection({
             type="date"
             max={maxDate}
             {...register("hphtTerakhir")}
-            className="w-full sm:w-48 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+            className="w-full sm:w-48 px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
           <p className="text-[11px] text-ink-2 mt-1">
             Hari pertama haid terakhir. Tidak boleh setelah tanggal kunjungan.

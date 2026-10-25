@@ -67,7 +67,7 @@ export function UmumMedicineRow({
                     setValue(`medicines.${index}.jumlah`, `1 ${chosen.satuan}`);
                   }
                 }}
-                className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                className="w-full px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
               >
                 <option value="" disabled>
                   -- Pilih Obat Aktif --
@@ -95,7 +95,7 @@ export function UmumMedicineRow({
                 type="text"
                 placeholder="mis. Paracetamol Syrup / Obat resep luar"
                 {...register(`medicines.${index}.namaObat` as const)}
-                className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                className="w-full px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
               />
               <p className="text-[11px] text-ink-2 mt-1">
                 Tidak tercatat di stok. Stok tidak berkurang.
@@ -139,7 +139,7 @@ export function UmumMedicineRow({
                       }
                     },
                   })}
-                  className="w-24 px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 tabular-nums"
+                  className="w-24 px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 tabular-nums"
                 />
                 {selectedMed && (
                   <span className="text-xs text-ink-2 font-medium shrink-0">
@@ -159,7 +159,7 @@ export function UmumMedicineRow({
               type="text"
               placeholder="mis. 1 botol"
               {...register(`medicines.${index}.jumlah` as const)}
-              className="w-full px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+              className="w-full px-3 py-2 text-base text-ink bg-card border border-line rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
             />
           )}
         </div>
@@ -177,7 +177,7 @@ export function UmumMedicineRow({
             type="text"
             placeholder="mis. 3x1 sesudah makan"
             {...register(`medicines.${index}.aturanPakai` as const)}
-            className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+            className="w-full px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
           />
         </div>
 
@@ -187,7 +187,7 @@ export function UmumMedicineRow({
             type="button"
             onClick={() => onRemove(index)}
             aria-label={`Hapus baris obat ke-${index + 1}`}
-            className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11 min-w-11 flex items-center justify-center"
+            className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-12 min-w-12 flex items-center justify-center"
           >
             <Trash2 size={16} aria-hidden />
           </button>

@@ -120,7 +120,7 @@ export function PatientView({
                 action={
                   <Link
                     href={`/bidan/pasien/baru?nama=${encodeURIComponent(q)}`}
-                    className="inline-flex items-center gap-2 min-h-11 px-4 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                    className="inline-flex items-center gap-2 min-h-12 px-4 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                   >
                     <UserPlus size={16} aria-hidden />
                     <span>Tambah sebagai pasien baru</span>
@@ -135,7 +135,7 @@ export function PatientView({
                 action={
                   <Link
                     href="/bidan/pasien/baru"
-                    className="inline-flex items-center gap-2 min-h-11 px-4 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                    className="inline-flex items-center gap-2 min-h-12 px-4 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                   >
                     <UserPlus size={16} aria-hidden />
                     <span>Tambah pasien</span>

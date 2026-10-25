@@ -102,7 +102,7 @@ function StokMasukFormContent({
           type="date"
           value={kedaluwarsa}
           onChange={(e) => setKedaluwarsa(e.target.value)}
-          className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
         />
         <p className="text-xs text-ink-2 mt-1">
           Batch yang sudah kedaluwarsa tidak dapat dicatat masuk.
@@ -118,7 +118,7 @@ function StokMasukFormContent({
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
           placeholder="Mis. Faktur #1234 / Nama Supplier"
-          className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
         />
       </div>
 

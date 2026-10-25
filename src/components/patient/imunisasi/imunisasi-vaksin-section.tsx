@@ -86,7 +86,7 @@ export function ImunisasiVaksinSection({
                     <select
                       id={`doses.${index}.jenisVaksin`}
                       {...register(`doses.${index}.jenisVaksin` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                      className="w-full px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
                     >
                       <option value="">-- Pilih Jenis Vaksin --</option>
                       {DAFTAR_VAKSIN.map((v) => (
@@ -113,7 +113,7 @@ export function ImunisasiVaksinSection({
                     <select
                       id={`doses.${index}.dosisKe`}
                       {...register(`doses.${index}.dosisKe` as const)}
-                      className="w-full px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                      className="w-full px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
                     >
                       <option value="">Dosis Tunggal / -</option>
                       {DOSIS_OPTIONS.map((d) => (
@@ -130,7 +130,7 @@ export function ImunisasiVaksinSection({
                       type="button"
                       onClick={() => remove(index)}
                       aria-label={`Hapus baris vaksin ke-${index + 1}`}
-                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11 min-w-11 flex items-center justify-center"
+                      className="p-2.5 text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-12 min-w-12 flex items-center justify-center"
                     >
                       <Trash2 size={16} aria-hidden />
                     </button>
@@ -151,7 +151,7 @@ export function ImunisasiVaksinSection({
                       type="text"
                       placeholder="Masukkan nama vaksin..."
                       {...register(`doses.${index}.namaVaksinLainnya` as const)}
-                      className="w-full max-w-md px-3 py-2 text-sm bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                      className="w-full max-w-md px-3 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
                     />
                   </div>
                 )}

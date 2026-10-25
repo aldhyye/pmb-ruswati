@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface DialogProps {
@@ -98,9 +99,9 @@ export function Dialog({
     };
   }, [isOpen, onClose, triggerRef]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="presentation"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40"
@@ -117,7 +118,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="w-full max-w-md bg-card border border-line rounded-lg p-6 space-y-4 focus:outline-none"
+        className="w-full max-w-md bg-card border border-line rounded-lg p-6 space-y-4 focus:outline-none max-h-[90dvh] overflow-y-auto"
       >
         {/* Header Dialog */}
         <div className="flex items-start justify-between gap-4">
@@ -135,7 +136,7 @@ export function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="shrink-0 p-1 rounded-sm text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="shrink-0 p-1 rounded-sm text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 min-w-12 flex items-center justify-center"
           >
             <X size={18} aria-hidden />
           </button>
@@ -144,6 +145,7 @@ export function Dialog({
         {/* Isi Dialog */}
         <div className="pt-2">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

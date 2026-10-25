@@ -48,7 +48,7 @@ export function UmumHeader({
             min={patient.tanggalLahir}
             max={maxDate}
             {...register("tanggalKunjungan")}
-            className="w-full sm:w-44 px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+            className="w-full sm:w-44 px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
           {errors.tanggalKunjungan?.message && (
             <p className="text-xs text-danger mt-1 font-medium">

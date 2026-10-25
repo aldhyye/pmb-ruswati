@@ -57,7 +57,7 @@ export function ImunisasiNextScheduleSection({
             type="date"
             min={minDate}
             {...register("tanggalBerikutnya")}
-            className="w-full px-3 py-2 text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-11"
+            className="w-full px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
           {errors.tanggalBerikutnya?.message && (
             <p className="text-xs text-danger mt-1 font-medium">
@@ -78,7 +78,7 @@ export function ImunisasiNextScheduleSection({
                       shouldDirty: true,
                     });
                   }}
-                  className="px-3 py-2 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                  className="px-3 py-2 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
                 >
                   {m} bulan
                 </button>

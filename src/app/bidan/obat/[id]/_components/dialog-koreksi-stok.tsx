@@ -148,7 +148,7 @@ function KoreksiStokFormContent({
               <button
                 type="button"
                 onClick={() => setJenis("KURANGI")}
-                className={`min-h-11 px-3 py-2 text-xs font-semibold rounded-sm border transition-colors ${
+                className={`min-h-12 px-3 py-2 text-xs font-semibold rounded-sm border transition-colors ${
                   jenis === "KURANGI"
                     ? "bg-danger-bg text-danger border-danger/40"
                     : "bg-card text-ink-2 hover:bg-sunken border-line"
@@ -159,7 +159,7 @@ function KoreksiStokFormContent({
               <button
                 type="button"
                 onClick={() => setJenis("TAMBAH")}
-                className={`min-h-11 px-3 py-2 text-xs font-semibold rounded-sm border transition-colors ${
+                className={`min-h-12 px-3 py-2 text-xs font-semibold rounded-sm border transition-colors ${
                   jenis === "TAMBAH"
                     ? "bg-teal-50 text-teal-700 border-teal-700"
                     : "bg-card text-ink-2 hover:bg-sunken border-line"
@@ -201,7 +201,7 @@ function KoreksiStokFormContent({
               onChange={(e) =>
                 setAlasan(e.target.value as "KOREKSI" | "RUSAK_KEDALUWARSA")
               }
-              className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+              className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
             >
               <option value="KOREKSI">Koreksi Hitungan / Selisih Fisik</option>
               <option value="RUSAK_KEDALUWARSA">Barang Rusak / Kedaluwarsa</option>
@@ -219,7 +219,7 @@ function KoreksiStokFormContent({
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
               placeholder="Contoh: Kemasan basah / botol pecah / stok fisik selisih 2"
-              className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+              className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
             />
           </div>
         </>

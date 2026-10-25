@@ -100,7 +100,7 @@ export function SearchField({
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label="Cari pasien"
-        className="w-full min-h-12 pl-11 pr-11 py-2.5 text-sm sm:text-base text-ink bg-white border border-line rounded-md placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
+        className="w-full min-h-12 pl-11 pr-11 py-2.5 text-base text-ink bg-white border border-line rounded-md placeholder:text-line-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition-colors"
       />
 
       {value && (

@@ -105,7 +105,7 @@ function ObatFormContent({
           value={nama}
           onChange={(e) => setNama(e.target.value)}
           placeholder="Contoh: Paracetamol 500 mg"
-          className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
         />
       </div>
 
@@ -139,7 +139,7 @@ function ObatFormContent({
           required
           value={batasMinimum}
           onChange={(e) => setBatasMinimum(e.target.value)}
-          className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
+          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
         />
         <p className="text-xs text-ink-2 mt-1">
           Status &quot;Menipis&quot; akan aktif bila stok tersedia &le; batas minimum ini.
@@ -163,7 +163,7 @@ function ObatFormContent({
                 value={stokAwalJumlah}
                 onChange={(e) => setStokAwalJumlah(e.target.value)}
                 placeholder="0"
-                className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
+                className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 tabular-nums"
               />
             </div>
             <div>
@@ -174,7 +174,7 @@ function ObatFormContent({
                 type="date"
                 value={stokAwalKedaluwarsa}
                 onChange={(e) => setStokAwalKedaluwarsa(e.target.value)}
-                className="w-full min-h-12 px-3 py-2 text-sm text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+                className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
               />
             </div>
           </div>

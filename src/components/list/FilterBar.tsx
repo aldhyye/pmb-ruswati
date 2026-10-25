@@ -41,7 +41,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={() => setIsSheetOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-line text-xs font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-line text-xs font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
         >
           <SlidersHorizontal size={15} aria-hidden />
           <span>Filter</span>
@@ -88,7 +88,7 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={() => setIsSheetOpen(false)}
-                className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
+                className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
               >
                 Tutup & Terapkan
               </button>
