@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import { optionalNumber } from "./helpers";
 import {
   prescribedMedicineItemSchema,
   prescribedMedicinesListSchema,
@@ -19,65 +20,12 @@ export const generalVisitSchema = z
     keluhan: z.string().trim().min(1, "Keluhan utama wajib diisi"),
 
     // Tanda vital (semua opsional)
-    sistolik: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 60 && n <= 260;
-      }, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg")
-      .optional()
-      .nullable(),
-
-    diastolik: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 160;
-      }, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg")
-      .optional()
-      .nullable(),
-
-    suhuC: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 30 && n <= 45;
-      }, "Suhu tubuh harus antara 30 - 45 °C")
-      .optional()
-      .nullable(),
-
-    nadi: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 220;
-      }, "Frekuensi nadi harus berupa bilangan bulat antara 30 - 220 x/menit")
-      .optional()
-      .nullable(),
-
-    napas: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 5 && n <= 80;
-      }, "Frekuensi napas harus berupa bilangan bulat antara 5 - 80 x/menit")
-      .optional()
-      .nullable(),
-
-    beratBadanKg: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 0.5 && n <= 250;
-      }, "Berat badan harus antara 0,5 - 250 kg")
-      .optional()
-      .nullable(),
+    sistolik: optionalNumber(60, 260, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg", true),
+    diastolik: optionalNumber(30, 160, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg", true),
+    suhuC: optionalNumber(30, 45, "Suhu tubuh harus antara 30 - 45 °C"),
+    nadi: optionalNumber(30, 220, "Frekuensi nadi harus berupa bilangan bulat antara 30 - 220 x/menit", true),
+    napas: optionalNumber(5, 80, "Frekuensi napas harus berupa bilangan bulat antara 5 - 80 x/menit", true),
+    beratBadanKg: optionalNumber(0.5, 250, "Berat badan harus antara 0,5 - 250 kg"),
 
     // Diagnosis & Pelaksanaan/Tindakan (opsional)
     diagnosis: z.string().trim().optional().nullable(),

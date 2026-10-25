@@ -37,14 +37,15 @@ describe("validasiDanBentukItemObat", () => {
       expect(res.item.medicineId).toBe("med-1");
       expect(res.item.namaObat).toBe("Paracetamol 500mg");
       expect(res.item.jumlahKeluar).toBe(5);
-      expect(res.item.jumlah).toBe("5 tablet");
+      expect(res.item.jumlah).toBe("5");
+      expect(res.item.satuan).toBe("tablet");
     }
   });
 
   it("gagal jika jumlah obat bukan angka positif", () => {
     const res = callValidasi({ jumlah: "0" });
     expect(res.success).toBe(false);
-    if (!res.success) expect(res.error).toContain("harus berupa angka positif");
+    if (!res.success) expect(res.error).toContain("Isi angka lebih dari 0.");
   });
 
   it("gagal jika jumlah obat stok melebihi stok tersedia", () => {
@@ -55,7 +56,7 @@ describe("validasiDanBentukItemObat", () => {
 
   it("gagal jika obat stok duplikat kecuali mode edit", () => {
     const existing = [
-      { medicineId: "med-1", namaObat: "Paracetamol 500mg", jumlahKeluar: 2, jumlah: "2 tablet" },
+      { medicineId: "med-1", namaObat: "Paracetamol 500mg", jumlahKeluar: 2, jumlah: "2", satuan: "tablet" },
     ];
     const resDup = callValidasi({ existingItems: existing });
     expect(resDup.success).toBe(false);
@@ -74,7 +75,8 @@ describe("validasiDanBentukItemObat", () => {
     expect(resSuccess.success).toBe(true);
     if (resSuccess.success) {
       expect(resSuccess.item.medicineId).toBeNull();
-      expect(resSuccess.item.jumlah).toBe("1 tube");
+      expect(resSuccess.item.jumlah).toBe("1");
+      expect(resSuccess.item.satuan).toBe("tube");
     }
 
     const resNoUnit = callValidasi({ selectedMed: null, customNama: "Salep Kulit", satuan: "" });

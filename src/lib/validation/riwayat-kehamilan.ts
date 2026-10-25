@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
+import { optionalNumber } from "./helpers";
 
 export const hasilKehamilanEnum = z.enum(
   ["LAHIR_HIDUP", "LAHIR_MATI", "KEGUGURAN"],
@@ -35,15 +36,11 @@ const tahunField = z
     return !isNaN(n) && n >= 1900;
   }, "Tahun tidak valid.");
 
-const usiaKehamilanField = z.preprocess(
-  emptyToUndefined,
-  z
-    .string()
-    .refine((val) => {
-      const n = parseInt(val, 10);
-      return !isNaN(n) && n >= 4 && n <= 45;
-    }, "Usia kehamilan harus antara 4 - 45 minggu.")
-    .optional(),
+const usiaKehamilanField = optionalNumber(
+  4,
+  45,
+  "Usia kehamilan harus antara 4 - 45 minggu.",
+  true,
 );
 
 const masalahField = z.preprocess(
@@ -51,7 +48,12 @@ const masalahField = z.preprocess(
   z.string().trim().max(1000, "Catatan masalah maksimal 1000 karakter.").optional(),
 );
 
-const tahunLahirPasienField = z.number().optional();
+const tahunLahirPasienField = optionalNumber(
+  1900,
+  2100,
+  "Tahun lahir tidak valid.",
+  true,
+);
 
 // 1. Lahir Hidup
 const lahirHidupSchema = z.object({
@@ -87,15 +89,11 @@ const lahirMatiSchema = z.object({
   tahun: tahunField,
   usiaKehamilanMinggu: usiaKehamilanField,
   kembar: z.boolean().optional(),
-  beratLahirGram: z.preprocess(
-    emptyToUndefined,
-    z
-      .string()
-      .refine((val) => {
-        const n = parseInt(val, 10);
-        return !isNaN(n) && Number.isInteger(n) && n >= 200 && n <= 7000;
-      }, "Berat lahir harus berupa bilangan bulat antara 200 - 7000 gram.")
-      .optional(),
+  beratLahirGram: optionalNumber(
+    200,
+    7000,
+    "Berat lahir harus berupa bilangan bulat antara 200 - 7000 gram.",
+    true,
   ),
   caraPersalinan: z.preprocess(
     emptyToUndefined,

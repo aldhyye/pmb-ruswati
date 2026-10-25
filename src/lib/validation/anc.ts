@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
-import { optionalEnum } from "./helpers";
+import { optionalEnum, optionalNumber } from "./helpers";
 import { prescribedMedicinesListSchema } from "./obat-diberikan";
 
 export const ancVisitSchema = z
@@ -44,31 +44,10 @@ export const ancVisitSchema = z
         const n = Number(val.replace(",", "."));
         return !isNaN(n) && n >= 100 && n <= 220;
       }, "Tinggi badan harus antara 100 - 220 cm."),
-    lilaCm: z
-      .string()
-      .refine((val) => {
-        if (!val || val.trim() === "") return true;
-        const n = Number(val.replace(",", "."));
-        return !isNaN(n) && n >= 10 && n <= 50;
-      }, "Lingkar lengan atas (LILA) harus antara 10 - 50 cm.")
-      .optional(),
+    lilaCm: optionalNumber(10, 50, "Lingkar lengan atas (LILA) harus antara 10 - 50 cm."),
     statusTd: optionalEnum(["BELUM", "T1", "T2", "T3", "T4", "T5", "TIDAK_TAHU"] as const),
-    tinggiFundusCm: z
-      .string()
-      .refine((val) => {
-        if (!val || val.trim() === "") return true;
-        const n = Number(val.replace(",", "."));
-        return !isNaN(n) && n >= 0 && n <= 60;
-      }, "Tinggi fundus uteri (TFU) harus antara 0 - 60 cm.")
-      .optional(),
-    djj: z
-      .string()
-      .refine((val) => {
-        if (!val || val.trim() === "") return true;
-        const n = Number(val);
-        return !isNaN(n) && Number.isInteger(n) && n >= 60 && n <= 220;
-      }, "Denyut jantung janin (DJJ) harus antara 60 - 220 bpm.")
-      .optional(),
+    tinggiFundusCm: optionalNumber(0, 60, "Tinggi fundus uteri (TFU) harus antara 0 - 60 cm."),
+    djj: optionalNumber(60, 220, "Denyut jantung janin (DJJ) harus antara 60 - 220 bpm.", true),
     keluhan: z.string().trim().max(1000, "Keluhan maksimal 1000 karakter.").optional(),
     hpht: z
       .string()

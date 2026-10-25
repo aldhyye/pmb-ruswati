@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
+import { optionalNumber } from "./helpers";
+
 export const obatFormSchema = z
   .object({
     nama: z
@@ -17,12 +19,7 @@ export const obatFormSchema = z
       .number({ message: "Batas minimum harus berupa angka" })
       .int("Batas minimum harus bilangan bulat")
       .min(0, "Batas minimum tidak boleh negatif"),
-    stokAwalJumlah: z.coerce
-      .number()
-      .int("Jumlah stok awal harus bilangan bulat")
-      .min(0, "Jumlah stok awal minimal 0")
-      .optional()
-      .nullable(),
+    stokAwalJumlah: optionalNumber(0, undefined, "Jumlah stok awal minimal 0", true),
     stokAwalKedaluwarsa: z
       .string()
       .trim()

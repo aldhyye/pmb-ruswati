@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
-import { optionalDate } from "./helpers";
+import { optionalDate, optionalNumber } from "./helpers";
 
 export const STATUS_AKSEPTOR_ENUM = ["BARU", "ULANG", "GANTI_CARA", "CABUT"] as const;
 
@@ -18,35 +18,9 @@ export const kbVisitSchema = z
 
     metode: z.string().trim().min(1, "Pilih metode kontrasepsi"),
 
-    sistolik: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 60 && n <= 260;
-      }, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg")
-      .optional()
-      .nullable(),
-
-    diastolik: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && Number.isInteger(n) && n >= 30 && n <= 160;
-      }, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg")
-      .optional()
-      .nullable(),
-
-    beratBadanKg: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 20 && n <= 200;
-      }, "Berat badan harus antara 20 - 200 kg")
-      .optional()
-      .nullable(),
+    sistolik: optionalNumber(60, 260, "Sistolik harus berupa bilangan bulat antara 60 - 260 mmHg", true),
+    diastolik: optionalNumber(30, 160, "Diastolik harus berupa bilangan bulat antara 30 - 160 mmHg", true),
+    beratBadanKg: optionalNumber(20, 200, "Berat badan harus antara 20 - 200 kg"),
 
     tanggalKembali: optionalDate("Format tanggal harus YYYY-MM-DD"),
 

@@ -50,7 +50,7 @@ export function validasiDanBentukItemObat({
   if (!isValidJumlahFormat(trimmedJumlah)) {
     return {
       success: false,
-      error: "Jumlah harus berupa angka positif.",
+      error: "Isi angka lebih dari 0.",
     };
   }
 
@@ -96,14 +96,12 @@ export function validasiDanBentukItemObat({
     };
   }
 
-  const jumlahText = `${trimmedJumlah} ${trimmedSatuan}`;
-
   return {
     success: true,
     item: {
       medicineId: selectedMed ? selectedMed.id : null,
       namaObat: trimmedNama,
-      jumlah: jumlahText,
+      jumlah: trimmedJumlah,
       satuan: trimmedSatuan,
       aturanPakai: aturanPakai.trim() || undefined,
       jumlahKeluar: pengurangan.jumlahKeluar,

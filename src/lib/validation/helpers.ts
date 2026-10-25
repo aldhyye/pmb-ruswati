@@ -70,6 +70,7 @@ export function optionalEnum<U extends string, T extends readonly [U, ...U[]]>(
 
 /**
  * Helper validasi angka opsional yang mendukung koma desimal dan pembersihan nilai kosong.
+ * Nilai "", null, dan undefined diubah menjadi undefined sehingga lolos .optional().
  */
 export function optionalNumber(
   min?: number,
@@ -77,15 +78,27 @@ export function optionalNumber(
   msg?: string,
   isInteger = false,
 ) {
+  const defaultMsg =
+    min !== undefined && max !== undefined
+      ? `Isi angka antara ${min} dan ${max}.`
+      : min !== undefined && min > 0
+        ? "Isi angka lebih dari 0."
+        : min !== undefined && min === 0
+          ? "Isi angka 0 atau lebih."
+          : "Format angka tidak valid.";
+
+  const finalMsg = msg || defaultMsg;
+
   return z.preprocess(
     (val) => {
       const clean = emptyToUndefined(val);
       if (clean === undefined) return undefined;
-      const num = Number(String(clean).replace(",", "."));
+      const str = String(clean).replace(",", ".");
+      const num = Number(str);
       return isNaN(num) ? clean : num;
     },
     z
-      .number({ message: msg || "Format angka tidak valid." })
+      .number({ message: finalMsg })
       .refine(
         (n) => {
           if (isInteger && !Number.isInteger(n)) return false;
@@ -93,10 +106,15 @@ export function optionalNumber(
           if (max !== undefined && n > max) return false;
           return true;
         },
-        msg || `Angka harus ${min !== undefined && max !== undefined ? `antara ${min} - ${max}` : "valid"}`,
+        finalMsg,
       )
-      .optional(),
-  ) as unknown as z.ZodType<number | undefined, number | undefined>;
+      .optional()
+      .nullable(),
+  ) as unknown as z.ZodType<
+    number | string | undefined | null,
+    unknown,
+    unknown
+  >;
 }
 
 /**

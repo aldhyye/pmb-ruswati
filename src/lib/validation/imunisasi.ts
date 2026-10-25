@@ -1,19 +1,11 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
-import { optionalDate, optionalText } from "./helpers";
+import { optionalDate, optionalNumber, optionalText } from "./helpers";
 
 export const vaccineDoseInputSchema = z.object({
   jenisVaksin: z.string().trim().min(1, "Pilih atau isi jenis vaksin"),
   namaVaksinLainnya: z.string().trim().optional(),
-  dosisKe: z
-    .union([z.number(), z.string(), z.null(), z.undefined()])
-    .refine((val) => {
-      if (val === null || val === undefined || val === "") return true;
-      const n = Number(val);
-      return !isNaN(n) && Number.isInteger(n) && n >= 1 && n <= 4;
-    }, "Dosis minimal ke-1 dan maksimal ke-4")
-    .optional()
-    .nullable(),
+  dosisKe: optionalNumber(1, 4, "Dosis minimal ke-1 dan maksimal ke-4", true),
 });
 
 export type VaccineDoseInput = z.infer<typeof vaccineDoseInputSchema>;
@@ -28,35 +20,9 @@ export const immunizationVisitSchema = z
 
     doses: z.array(vaccineDoseInputSchema),
 
-    beratBadanKg: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 0.5 && n <= 80;
-      }, "Berat badan minimal 0,5 kg dan maksimal 80 kg")
-      .optional()
-      .nullable(),
-
-    tinggiBadanCm: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 30 && n <= 180;
-      }, "Panjang/tinggi badan minimal 30 cm dan maksimal 180 cm")
-      .optional()
-      .nullable(),
-
-    lingkarKepalaCm: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
-      .refine((val) => {
-        if (val === null || val === undefined || val === "") return true;
-        const n = Number(String(val).replace(",", "."));
-        return !isNaN(n) && n >= 25 && n <= 65;
-      }, "Lingkar kepala minimal 25 cm dan maksimal 65 cm")
-      .optional()
-      .nullable(),
+    beratBadanKg: optionalNumber(0.5, 80, "Berat badan minimal 0,5 kg dan maksimal 80 kg"),
+    tinggiBadanCm: optionalNumber(30, 180, "Panjang/tinggi badan minimal 30 cm dan maksimal 180 cm"),
+    lingkarKepalaCm: optionalNumber(25, 65, "Lingkar kepala minimal 25 cm dan maksimal 65 cm"),
 
     tanggalBerikutnya: optionalDate(
       "Pilih tanggal dari kalender atau tekan salah satu pintasan di bawah.",

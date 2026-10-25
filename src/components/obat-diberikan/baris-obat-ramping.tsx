@@ -47,7 +47,9 @@ export function BarisObatRamping({
         </span>
         <div className="flex items-center gap-2.5 shrink-0">
           <span className="text-sm font-semibold tabular-nums text-ink">
-            {item.jumlah}
+            {item.satuan && !item.jumlah.endsWith(item.satuan)
+              ? `${item.jumlah} ${item.satuan}`
+              : item.jumlah}
           </span>
           <div className="flex items-center gap-1">
             <button
