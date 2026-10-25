@@ -3,6 +3,11 @@
 import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { AlertCircle } from "lucide-react";
+import {
+  adalahGalatKoneksiDb,
+  PESAN_GALAT_KONEKSI_DB,
+  catatGalatTanpaDataPasien,
+} from "@/lib/galat-db";
 
 export default function ObatError({
   error,
@@ -11,8 +16,10 @@ export default function ObatError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const isKoneksiDb = adalahGalatKoneksiDb(error);
+
   useEffect(() => {
-    // Error tracking without logging sensitive data
+    catatGalatTanpaDataPasien(error);
   }, [error]);
 
   return (
@@ -21,14 +28,16 @@ export default function ObatError({
         <AlertCircle size={24} />
       </div>
       <h2 className="text-lg font-semibold text-ink">
-        Gagal Memuat Inventaris Obat
+        {isKoneksiDb ? "Kendala Koneksi Database" : "Gagal Memuat Inventaris Obat"}
       </h2>
       <p className="text-sm text-ink-2">
-        Terjadi kendala saat mengambil data persediaan obat dari server.
+        {isKoneksiDb
+          ? PESAN_GALAT_KONEKSI_DB
+          : "Terjadi kendala saat mengambil data persediaan obat dari server."}
       </p>
       <div>
         <Button type="button" onClick={() => reset()}>
-          Coba Lagi
+          Coba lagi
         </Button>
       </div>
     </div>

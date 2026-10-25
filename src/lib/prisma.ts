@@ -11,7 +11,11 @@ function createPrismaClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL tidak terdefinisi di environment variables.");
   }
-  const adapter = new PrismaPg({ connectionString });
+  // Batas koneksi kecil (max: 5) pada adapter pg untuk menjaga kuota koneksi Supabase
+  const adapter = new PrismaPg({
+    connectionString,
+    max: 5,
+  });
   return new PrismaClient({ adapter });
 }
 

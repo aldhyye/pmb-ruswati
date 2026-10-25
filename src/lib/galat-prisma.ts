@@ -1,13 +1,18 @@
 import { Prisma } from "@/generated/prisma/client";
+import { adalahGalatKoneksiDb, PESAN_GALAT_KONEKSI_DB } from "./galat-db";
 
 /**
- * Memetakan galat Prisma (khususnya P2002 Unique Constraint Violation)
+ * Memetakan galat Prisma (khususnya P2002 Unique Constraint Violation & Galat Koneksi)
  * menjadi pesan berbahasa Indonesia yang jelas dan ramah pengguna.
  */
 export function petaGalatPrisma(
   error: unknown,
   fallbackMessage = "Terjadi kesalahan pada sistem. Silakan coba lagi.",
 ): string {
+  if (adalahGalatKoneksiDb(error)) {
+    return PESAN_GALAT_KONEKSI_DB;
+  }
+
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2002") {
       const target = error.meta?.target;

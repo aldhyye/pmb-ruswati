@@ -3,6 +3,11 @@
 import { useEffect } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import {
+  adalahGalatKoneksiDb,
+  PESAN_GALAT_KONEKSI_DB,
+  catatGalatTanpaDataPasien,
+} from "@/lib/galat-db";
 
 export default function ErrorDaftarPasien({
   error,
@@ -11,9 +16,10 @@ export default function ErrorDaftarPasien({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const isKoneksiDb = adalahGalatKoneksiDb(error);
+
   useEffect(() => {
-    // Jangan mencatat data pasien (aturan AGENTS.md).
-    // Hanya log generic error jika perlu.
+    catatGalatTanpaDataPasien(error);
   }, [error]);
 
   return (
@@ -24,10 +30,12 @@ export default function ErrorDaftarPasien({
         </div>
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-ink">
-            Terjadi Kesalahan
+            {isKoneksiDb ? "Kendala Koneksi Database" : "Terjadi Kesalahan"}
           </h2>
           <p className="text-sm text-ink-2">
-            Daftar pasien belum bisa dimuat. Data tidak berubah.
+            {isKoneksiDb
+              ? PESAN_GALAT_KONEKSI_DB
+              : "Daftar pasien belum bisa dimuat. Data tidak berubah."}
           </p>
         </div>
         <div className="pt-2 flex justify-center">
