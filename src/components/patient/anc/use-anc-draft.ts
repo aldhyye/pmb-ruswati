@@ -9,7 +9,7 @@ import type { StatusTdCode } from "@/lib/td";
 import { useIsDraftRestored, dismissDraft } from "@/lib/draft";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "@/components/obat-diberikan/types";
 
-export const DRAFT_VERSION = 4;
+export const DRAFT_VERSION = 5;
 
 interface UseAncDraftProps {
   patientId: string;

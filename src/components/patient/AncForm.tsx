@@ -16,6 +16,7 @@ import { AncWizardHeader } from "./anc/anc-wizard-header";
 import { AncStep1 } from "./anc/anc-step-1";
 import { AncStep2 } from "./anc/anc-step-2";
 import { AncStep3 } from "./anc/anc-step-3";
+import { AncStep4 } from "./anc/anc-step-4";
 import { AncHistoryDialogModal } from "./anc/anc-history-dialog-modal";
 import { getAncDefaultValues } from "./anc/anc-default-values";
 
@@ -125,6 +126,8 @@ export function AncForm({
     goToStep,
     handleNextStep1,
     handleNextStep2,
+    handleNextStep3,
+    handleFormError,
   } = useAncSteps({
     trigger,
     isFirstAnc,
@@ -132,35 +135,6 @@ export function AncForm({
     activeHistoriesCount: activeHistories.length,
     setRiwayatError,
   });
-
-  const onFormError = (fieldErrors: typeof errors) => {
-    const step1Keys: (keyof AncVisitInput)[] = [
-      "tanggalKunjungan",
-      "hpht",
-      "sistolik",
-      "diastolik",
-      "beratBadanKg",
-      "tinggiBadanCm",
-      "lilaCm",
-      "keluhan",
-    ];
-    if (step1Keys.some((k) => k in fieldErrors)) {
-      goToStep(1);
-      return;
-    }
-
-    const step2Keys: (keyof AncVisitInput)[] = [
-      "tinggiFundusCm",
-      "djj",
-      "statusTd",
-    ];
-    if (step2Keys.some((k) => k in fieldErrors)) {
-      goToStep(2);
-      return;
-    }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   const onSubmit = (data: AncVisitInput) => {
     startTransition(async () => {
@@ -201,7 +175,7 @@ export function AncForm({
         allErrors={allErrors}
       />
 
-      <form onSubmit={handleSubmit(onSubmit, onFormError)} noValidate className="space-y-6 scroll-pb-28 pb-4">
+      <form onSubmit={handleSubmit(onSubmit, handleFormError)} noValidate className="space-y-6 scroll-pb-28 pb-4">
         {step === 1 && (
           <AncStep1
             register={register}
@@ -245,8 +219,19 @@ export function AncForm({
 
         {step === 3 && (
           <AncStep3
-            register={register}
             setValue={setValue}
+            formValues={formValues}
+            activeMedicines={activeMedicines}
+            frequentMedicineIds={frequentMedicineIds}
+            stockWarnings={stockWarnings}
+            onNext={handleNextStep3}
+            onBack={() => goToStep(2)}
+          />
+        )}
+
+        {step === 4 && (
+          <AncStep4
+            register={register}
             formValues={formValues}
             calculatedResults={calculatedResults}
             liveImt={liveImt}
@@ -257,11 +242,8 @@ export function AncForm({
             gpaResult={gpaResult}
             activeHistories={activeHistories}
             isPending={isPending}
-            activeMedicines={activeMedicines}
-            frequentMedicineIds={frequentMedicineIds}
-            stockWarnings={stockWarnings}
             onGoToStep={(s) => goToStep(s)}
-            onBack={() => goToStep(2)}
+            onBack={() => goToStep(3)}
           />
         )}
 

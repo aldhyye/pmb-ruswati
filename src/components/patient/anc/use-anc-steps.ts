@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { UseFormTrigger } from "react-hook-form";
+import type { UseFormTrigger, FieldErrors } from "react-hook-form";
 import type { AncVisitInput } from "@/lib/validation/anc";
+
+export type AncStep = 1 | 2 | 3 | 4;
 
 interface UseAncStepsProps {
   trigger: UseFormTrigger<AncVisitInput>;
@@ -17,9 +19,9 @@ export function useAncSteps({
   activeHistoriesCount,
   setRiwayatError,
 }: UseAncStepsProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<AncStep>(1);
 
-  const goToStep = (s: 1 | 2 | 3) => {
+  const goToStep = (s: AncStep) => {
     setStep(s);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -63,11 +65,51 @@ export function useAncSteps({
     goToStep(3);
   };
 
+  const handleNextStep3 = () => {
+    goToStep(4);
+  };
+
+  const handleFormError = (fieldErrors: FieldErrors<AncVisitInput>) => {
+    const step1Keys: (keyof AncVisitInput)[] = [
+      "tanggalKunjungan",
+      "hpht",
+      "sistolik",
+      "diastolik",
+      "beratBadanKg",
+      "tinggiBadanCm",
+      "lilaCm",
+      "keluhan",
+    ];
+    if (step1Keys.some((k) => k in fieldErrors)) {
+      goToStep(1);
+      return;
+    }
+
+    const step2Keys: (keyof AncVisitInput)[] = [
+      "tinggiFundusCm",
+      "djj",
+      "statusTd",
+    ];
+    if (step2Keys.some((k) => k in fieldErrors)) {
+      goToStep(2);
+      return;
+    }
+
+    if ("medicines" in fieldErrors) {
+      goToStep(3);
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return {
     step,
     setStep,
     goToStep,
     handleNextStep1,
     handleNextStep2,
+    handleNextStep3,
+    handleFormError,
   };
 }

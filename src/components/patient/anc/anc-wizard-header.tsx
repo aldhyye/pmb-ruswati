@@ -5,7 +5,7 @@ import { ArrowLeft, AlertCircle, WifiOff, RotateCcw, CheckCircle2 } from "lucide
 interface AncWizardHeaderProps {
   patientId: string;
   patientNama: string;
-  step: 1 | 2 | 3;
+  step: 1 | 2 | 3 | 4;
   isOnline: boolean;
   draftRestored: boolean;
   onResetDraft: () => void;
@@ -37,7 +37,7 @@ export function AncWizardHeader({
         <div className="flex items-center justify-between text-xs font-medium text-ink-2">
           <span>Pasien: <strong className="text-ink">{patientNama}</strong></span>
           <span className="font-semibold text-teal-700 tabular-nums">
-            Langkah {step} dari 3
+            Langkah {step} dari 4
           </span>
         </div>
 
@@ -45,9 +45,9 @@ export function AncWizardHeader({
           role="progressbar"
           aria-valuenow={step}
           aria-valuemin={1}
-          aria-valuemax={3}
-          aria-label={`Langkah ${step} dari 3`}
-          className="grid grid-cols-3 gap-2"
+          aria-valuemax={4}
+          aria-label={`Langkah ${step} dari 4`}
+          className="grid grid-cols-4 gap-2"
         >
           <div
             className={`h-1.5 rounded-full transition-colors ${
@@ -61,7 +61,12 @@ export function AncWizardHeader({
           />
           <div
             className={`h-1.5 rounded-full transition-colors ${
-              step === 3 ? "bg-teal-700" : "bg-sunken"
+              step >= 3 ? "bg-teal-700" : "bg-sunken"
+            }`}
+          />
+          <div
+            className={`h-1.5 rounded-full transition-colors ${
+              step === 4 ? "bg-teal-700" : "bg-sunken"
             }`}
           />
         </div>
@@ -70,12 +75,14 @@ export function AncWizardHeader({
           <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
             {step === 1 && "Pemeriksaan Fisik"}
             {step === 2 && "Kehamilan"}
-            {step === 3 && "Tinjau"}
+            {step === 3 && "Obat"}
+            {step === 4 && "Tinjau"}
           </h1>
           <p className="text-xs sm:text-sm text-ink-2 mt-0.5">
             {step === 1 && "Catat tanggal kunjungan, HPHT, tanda vital, dan hasil pemeriksaan fisik"}
             {step === 2 && "Catat pemeriksaan kandungan, imunisasi Td, dan riwayat kehamilan"}
-            {step === 3 && "Ikhtisar kunjungan dan riwayat sebelum disimpan ke rekam medis"}
+            {step === 3 && "Pemberian obat dari inventaris klinik atau obat lain (opsional)"}
+            {step === 4 && "Ikhtisar kunjungan dan riwayat sebelum disimpan ke rekam medis"}
           </p>
         </div>
       </div>
