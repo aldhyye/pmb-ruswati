@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { buatBooking, ubahStatusBooking } from "../booking";
 import { parsePureUtcDate } from "@/lib/pregnancy";
+import type { Appointment } from "@/generated/prisma/client";
 
 const mockTx = {
   $executeRaw: vi.fn().mockResolvedValue(1),
@@ -122,12 +123,12 @@ describe("ubahStatusBooking - Transisi Status Janji Temu", () => {
       patientId: "pat-1",
       status: "MENUNGGU",
       tanggal: parsePureUtcDate("2099-01-05"),
-    } as any);
+    } as unknown as Appointment);
 
     vi.mocked(prisma.appointment.update).mockResolvedValue({
       id: "appt-1",
       status: "DIKONFIRMASI",
-    } as any);
+    } as unknown as Appointment);
 
     const res = await ubahStatusBooking("appt-1", "DIKONFIRMASI", "BIDAN");
     expect(res.status).toBe("DIKONFIRMASI");
@@ -139,7 +140,7 @@ describe("ubahStatusBooking - Transisi Status Janji Temu", () => {
       patientId: "pat-1",
       status: "MENUNGGU",
       tanggal: parsePureUtcDate("2099-01-05"),
-    } as any);
+    } as unknown as Appointment);
 
     await expect(
       ubahStatusBooking("appt-1", "DITOLAK", "BIDAN", ""),
@@ -154,7 +155,7 @@ describe("ubahStatusBooking - Transisi Status Janji Temu", () => {
       patientId: "pat-1",
       status: "DIKONFIRMASI",
       tanggal: parsePureUtcDate("2099-01-05"),
-    } as any);
+    } as unknown as Appointment);
 
     await expect(
       ubahStatusBooking("appt-1", "BATAL", "BIDAN", "ab"),

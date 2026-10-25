@@ -124,10 +124,9 @@ export function PanelTanggalTutup({
       {initialData.totalPages > 1 && (
         <div className="pt-3 border-t border-line">
           <Pagination
-            currentPage={initialData.page}
-            totalPages={initialData.totalPages}
-            totalItems={initialData.total}
-            pageSize={5}
+            halaman={initialData.page}
+            totalHalaman={initialData.totalPages}
+            paramName="page"
           />
         </div>
       )}
