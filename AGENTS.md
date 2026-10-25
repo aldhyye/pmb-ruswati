@@ -101,7 +101,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 1. **Satu jalur simpan obat**: Semua jenis kunjungan yang memberikan obat (ANC, Umum, dsb.) HARUS memakai fungsi tunggal `simpanObatDiberikan(tx, recordId, baris)` di `src/lib/queries/obat-diberikan.ts`. Dilarang menduplikasi logika pemisahan stok/obat lain, validasi FEFO, pengurangan stok, atau pencatatan riwayat. Uji vitest penjaga regresi wajib ada dan lulus.
 2. **Revalidasi cache stok wajib**: Setiap aksi server (Server Action) yang mengubah jumlah stok atau batch obat HARUS memanggil `revalidatePath` untuk `/bidan`, `/bidan/obat`, `/bidan/obat/[id]`, dan halaman kartu stok/pergerakan terkait agar UI selalu sinkron tanpa data basi.
-3. **Larangan satuan tertulis tetap**: Dilarang menuliskan satuan obat secara tetap (hardcoded) seperti "tablet", "dosis", atau satuan bawaan lainnya di kode tampilan maupun pemrosesan obat. Satuan obat dari inventaris stok selalu mengikuti data obat (`medicine.satuan`, berupa teks baca-saja, bukan isian); sedangkan untuk "obat lain" (tanpa stok), satuan adalah isian teks bebas yang wajib diketik oleh pengguna (maksimal 20 karakter).
+3. **Satuan bebas dan pengurangan stok aman**: Satuan pada pemberian obat adalah isian ketik bebas. Pengurangan stok memakai satuan stok obat: otomatis bila satuan sama dan jumlah bulat, selain itu bidan mengisi 'Kurangi stok' secara eksplisit. Semua langkah wizard memakai lebar kontainer yang sama.
 
 ## Integritas data dan penanganan galat
 
@@ -117,4 +117,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Pola formulir dan wizard
 
 1. **Langkah wizard maksimal ringan**: Satu tugas per langkah form wizard (mis. Langkah 1 Pemeriksaan fisik, Langkah 2 Kandungan/Kehamilan, Langkah 3 Obat yang diberikan, Langkah 4 Tinjauan ringkas). Dilarang menggabungkan tugas berbeda dalam satu langkah yang membebani kognisi pengguna.
-2. **Langkah wizard daftar-isian memakai container query dan satu grid bersama**: Pada langkah formulir atau wizard yang memuat penyusun dan daftar baris (seperti "Obat yang diberikan"), wadah wajib memakai container query (`@container`) dan satu grid bersama untuk baris judul kolom, baris penyusun, dan daftar baris agar seluruh kolom sejajar vertikal. Wadah konten pada langkah tersebut diperluas di desktop hingga batas maksimal yang proporsional (mis. 880px) tanpa mengubah lebar langkah formulir lainnya.
+2. **Lebar kontainer wizard seragam**: Semua langkah wizard (termasuk langkah obat) memakai lebar kontainer yang identik (maksimal 560px / max-w-140) tanpa pelebaran khusus. Panel penyusun obat memakai container query (@container) dengan tata letak panel 4 baris yang adaptif.
