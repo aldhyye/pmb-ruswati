@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMedicinesForPrescription } from "@/lib/queries/obat";
+import { getFrequentMedicineIds } from "@/lib/queries/obat-sering";
 import { UmumForm } from "@/components/patient/umum/UmumForm";
 
 export const metadata = { title: "Pencatatan Pemeriksaan Umum" };
@@ -16,8 +17,8 @@ export default async function UmumPage({ params }: PageProps) {
 
   const { id } = await params;
 
-  // 2. Ambil data pasien (layanan umum terbuka untuk semua pasien aktif) dan daftar obat aktif
-  const [patient, activeMedicines] = await Promise.all([
+  // 2. Ambil data pasien, obat aktif, dan daftar obat sering dipakai
+  const [patient, activeMedicines, frequentMedicineIds] = await Promise.all([
     prisma.patient.findUnique({
       where: { id },
       select: {
@@ -30,6 +31,7 @@ export default async function UmumPage({ params }: PageProps) {
       },
     }),
     getActiveMedicinesForPrescription(),
+    getFrequentMedicineIds(5),
   ]);
 
   if (!patient || !patient.aktif) {
@@ -46,6 +48,7 @@ export default async function UmumPage({ params }: PageProps) {
         tanggalLahir: patient.tanggalLahir.toISOString().split("T")[0],
       }}
       activeMedicines={activeMedicines}
+      frequentMedicineIds={frequentMedicineIds}
     />
   );
 }

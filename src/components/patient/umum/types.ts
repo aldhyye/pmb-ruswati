@@ -1,4 +1,5 @@
 import type { GeneralVisitInput, MedicineInput } from "@/lib/validation/umum";
+import type { ActiveMedicineOption } from "@/components/obat-diberikan/types";
 
 export interface PatientUmumProps {
   id: string;
@@ -8,16 +9,12 @@ export interface PatientUmumProps {
   jenisKelamin: string;
 }
 
-export interface ActiveMedicineOption {
-  id: string;
-  nama: string;
-  satuan: string;
-  stokTersedia: number;
-}
+export type { ActiveMedicineOption };
 
 export interface UmumFormProps {
   patient: PatientUmumProps;
   activeMedicines?: ActiveMedicineOption[];
+  frequentMedicineIds?: string[];
 }
 
 export type { GeneralVisitInput, MedicineInput };

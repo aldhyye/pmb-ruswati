@@ -17,7 +17,11 @@ import { generalVisitSchema } from "@/lib/validation/umum";
 import { extractAlertErrors } from "@/lib/validation/helpers";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
-export function UmumForm({ patient, activeMedicines = [] }: UmumFormProps) {
+export function UmumForm({
+  patient,
+  activeMedicines = [],
+  frequentMedicineIds = [],
+}: UmumFormProps) {
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
@@ -213,12 +217,12 @@ export function UmumForm({ patient, activeMedicines = [] }: UmumFormProps) {
 
         <UmumMedicinesSection
           control={control}
-          register={register}
           setValue={setValue}
           watch={watch}
-          errors={errors}
           activeMedicines={activeMedicines}
+          frequentMedicineIds={frequentMedicineIds}
         />
+
 
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-line sticky bottom-0 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-0 z-10">
           <Link
