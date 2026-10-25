@@ -73,6 +73,8 @@ export function serializePatientRecords(records: any[]): TimelineRecordItem[] {
       namaObat: o.namaObat,
       jumlah: o.jumlah,
       aturanPakai: o.aturanPakai,
+      jumlahKeluar: o.jumlahKeluar,
+      satuanStok: o.medicine?.satuan,
     })),
   }));
 }

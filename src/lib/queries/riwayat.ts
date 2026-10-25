@@ -108,8 +108,15 @@ export async function getPatientRecordsHistory({
       },
       obat: {
         select: {
-          id: true, medicineId: true, namaObat: true,
-          jumlah: true, aturanPakai: true,
+          id: true,
+          medicineId: true,
+          namaObat: true,
+          jumlah: true,
+          aturanPakai: true,
+          jumlahKeluar: true,
+          medicine: {
+            select: { satuan: true },
+          },
         },
       },
     },

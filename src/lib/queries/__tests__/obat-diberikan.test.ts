@@ -232,6 +232,43 @@ describe("simpanObatDiberikan", () => {
     expect(result.items[2].satuan).toBe("tube");
   });
 
+  it("jumlahKeluar === 0 mencatat RecordMedicine tetapi tidak memanggil keluarkanStok", async () => {
+    const mockTx = {
+      medicine: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "med-strip", nama: "Vitamin B Kompleks", satuan: "strip", aktif: true,
+          batches: [{ id: "b-1", jumlahSisa: 5 }],
+        }),
+      },
+      recordMedicine: { create: vi.fn().mockResolvedValue({ id: "rm-zero" }) },
+    } as unknown as MockTx;
+
+    const result = await simpanObatDiberikan(mockTx, mockRecordId, [
+      {
+        medicineId: "med-strip",
+        namaObat: "Vitamin B Kompleks",
+        jumlah: "2",
+        satuan: "tablet",
+        jumlahKeluar: 0,
+      },
+    ]);
+
+    expect(mockTx.recordMedicine.create).toHaveBeenCalledWith({
+      data: {
+        recordId: mockRecordId,
+        medicineId: "med-strip",
+        jumlahKeluar: 0,
+        namaObat: "Vitamin B Kompleks",
+        jumlah: "2 tablet",
+        aturanPakai: null,
+      },
+      select: { id: true },
+    });
+    expect(stokQueries.keluarkanStok).not.toHaveBeenCalled();
+    expect(result.affectedMedicineIds).toHaveLength(0);
+    expect(result.items[0].jumlahKeluar).toBe(0);
+  });
+
   it("penjaga regresi: kedua aksi (ANC dan Umum) memakai simpanObatDiberikan", () => {
     const ancSavePath = path.resolve(
       __dirname,

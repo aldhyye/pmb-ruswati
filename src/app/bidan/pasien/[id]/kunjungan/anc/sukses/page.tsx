@@ -172,13 +172,13 @@ export default async function AncSuccessPage({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-ink">{m.namaObat}</span>
-                      {!isStock && (
+                      {(!isStock || m.jumlahKeluar === 0) && (
                         <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
                           tidak mengurangi stok
                         </span>
                       )}
                     </div>
-                    {isStock && (
+                    {isStock && m.jumlahKeluar && m.jumlahKeluar > 0 && (
                       <p className="text-[11px] text-teal-800 font-medium">
                         Stok berkurang:{" "}
                         <span className="font-semibold tabular-nums">

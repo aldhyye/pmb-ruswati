@@ -1,20 +1,13 @@
 import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
+import {
+  prescribedMedicineItemSchema,
+  prescribedMedicinesListSchema,
+  type PrescribedMedicineItem,
+} from "./obat-diberikan";
 
-export const medicineInputSchema = z.object({
-  medicineId: z.string().uuid().optional().nullable(),
-  namaObat: z.string().trim().min(1, "Nama obat tidak boleh kosong"),
-  jumlahKeluar: z.coerce
-    .number({ message: "Jumlah harus berupa angka" })
-    .int("Jumlah harus berupa bilangan bulat")
-    .min(1, "Jumlah minimal 1")
-    .optional()
-    .nullable(),
-  jumlah: z.string().trim().optional().nullable(),
-  aturanPakai: z.string().trim().optional().nullable(),
-});
-
-export type MedicineInput = z.infer<typeof medicineInputSchema>;
+export const medicineInputSchema = prescribedMedicineItemSchema;
+export type MedicineInput = PrescribedMedicineItem;
 
 export const generalVisitSchema = z
   .object({
@@ -96,7 +89,7 @@ export const generalVisitSchema = z
       .nullable(),
 
     // Obat (daftar baris opsional)
-    medicines: z.array(medicineInputSchema).default([]),
+    medicines: prescribedMedicinesListSchema.default([]),
   })
   .superRefine((data, ctx) => {
     const today = getTodayJakartaYmd();
@@ -147,21 +140,6 @@ export const generalVisitSchema = z
         });
       }
     }
-
-    // Validasi duplikasi obat dari stok
-    const seenMedIds = new Set<string>();
-    data.medicines.forEach((med, idx) => {
-      if (med.medicineId && med.medicineId.trim()) {
-        if (seenMedIds.has(med.medicineId)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ["medicines", idx, "namaObat"],
-            message: "Obat ini sudah ada di baris lain",
-          });
-        }
-        seenMedIds.add(med.medicineId);
-      }
-    });
   });
 
 export type GeneralVisitInput = z.infer<typeof generalVisitSchema>;

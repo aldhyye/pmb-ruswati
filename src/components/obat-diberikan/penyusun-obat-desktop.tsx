@@ -4,7 +4,6 @@ import React from "react";
 import { Button } from "@/components/ui/Button";
 import { PemilihObat } from "./pemilih-obat";
 import { usePenyusunObat } from "./use-penyusun-obat";
-import { PenyusunObatCompact } from "./penyusun-obat-compact";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 interface PenyusunObatDesktopProps {
@@ -33,8 +32,11 @@ export function PenyusunObatDesktop({
     isCustom,
     jumlah,
     setJumlah,
-    satuanCustom,
-    setSatuanCustom,
+    satuan,
+    setSatuan,
+    kurangiStokManual,
+    setKurangiStokManual,
+    butuhKurangiStokManual,
     aturanPakai,
     setAturanPakai,
     builderError,
@@ -42,6 +44,7 @@ export function PenyusunObatDesktop({
     pemilihInputRef,
     jumlahInputRef,
     satuanInputRef,
+    kurangiStokInputRef,
     aturanPakaiInputRef,
     handleSelectMedicine,
     handleConvertToCustom,
@@ -59,144 +62,172 @@ export function PenyusunObatDesktop({
   });
 
   return (
-    <div className="border-b border-line bg-sunken">
-      {/* 1. Baris Penyusun Desktop (>= 720px): Grid Satu Baris 56px */}
-      <div className="penyusun-desktop-grid grid-obat-diberikan h-14">
-        {/* Kolom 1: Pemilih Obat */}
-        <div>
-          <PemilihObat
-            value={currentDisplayValue}
-            selectedMedicineId={selectedMed?.id || null}
-            activeMedicines={activeMedicines}
-            frequentMedicineIds={frequentMedicineIds}
-            placeholder="Cari atau pilih obat..."
-            inputRef={pemilihInputRef}
-            onSelectMedicine={handleSelectMedicine}
-            onConvertToCustom={handleConvertToCustom}
-          />
-        </div>
+    <div className="@container bg-sunken border border-line rounded-xl p-4 space-y-3">
+      {/* Baris 1: Label Obat dan Pemilih Selebar Penuh */}
+      <div>
+        <label
+          htmlFor="pemilih-obat-desktop"
+          className="block text-[13px] font-medium text-ink-2 mb-1"
+        >
+          Obat
+        </label>
+        <PemilihObat
+          id="pemilih-obat-desktop"
+          value={currentDisplayValue}
+          selectedMedicineId={selectedMed?.id || null}
+          activeMedicines={activeMedicines}
+          frequentMedicineIds={frequentMedicineIds}
+          placeholder="Ketik untuk mencari obat dari inventaris atau catat obat lain..."
+          inputRef={pemilihInputRef}
+          onSelectMedicine={handleSelectMedicine}
+          onConvertToCustom={handleConvertToCustom}
+        />
+      </div>
 
-        {/* Kolom 2: Jumlah */}
-        <div>
-          <input
-            ref={jumlahInputRef}
-            type="text"
-            inputMode={selectedMed ? "numeric" : "text"}
-            value={jumlah}
-            onChange={(e) => setJumlah(e.target.value)}
-            onKeyDown={handleKeyDownEnter}
-            placeholder="Jml"
-            aria-label="Jumlah obat"
-            className="w-full h-10 px-2 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-          />
-        </div>
-
-        {/* Kolom 3: Satuan */}
-        <div>
-          {selectedMed ? (
-            <div
-              title="Satuan mengikuti data obat"
-              className="text-xs sm:text-sm text-ink-2 font-medium truncate px-1"
+      {/* Baris 2: Jumlah (96px), Satuan (128px), Aturan pakai (sisa lebar). < 480px: 2 baris */}
+      <div className="flex flex-col @[480px]:flex-row gap-3 @[480px]:items-start">
+        <div className="flex gap-3 shrink-0">
+          {/* Kolom Jumlah */}
+          <div className="w-24 shrink-0">
+            <label
+              htmlFor="input-jumlah-obat"
+              className="block text-[13px] font-medium text-ink-2 mb-1"
             >
-              {selectedMed.satuan}
-            </div>
-          ) : isCustom ? (
+              Jumlah
+            </label>
             <input
+              id="input-jumlah-obat"
+              ref={jumlahInputRef}
+              type="text"
+              inputMode="text"
+              value={jumlah}
+              onChange={(e) => setJumlah(e.target.value)}
+              onKeyDown={handleKeyDownEnter}
+              placeholder="1"
+              aria-label="Jumlah obat"
+              className="w-full h-11 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+          </div>
+
+          {/* Kolom Satuan (128px) */}
+          <div className="w-32 shrink-0">
+            <label
+              htmlFor="input-satuan-obat"
+              className="block text-[13px] font-medium text-ink-2 mb-1"
+            >
+              Satuan
+            </label>
+            <input
+              id="input-satuan-obat"
               ref={satuanInputRef}
               type="text"
-              value={satuanCustom}
-              onChange={(e) => setSatuanCustom(e.target.value)}
+              value={satuan}
+              onChange={(e) => setSatuan(e.target.value)}
               onKeyDown={handleKeyDownEnter}
-              placeholder="Satuan..."
+              placeholder="Satuan"
               maxLength={20}
               aria-label="Satuan obat"
-              className="w-full h-10 px-2.5 bg-card border border-line rounded-lg text-xs sm:text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
             />
-          ) : (
-            <span className="text-xs text-ink-2/60 italic px-1">-</span>
-          )}
+          </div>
         </div>
 
-        {/* Kolom 4: Aturan Pakai */}
-        <div>
+        {/* Kolom Aturan Pakai (Sisa Lebar, Opsional) */}
+        <div className="flex-1 min-w-0">
+          <label
+            htmlFor="input-aturan-pakai-obat"
+            className="block text-[13px] font-medium text-ink-2 mb-1"
+          >
+            Aturan pakai{" "}
+            <span className="text-xs text-ink-2/70 font-normal">(opsional)</span>
+          </label>
           <input
+            id="input-aturan-pakai-obat"
             ref={aturanPakaiInputRef}
             type="text"
             value={aturanPakai}
             onChange={(e) => setAturanPakai(e.target.value)}
             onKeyDown={handleKeyDownEnter}
-            placeholder="Aturan pakai (opsional, mis. 3x1)"
+            placeholder="mis. 3x1 sesudah makan"
             aria-label="Aturan pakai obat"
-            className="w-full h-10 px-3 bg-card border border-line rounded-lg text-xs sm:text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
           />
         </div>
+      </div>
 
-        {/* Kolom 5: Aksi */}
-        <div className="flex items-center gap-1.5 justify-center">
-          <Button
-            type="button"
-            variant="primary"
-            onClick={handleSubmit}
-            className="w-full h-10 min-h-10 text-xs font-semibold px-2"
-          >
-            {editingIndex !== null ? "Simpan" : "Tambah"}
-          </Button>
+      {/* Baris 3 (Hanya bila perlu): Kolom Kurangi Stok */}
+      {selectedMed && butuhKurangiStokManual && (
+        <div className="space-y-1 pt-0.5">
+          <div className="w-44">
+            <label
+              htmlFor="input-kurangi-stok-manual"
+              className="block text-[13px] font-medium text-ink-2 mb-1"
+            >
+              Kurangi stok ({selectedMed.satuan})
+            </label>
+            <input
+              id="input-kurangi-stok-manual"
+              ref={kurangiStokInputRef}
+              type="text"
+              inputMode="numeric"
+              value={kurangiStokManual}
+              onChange={(e) => setKurangiStokManual(e.target.value)}
+              onKeyDown={handleKeyDownEnter}
+              placeholder="0"
+              aria-label={`Kurangi stok dalam ${selectedMed.satuan}`}
+              className="w-full h-11 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+          </div>
+          <p className="text-xs text-ink-2">
+            Satuan berbeda dari stok ({selectedMed.satuan}). Isi berapa{" "}
+            {selectedMed.satuan} yang dikurangi dari stok.
+          </p>
+        </div>
+      )}
+
+      {/* Pesan Galat Validasi Panel */}
+      {builderError && (
+        <p className="text-xs text-danger font-medium pt-0.5" role="alert">
+          {builderError}
+        </p>
+      )}
+
+      {/* Baris 4: Info Stok & Tombol Tambah Obat Rata Kanan */}
+      <div className="flex items-center justify-between pt-1">
+        <div className="text-xs text-ink-2">
+          {selectedMed && !butuhKurangiStokManual && (
+            <p>
+              Stok tersedia:{" "}
+              <span className="font-semibold text-ink tabular-nums">
+                {selectedMed.stokTersedia} {selectedMed.satuan}
+              </span>
+            </p>
+          )}
+          {isCustom && (
+            <p className="italic">Obat lain (tidak mengurangi stok inventaris)</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto">
           {editingIndex !== null && (
             <Button
               type="button"
               variant="ghost"
               onClick={handleReset}
-              className="h-10 min-h-10 px-2 text-xs"
+              className="h-11 px-4 text-sm"
             >
               Batal
             </Button>
           )}
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleSubmit}
+            className="h-11 px-5 text-sm font-semibold"
+          >
+            {editingIndex !== null ? "Simpan perubahan" : "Tambah obat"}
+          </Button>
         </div>
-      </div>
-
-      {/* 2. Baris Penyusun Dua Baris (< 720px container query) */}
-      <PenyusunObatCompact
-        currentDisplayValue={currentDisplayValue}
-        selectedMed={selectedMed}
-        isCustom={isCustom}
-        activeMedicines={activeMedicines}
-        frequentMedicineIds={frequentMedicineIds}
-        pemilihInputRef={pemilihInputRef}
-        onSelectMedicine={handleSelectMedicine}
-        onConvertToCustom={handleConvertToCustom}
-        jumlah={jumlah}
-        setJumlah={setJumlah}
-        satuanCustom={satuanCustom}
-        setSatuanCustom={setSatuanCustom}
-        aturanPakai={aturanPakai}
-        setAturanPakai={setAturanPakai}
-        onKeyDownEnter={handleKeyDownEnter}
-        onSubmit={handleSubmit}
-        editingIndex={editingIndex}
-      />
-
-      {/* 3. Baris Keterangan Stok & Pesan Galat (Tinggi Tetap 26px agar Tidak Melompat) */}
-      <div className="min-h-6.5 h-6.5 px-4 flex items-center justify-between text-xs bg-card border-t border-line">
-        <div>
-          {selectedMed && !builderError && (
-            <p className="text-ink-2">
-              Stok tersedia:{" "}
-              <strong className="font-semibold text-ink tabular-nums">
-                {selectedMed.stokTersedia} {selectedMed.satuan}
-              </strong>
-            </p>
-          )}
-          {isCustom && !builderError && (
-            <p className="text-ink-2 italic">
-              Obat lain (tidak mengurangi stok inventaris).
-            </p>
-          )}
-        </div>
-        {builderError && (
-          <p className="text-danger font-medium" role="alert">
-            {builderError}
-          </p>
-        )}
       </div>
     </div>
   );

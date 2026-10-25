@@ -1,65 +1,84 @@
 import { z } from "zod";
+import {
+  hitungPenguranganStok,
+  isValidJumlahFormat,
+} from "@/lib/obat/pengurangan-stok";
 
 /**
  * Skema validasi untuk satu baris obat yang diberikan, baik dari stok klinik
- * (memiliki medicineId dan jumlahKeluar bulat >= 1) maupun obat lain (tanpa medicineId).
+ * maupun obat lain (tanpa medicineId).
  */
 export const prescribedMedicineItemSchema = z
   .object({
     medicineId: z.string().trim().optional().nullable(),
     namaObat: z.string().trim().min(1, "Nama obat wajib diisi"),
-    jumlahKeluar: z.coerce
-      .number({ message: "Jumlah harus berupa angka" })
-      .int("Jumlah harus berupa bilangan bulat")
-      .min(1, "Jumlah minimal 1")
-      .optional()
-      .nullable(),
+    jumlah: z.string().trim().min(1, "Jumlah obat wajib diisi"),
     satuan: z
       .string()
       .trim()
-      .max(20, "Satuan maksimal 20 karakter")
+      .min(1, "Satuan wajib diisi")
+      .max(20, "Satuan maksimal 20 karakter"),
+    aturanPakai: z.string().trim().optional().nullable(),
+    jumlahKeluar: z.coerce
+      .number({ message: "Jumlah keluar harus berupa angka" })
+      .int("Jumlah keluar harus berupa bilangan bulat")
+      .min(0, "Jumlah keluar minimal 0")
       .optional()
       .nullable(),
-    jumlah: z.string().trim().optional().nullable(),
-    aturanPakai: z.string().trim().optional().nullable(),
+    satuanStok: z.string().trim().optional().nullable(),
+    stokTersedia: z.number().optional().nullable(),
   })
   .superRefine((data, ctx) => {
+    // 1. Validasi format jumlah (harus angka positif / pecahan / desimal)
+    if (!data.jumlah || !isValidJumlahFormat(data.jumlah)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["jumlah"],
+        message: "Jumlah harus berupa angka positif",
+      });
+      return;
+    }
+
+    // 2. Validasi satuan
+    if (!data.satuan || !data.satuan.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["satuan"],
+        message: "Satuan wajib diisi",
+      });
+      return;
+    }
+
     const isFromStock = Boolean(data.medicineId && data.medicineId.trim());
     if (isFromStock) {
-      if (data.jumlahKeluar === null || data.jumlahKeluar === undefined) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["jumlahKeluar"],
-          message: "Jumlah obat wajib diisi",
+      if (data.satuanStok) {
+        const hasil = hitungPenguranganStok({
+          isCustom: false,
+          satuanStok: data.satuanStok,
+          stokTersedia: data.stokTersedia ?? undefined,
+          jumlahInput: data.jumlah,
+          satuanInput: data.satuan,
+          kurangiStokManual: data.jumlahKeluar,
         });
-      }
-    } else {
-      // Obat lain (tanpa stok): Satuan wajib (maks 20 karakter)
-      const satuan = data.satuan?.trim();
-      const jumlahStr = data.jumlah?.trim() || "";
 
-      let hasUnit = Boolean(satuan);
-      if (!hasUnit && jumlahStr) {
-        const parts = jumlahStr.split(/\s+/);
-        if (parts.length >= 2 && parts[parts.length - 1].length > 0) {
-          hasUnit = true;
+        if (hasil.galat) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["jumlahKeluar"],
+            message: hasil.galat,
+          });
         }
-      }
-
-      if (!hasUnit) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["satuan"],
-          message: "Satuan wajib diisi untuk obat lain",
-        });
-      }
-
-      if (!jumlahStr && !satuan) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["jumlah"],
-          message: "Jumlah obat wajib diisi",
-        });
+      } else {
+        // Bila satuanStok belum diketahui di skema, pastikan jika bukan bulat otomatis maka jumlahKeluar wajib
+        if (data.jumlahKeluar === null || data.jumlahKeluar === undefined) {
+          if (!/^[1-9]\d*$/.test(data.jumlah.trim())) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["jumlahKeluar"],
+              message: "Kurangi stok wajib diisi",
+            });
+          }
+        }
       }
     }
   });

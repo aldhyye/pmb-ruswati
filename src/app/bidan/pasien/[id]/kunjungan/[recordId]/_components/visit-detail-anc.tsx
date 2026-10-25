@@ -10,6 +10,8 @@ interface MedicineItem {
   namaObat: string;
   jumlah?: string | null;
   aturanPakai?: string | null;
+  jumlahKeluar?: number | null;
+  medicine?: { satuan: string } | null;
 }
 
 interface VisitDetailAncProps {
@@ -172,9 +174,14 @@ export function VisitDetailAnc({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-ink">{m.namaObat}</span>
-                    {!m.medicineId && (
+                    {(!m.medicineId || m.jumlahKeluar === 0) && (
                       <span className="text-[10px] text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
                         tidak mengurangi stok
+                      </span>
+                    )}
+                    {m.medicineId && m.jumlahKeluar && m.jumlahKeluar > 0 && (
+                      <span className="text-[11px] text-teal-800 font-medium bg-teal-50 px-1.5 py-0.5 rounded">
+                        Stok -{m.jumlahKeluar} {m.medicine?.satuan || ""}
                       </span>
                     )}
                   </div>

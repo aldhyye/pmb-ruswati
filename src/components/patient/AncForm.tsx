@@ -160,14 +160,8 @@ export function AncForm({
     .filter(Boolean) as string[];
   const allErrors = [...(serverState.errors || []), ...clientErrorList];
 
-  const isStep3 = step === 3;
-
   return (
-    <div
-      className={`mx-auto space-y-6 transition-all duration-200 ${
-        isStep3 ? "max-w-220" : "max-w-140"
-      }`}
-    >
+    <div className="mx-auto space-y-6 transition-all duration-200 max-w-140">
       <AncWizardHeader
         patientId={patientId}
         patientNama={patientNama}

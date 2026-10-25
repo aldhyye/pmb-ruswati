@@ -80,9 +80,14 @@ export function TimelineSummaryUmum({
               >
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="font-medium text-ink">{m.namaObat}</span>
-                  {!m.medicineId && (
+                  {(!m.medicineId || m.jumlahKeluar === 0) && (
                     <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line">
                       tidak mengurangi stok
+                    </span>
+                  )}
+                  {m.medicineId && m.jumlahKeluar && m.jumlahKeluar > 0 && (
+                    <span className="text-[10px] text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded font-medium">
+                      Stok -{m.jumlahKeluar} {m.satuanStok || ""}
                     </span>
                   )}
                 </div>

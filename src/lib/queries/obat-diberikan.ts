@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { PrescribedMedicineItem } from "@/lib/validation/obat-diberikan";
 import { hitungStokTersedia } from "@/lib/stok";
 import { keluarkanStok } from "@/lib/queries/stok";
+import { hitungPenguranganStok } from "@/lib/obat/pengurangan-stok";
 
 export interface SimpanObatItemResult {
   recordMedicineId: string;
@@ -12,6 +13,17 @@ export interface SimpanObatItemResult {
   jumlahKeluar: number | null;
   sisaStok?: number;
   isFromStock: boolean;
+}
+
+export interface SimpanObatInputItem {
+  medicineId?: string | null;
+  namaObat: string;
+  jumlah?: string | null;
+  satuan?: string | null;
+  aturanPakai?: string | null;
+  jumlahKeluar?: number | null;
+  satuanStok?: string | null;
+  stokTersedia?: number | null;
 }
 
 export interface SimpanObatDiberikanResult {
@@ -27,7 +39,7 @@ export interface SimpanObatDiberikanResult {
 export async function simpanObatDiberikan(
   tx: Prisma.TransactionClient,
   recordId: string,
-  baris: PrescribedMedicineItem[],
+  baris: SimpanObatInputItem[],
 ): Promise<SimpanObatDiberikanResult> {
   const items: SimpanObatItemResult[] = [];
   const affectedMedicineIds: string[] = [];
@@ -57,7 +69,21 @@ export async function simpanObatDiberikan(
       }
 
       const stokTersedia = hitungStokTersedia(med.batches);
-      const jumlahKeluar = m.jumlahKeluar ? Number(m.jumlahKeluar) : 1;
+      const inputJumlah = m.jumlah
+        ? String(m.jumlah)
+        : (m.jumlahKeluar !== undefined && m.jumlahKeluar !== null ? String(m.jumlahKeluar) : "1");
+      const inputSatuan = m.satuan?.trim() || med.satuan;
+
+      const pengurangan = hitungPenguranganStok({
+        isCustom: false,
+        satuanStok: med.satuan,
+        stokTersedia,
+        jumlahInput: inputJumlah,
+        satuanInput: inputSatuan,
+        kurangiStokManual: m.jumlahKeluar,
+      });
+
+      const jumlahKeluar = pengurangan.jumlahKeluar ?? (m.jumlahKeluar !== undefined && m.jumlahKeluar !== null ? Number(m.jumlahKeluar) : 0);
 
       if (jumlahKeluar > stokTersedia) {
         throw new Error(
@@ -65,8 +91,16 @@ export async function simpanObatDiberikan(
         );
       }
 
+      if (pengurangan.galat) {
+        throw new Error(pengurangan.galat);
+      }
+
       const namaObat = med.nama;
-      const jumlahText = `${jumlahKeluar} ${med.satuan}`;
+      const satuan = inputSatuan;
+      let jumlahText = m.jumlah?.trim() || `${jumlahKeluar} ${satuan}`;
+      if (satuan && !jumlahText.endsWith(satuan)) {
+        jumlahText = `${jumlahText} ${satuan}`.trim();
+      }
 
       const recMed = await tx.recordMedicine.create({
         data: {
@@ -80,16 +114,18 @@ export async function simpanObatDiberikan(
         select: { id: true },
       });
 
-      // Pengeluaran stok FEFO atomik
-      await keluarkanStok(tx, med.id, jumlahKeluar, recMed.id);
+      // Pengeluaran stok FEFO atomik hanya bila jumlahKeluar > 0
+      if (jumlahKeluar > 0) {
+        await keluarkanStok(tx, med.id, jumlahKeluar, recMed.id);
+        affectedMedicineIds.push(med.id);
+      }
 
-      affectedMedicineIds.push(med.id);
       items.push({
         recordMedicineId: recMed.id,
         medicineId: med.id,
         namaObat,
         jumlah: jumlahText,
-        satuan: med.satuan,
+        satuan,
         jumlahKeluar,
         sisaStok: stokTersedia - jumlahKeluar,
         isFromStock: true,
@@ -97,9 +133,9 @@ export async function simpanObatDiberikan(
     } else {
       // Obat lain (tidak mengurangi stok)
       const namaObat = m.namaObat.trim();
+      const sat = m.satuan?.trim() || "";
       let jumlahText = m.jumlah?.trim() || null;
-      if (m.satuan?.trim()) {
-        const sat = m.satuan.trim();
+      if (sat) {
         if (jumlahText && !jumlahText.endsWith(sat)) {
           jumlahText = `${jumlahText} ${sat}`.trim();
         } else if (!jumlahText) {
@@ -124,7 +160,7 @@ export async function simpanObatDiberikan(
         medicineId: null,
         namaObat,
         jumlah: jumlahText || "-",
-        satuan: m.satuan?.trim(),
+        satuan: sat,
         jumlahKeluar: null,
         isFromStock: false,
       });

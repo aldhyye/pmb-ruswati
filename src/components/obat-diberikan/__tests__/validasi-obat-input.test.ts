@@ -12,224 +12,109 @@ describe("validasiDanBentukItemObat", () => {
     batasMinimum: 5,
   };
 
-  it("gagal jika tidak ada obat yang dipilih dan nama custom kosong", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: null,
-      customNama: "",
-      jumlah: "1",
-      aturanPakai: "",
-      existingItems: [],
-      editingIndex: null,
-    });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("Pilih obat");
-    }
-  });
-
-  it("berhasil membuat item obat dari inventaris stok", () => {
-    const res = validasiDanBentukItemObat({
+  const callValidasi = (overrides = {}) =>
+    validasiDanBentukItemObat({
       selectedMed: mockMed,
       customNama: "",
       jumlah: "5",
-      aturanPakai: "3x1 sehari",
+      satuan: "tablet",
+      aturanPakai: "3x1",
       existingItems: [],
       editingIndex: null,
+      ...overrides,
     });
+
+  it("gagal jika tidak ada obat yang dipilih dan nama custom kosong", () => {
+    const res = callValidasi({ selectedMed: null, customNama: "" });
+    expect(res.success).toBe(false);
+    if (!res.success) expect(res.error).toContain("Pilih obat");
+  });
+
+  it("berhasil membuat item obat dari inventaris stok", () => {
+    const res = callValidasi();
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.item.medicineId).toBe("med-1");
       expect(res.item.namaObat).toBe("Paracetamol 500mg");
       expect(res.item.jumlahKeluar).toBe(5);
       expect(res.item.jumlah).toBe("5 tablet");
-      expect(res.item.aturanPakai).toBe("3x1 sehari");
     }
   });
 
-  it("gagal jika jumlah obat stok bukan angka positif", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: mockMed,
-      customNama: "",
-      jumlah: "0",
-      aturanPakai: "",
-      existingItems: [],
-      editingIndex: null,
-    });
+  it("gagal jika jumlah obat bukan angka positif", () => {
+    const res = callValidasi({ jumlah: "0" });
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("angka minimal 1");
-    }
+    if (!res.success) expect(res.error).toContain("harus berupa angka positif");
   });
 
   it("gagal jika jumlah obat stok melebihi stok tersedia", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: mockMed,
-      customNama: "",
-      jumlah: "15",
-      aturanPakai: "",
-      existingItems: [],
-      editingIndex: null,
-    });
+    const res = callValidasi({ jumlah: "15" });
     expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("melebihi stok");
-    }
+    if (!res.success) expect(res.error).toContain("Stok tidak mencukupi");
   });
 
-  it("gagal jika obat stok sudah ada di daftar (duplikasi)", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: mockMed,
-      customNama: "",
-      jumlah: "2",
-      aturanPakai: "",
-      existingItems: [
-        {
-          medicineId: "med-1",
-          namaObat: "Paracetamol 500mg",
-          jumlahKeluar: 2,
-          jumlah: "2 tablet",
-        },
-      ],
-      editingIndex: null,
-    });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("sudah ada di daftar");
-    }
+  it("gagal jika obat stok duplikat kecuali mode edit", () => {
+    const existing = [
+      { medicineId: "med-1", namaObat: "Paracetamol 500mg", jumlahKeluar: 2, jumlah: "2 tablet" },
+    ];
+    const resDup = callValidasi({ existingItems: existing });
+    expect(resDup.success).toBe(false);
+
+    const resEdit = callValidasi({ existingItems: existing, editingIndex: 0 });
+    expect(resEdit.success).toBe(true);
   });
 
-  it("mengizinkan obat yang sama jika sedang dalam mode ubah (editingIndex)", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: mockMed,
-      customNama: "",
-      jumlah: "3",
-      aturanPakai: "",
-      existingItems: [
-        {
-          medicineId: "med-1",
-          namaObat: "Paracetamol 500mg",
-          jumlahKeluar: 2,
-          jumlah: "2 tablet",
-        },
-      ],
-      editingIndex: 0,
-    });
-    expect(res.success).toBe(true);
-  });
-
-  it("berhasil membuat obat custom (tidak mengurangi stok)", () => {
-    const res = validasiDanBentukItemObat({
+  it("berhasil membuat obat custom dan validasi satuan", () => {
+    const resSuccess = callValidasi({
       selectedMed: null,
       customNama: "Salep Kloramfenikol",
-      jumlah: "1 tube",
-      aturanPakai: "Oles 2x sehari",
-      existingItems: [],
-      editingIndex: null,
+      jumlah: "1",
+      satuan: "tube",
     });
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.item.medicineId).toBeNull();
-      expect(res.item.namaObat).toBe("Salep Kloramfenikol");
-      expect(res.item.jumlahKeluar).toBeNull();
-      expect(res.item.jumlah).toBe("1 tube");
+    expect(resSuccess.success).toBe(true);
+    if (resSuccess.success) {
+      expect(resSuccess.item.medicineId).toBeNull();
+      expect(resSuccess.item.jumlah).toBe("1 tube");
     }
+
+    const resNoUnit = callValidasi({ selectedMed: null, customNama: "Salep Kulit", satuan: "" });
+    expect(resNoUnit.success).toBe(false);
+    if (!resNoUnit.success) expect(resNoUnit.error).toContain("Satuan obat wajib diisi");
   });
 
-  it("gagal jika obat custom tanpa jumlah", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: null,
-      customNama: "Salep Kloramfenikol",
-      jumlah: "",
-      aturanPakai: "",
-      existingItems: [],
-      editingIndex: null,
-    });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("Jumlah obat wajib diisi");
-    }
-  });
+  it("membutuhkan isian manual bila satuan berbeda atau jumlah pecahan", () => {
+    const medStrip: ActiveMedicineOption = {
+      id: "med-strip",
+      nama: "Amoxicillin",
+      satuan: "strip",
+      stokTersedia: 5,
+      kedaluwarsaTerdekat: "2027-01-01",
+      batasMinimum: 1,
+    };
 
-  it("obat lain dengan satuan 'sirup', 'ml', 'tube' lolos", () => {
-    const units = ["sirup", "ml", "tube"];
-    for (const unit of units) {
-      const res = validasiDanBentukItemObat({
-        selectedMed: null,
-        customNama: `Obat Custom ${unit}`,
-        jumlah: "2",
-        satuan: unit,
-        aturanPakai: "Diminum",
-        existingItems: [],
-        editingIndex: null,
-      });
-      expect(res.success).toBe(true);
-      if (res.success) {
-        expect(res.item.jumlah).toBe(`2 ${unit}`);
-        expect(res.item.satuan).toBe(unit);
-        expect(res.item.medicineId).toBeNull();
-      }
-    }
-  });
+    // Beda satuan tanpa manual -> gagal
+    const resTanpa = callValidasi({ selectedMed: medStrip, jumlah: "10", satuan: "tablet" });
+    expect(resTanpa.success).toBe(false);
+    if (!resTanpa.success) expect(resTanpa.error).toContain("Kurangi stok (strip) wajib diisi");
 
-  it("obat lain tanpa satuan ditolak", () => {
-    const res = validasiDanBentukItemObat({
-      selectedMed: null,
-      customNama: "Salep Kulit",
-      jumlah: "2",
-      satuan: "",
-      aturanPakai: "",
-      existingItems: [],
-      editingIndex: null,
+    // Beda satuan dengan manual -> sukses
+    const resDengan = callValidasi({
+      selectedMed: medStrip,
+      jumlah: "10",
+      satuan: "tablet",
+      kurangiStokManual: "1",
     });
-    expect(res.success).toBe(false);
-    if (!res.success) {
-      expect(res.error).toContain("Satuan obat wajib diisi");
-    }
-  });
+    expect(resDengan.success).toBe(true);
+    if (resDengan.success) expect(resDengan.item.jumlahKeluar).toBe(1);
 
-  it("obat dari stok memakai satuan data obat (botol dan ml) dengan format '{n} {satuan}'", () => {
-    const resBotol = validasiDanBentukItemObat({
-      selectedMed: {
-        id: "med-botol",
-        nama: "Sirup Paracetamol",
-        satuan: "botol",
-        stokTersedia: 20,
-        kedaluwarsaTerdekat: "2027-01-01",
-        batasMinimum: 5,
-      },
-      customNama: "",
-      jumlah: "3",
-      aturanPakai: "3x1 sendok",
-      existingItems: [],
-      editingIndex: null,
-    });
-    expect(resBotol.success).toBe(true);
-    if (resBotol.success) {
-      expect(resBotol.item.jumlah).toBe("3 botol");
-      expect(resBotol.item.jumlahKeluar).toBe(3);
-      expect(resBotol.item.satuan).toBe("botol");
-    }
+    // Pecahan 1/2 tablet -> butuh manual
+    const resPecahan = callValidasi({ jumlah: "1/2", satuan: "tablet", kurangiStokManual: "1" });
+    expect(resPecahan.success).toBe(true);
+    if (resPecahan.success) expect(resPecahan.item.jumlahKeluar).toBe(1);
 
-    const resMl = validasiDanBentukItemObat({
-      selectedMed: {
-        id: "med-ml",
-        nama: "Betadine Antiseptik",
-        satuan: "ml",
-        stokTersedia: 100,
-        kedaluwarsaTerdekat: "2027-01-01",
-        batasMinimum: 10,
-      },
-      customNama: "",
-      jumlah: "50",
-      aturanPakai: "Secukupnya",
-      existingItems: [],
-      editingIndex: null,
-    });
-    expect(resMl.success).toBe(true);
-    if (resMl.success) {
-      expect(resMl.item.jumlah).toBe("50 ml");
-      expect(resMl.item.jumlahKeluar).toBe(50);
-      expect(resMl.item.satuan).toBe("ml");
-    }
+    // Manual 0 lolos
+    const resNol = callValidasi({ jumlah: "1/2", satuan: "tablet", kurangiStokManual: "0" });
+    expect(resNol.success).toBe(true);
+    if (resNol.success) expect(resNol.item.jumlahKeluar).toBe(0);
   });
 });

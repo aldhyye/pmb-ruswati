@@ -53,7 +53,11 @@ export default async function VisitDetailPage({ params }: PageProps) {
       },
       kb: true,
       umum: true,
-      obat: true,
+      obat: {
+        include: {
+          medicine: true,
+        },
+      },
     },
   });
 

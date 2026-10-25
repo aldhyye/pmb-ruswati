@@ -10,6 +10,8 @@ export interface MedicineRecordItem {
   namaObat: string;
   jumlah?: string | null;
   aturanPakai?: string | null;
+  jumlahKeluar?: number | null;
+  satuanStok?: string | null;
 }
 
 export interface TimelineRecordItem {

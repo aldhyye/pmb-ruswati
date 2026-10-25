@@ -1,10 +1,15 @@
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
+import {
+  hitungPenguranganStok,
+  isValidJumlahFormat,
+} from "@/lib/obat/pengurangan-stok";
 
 export interface ValidasiObatParams {
   selectedMed: ActiveMedicineOption | null;
   customNama: string;
   jumlah: string;
   satuan?: string;
+  kurangiStokManual?: string | number | null;
   aturanPakai: string;
   existingItems: PrescribedMedicineItem[];
   editingIndex: number | null;
@@ -18,7 +23,8 @@ export function validasiDanBentukItemObat({
   selectedMed,
   customNama,
   jumlah,
-  satuan = "",
+  satuan,
+  kurangiStokManual,
   aturanPakai,
   existingItems,
   editingIndex,
@@ -30,55 +36,9 @@ export function validasiDanBentukItemObat({
     };
   }
 
-  if (selectedMed) {
-    const n = parseInt(jumlah, 10);
-    if (isNaN(n) || n <= 0) {
-      return {
-        success: false,
-        error: "Jumlah obat harus berupa angka minimal 1.",
-      };
-    }
-
-    if (n > selectedMed.stokTersedia) {
-      return {
-        success: false,
-        error: `Jumlah melebihi stok tersedia (${selectedMed.stokTersedia} ${selectedMed.satuan}).`,
-      };
-    }
-
-    const isDup = existingItems.some(
-      (it, idx) => idx !== editingIndex && it.medicineId === selectedMed.id,
-    );
-    if (isDup) {
-      return {
-        success: false,
-        error: `Obat '${selectedMed.nama}' sudah ada di daftar.`,
-      };
-    }
-
-    return {
-      success: true,
-      item: {
-        medicineId: selectedMed.id,
-        namaObat: selectedMed.nama,
-        jumlahKeluar: n,
-        satuan: selectedMed.satuan,
-        jumlah: `${n} ${selectedMed.satuan}`,
-        aturanPakai: aturanPakai.trim() || undefined,
-      },
-    };
-  }
-
-  let trimmedJumlah = jumlah.trim();
-  let trimmedSatuan = satuan.trim();
-
-  if (!trimmedSatuan && trimmedJumlah.includes(" ")) {
-    const parts = trimmedJumlah.split(/\s+/);
-    if (parts.length >= 2) {
-      trimmedJumlah = parts.slice(0, -1).join(" ");
-      trimmedSatuan = parts[parts.length - 1];
-    }
-  }
+  const trimmedNama = selectedMed ? selectedMed.nama : customNama.trim();
+  const trimmedJumlah = jumlah.trim();
+  const trimmedSatuan = (satuan !== undefined ? satuan : (selectedMed?.satuan ?? "")).trim();
 
   if (!trimmedJumlah) {
     return {
@@ -87,10 +47,17 @@ export function validasiDanBentukItemObat({
     };
   }
 
+  if (!isValidJumlahFormat(trimmedJumlah)) {
+    return {
+      success: false,
+      error: "Jumlah harus berupa angka positif.",
+    };
+  }
+
   if (!trimmedSatuan) {
     return {
       success: false,
-      error: "Satuan obat wajib diisi untuk obat lain.",
+      error: "Satuan obat wajib diisi.",
     };
   }
 
@@ -101,15 +68,47 @@ export function validasiDanBentukItemObat({
     };
   }
 
+  if (selectedMed) {
+    const isDup = existingItems.some(
+      (it, idx) => idx !== editingIndex && it.medicineId === selectedMed.id,
+    );
+    if (isDup) {
+      return {
+        success: false,
+        error: `Obat '${selectedMed.nama}' sudah ada di daftar.`,
+      };
+    }
+  }
+
+  const pengurangan = hitungPenguranganStok({
+    isCustom: !selectedMed,
+    satuanStok: selectedMed?.satuan,
+    stokTersedia: selectedMed?.stokTersedia,
+    jumlahInput: trimmedJumlah,
+    satuanInput: trimmedSatuan,
+    kurangiStokManual,
+  });
+
+  if (pengurangan.galat) {
+    return {
+      success: false,
+      error: pengurangan.galat,
+    };
+  }
+
+  const jumlahText = `${trimmedJumlah} ${trimmedSatuan}`;
+
   return {
     success: true,
     item: {
-      medicineId: null,
-      namaObat: customNama.trim(),
-      jumlahKeluar: null,
+      medicineId: selectedMed ? selectedMed.id : null,
+      namaObat: trimmedNama,
+      jumlah: jumlahText,
       satuan: trimmedSatuan,
-      jumlah: `${trimmedJumlah} ${trimmedSatuan}`,
       aturanPakai: aturanPakai.trim() || undefined,
+      jumlahKeluar: pengurangan.jumlahKeluar,
+      satuanStok: selectedMed?.satuan,
+      stokTersedia: selectedMed?.stokTersedia,
     },
   };
 }

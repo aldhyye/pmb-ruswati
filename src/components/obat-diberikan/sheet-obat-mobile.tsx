@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SheetObatPickerSection } from "./sheet-obat-picker-section";
-import { validasiDanBentukItemObat } from "./validasi-obat-input";
+import { useSheetObatForm } from "./use-sheet-obat-form";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 interface SheetObatMobileProps {
@@ -29,116 +28,38 @@ export function SheetObatMobile({
   onClose,
   onSubmit,
 }: SheetObatMobileProps) {
-  const [query, setQuery] = useState("");
-  const [selectedMed, setSelectedMed] = useState<ActiveMedicineOption | null>(null);
-  const [customNama, setCustomNama] = useState("");
-  const [isCustom, setIsCustom] = useState(false);
-  const [jumlah, setJumlah] = useState("1");
-  const [satuanCustom, setSatuanCustom] = useState("");
-  const [aturanPakai, setAturanPakai] = useState("");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const {
+    query,
+    setQuery,
+    selectedMed,
+    customNama,
+    isCustom,
+    jumlah,
+    setJumlah,
+    satuan,
+    setSatuan,
+    kurangiStokManual,
+    setKurangiStokManual,
+    aturanPakai,
+    setAturanPakai,
+    errorMsg,
+    searchInputRef,
+    butuhKurangiStokManual,
+    handleSelectMed,
+    handleSelectCustom,
+    handleResetMedicine,
+    handleSave,
+  } = useSheetObatForm({
+    isOpen,
+    editingIndex,
+    initialItem,
+    activeMedicines,
+    existingItems,
+    onSubmit,
+    onClose,
+  });
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const [prevOpen, setPrevOpen] = useState(isOpen);
-  const [prevInitialItem, setPrevInitialItem] = useState(initialItem);
-  if (isOpen !== prevOpen || initialItem !== prevInitialItem) {
-    setPrevOpen(isOpen);
-    setPrevInitialItem(initialItem);
-    if (isOpen) {
-      if (initialItem) {
-        if (initialItem.medicineId) {
-          const found = activeMedicines.find((m) => m.id === initialItem.medicineId);
-          setSelectedMed(found || null);
-          setCustomNama("");
-          setIsCustom(false);
-          setSatuanCustom("");
-          setJumlah(
-            initialItem.jumlahKeluar
-              ? String(initialItem.jumlahKeluar)
-              : initialItem.jumlah?.replace(/[^0-9]/g, "") || "1",
-          );
-        } else {
-          setSelectedMed(null);
-          setCustomNama(initialItem.namaObat);
-          setIsCustom(true);
-          setSatuanCustom(initialItem.satuan || "");
-          setJumlah(initialItem.jumlah?.split(/\s+/)[0] || "1");
-        }
-        setAturanPakai(initialItem.aturanPakai || "");
-      } else {
-        setSelectedMed(null);
-        setCustomNama("");
-        setIsCustom(false);
-        setSatuanCustom("");
-        setJumlah("1");
-        setAturanPakai("");
-      }
-      setQuery("");
-      setErrorMsg(null);
-    }
-  }
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const timer = setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 50);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      clearTimeout(timer);
-    };
-  }, [isOpen]);
-
-  if (!isOpen || typeof document === "undefined") {
-    return null;
-  }
-
-  const handleSelectMed = (med: ActiveMedicineOption) => {
-    if (med.stokTersedia <= 0) return;
-    setSelectedMed(med);
-    setCustomNama("");
-    setIsCustom(false);
-    setSatuanCustom("");
-    setQuery("");
-    setErrorMsg(null);
-    if (!jumlah || jumlah === "0") setJumlah("1");
-  };
-
-  const handleSelectCustom = () => {
-    if (!query.trim()) return;
-    setSelectedMed(null);
-    setCustomNama(query.trim());
-    setIsCustom(true);
-    setSatuanCustom("");
-    setErrorMsg(null);
-  };
-
-  const handleSave = () => {
-    setErrorMsg(null);
-    const res = validasiDanBentukItemObat({
-      selectedMed,
-      customNama,
-      jumlah,
-      satuan: isCustom ? satuanCustom : selectedMed?.satuan,
-      aturanPakai,
-      existingItems,
-      editingIndex,
-    });
-
-    if (!res.success) {
-      setErrorMsg(res.error);
-      return;
-    }
-
-    onSubmit(res.item, editingIndex);
-    onClose();
-  };
+  if (!isOpen || typeof document === "undefined") return null;
 
   return createPortal(
     <div
@@ -191,11 +112,7 @@ export function SheetObatMobile({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedMed(null);
-                  setCustomNama("");
-                  setIsCustom(false);
-                }}
+                onClick={handleResetMedicine}
                 className="text-xs font-semibold text-danger hover:underline min-h-10 min-w-10 flex items-center justify-center"
               >
                 Ganti
@@ -217,52 +134,78 @@ export function SheetObatMobile({
             />
           ) : null}
 
-          {/* Kolom Jumlah & Aturan Pakai */}
+          {/* Kolom Jumlah & Satuan */}
           <div className="space-y-3 pt-1">
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">
-                Jumlah <span className="text-danger">*</span>
-              </label>
-              <div className="flex items-center gap-2">
+            <div className="flex items-start gap-3">
+              <div className="w-24 shrink-0">
+                <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                  Jumlah <span className="text-danger">*</span>
+                </label>
                 <input
                   type="text"
-                  inputMode={selectedMed ? "numeric" : "text"}
+                  inputMode="text"
                   value={jumlah}
                   onChange={(e) => setJumlah(e.target.value)}
-                  placeholder="Jumlah"
+                  placeholder="1"
                   aria-label="Jumlah obat"
-                  className="w-24 h-12 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0"
+                  className="w-full h-11 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
                 />
-                {selectedMed ? (
-                  <span className="text-xs text-ink-2 font-medium truncate">
-                    {selectedMed.satuan}
-                  </span>
-                ) : isCustom ? (
-                  <input
-                    type="text"
-                    value={satuanCustom}
-                    onChange={(e) => setSatuanCustom(e.target.value)}
-                    placeholder="Satuan (mis. tube, ml)"
-                    maxLength={20}
-                    aria-label="Satuan obat"
-                    className="flex-1 h-12 px-3 bg-card border border-line rounded-lg text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                  />
-                ) : null}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                  Satuan <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={satuan}
+                  onChange={(e) => setSatuan(e.target.value)}
+                  placeholder="Satuan (mis. tablet, ml)"
+                  maxLength={20}
+                  aria-label="Satuan obat"
+                  className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                />
               </div>
             </div>
 
+            {/* Kolom Aturan Pakai */}
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">
-                Aturan pakai (opsional)
+              <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                Aturan pakai{" "}
+                <span className="text-xs text-ink-2/70 font-normal">(opsional)</span>
               </label>
               <input
                 type="text"
                 value={aturanPakai}
                 onChange={(e) => setAturanPakai(e.target.value)}
                 placeholder="mis. 3x1 sesudah makan"
-                className="w-full h-12 px-3.5 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                className="w-full h-11 px-3.5 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
               />
             </div>
+
+            {/* Kolom Kurangi Stok Manual bila butuh */}
+            {selectedMed && butuhKurangiStokManual && (
+              <div className="space-y-1 pt-1">
+                <div className="w-44">
+                  <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                    Kurangi stok ({selectedMed.satuan})
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={kurangiStokManual}
+                    onChange={(e) => setKurangiStokManual(e.target.value)}
+                    placeholder="0"
+                    aria-label={`Kurangi stok dalam ${selectedMed.satuan}`}
+                    className="w-full h-11 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                  />
+                </div>
+                <p className="text-xs text-ink-2">
+                  Satuan berbeda dari stok ({selectedMed.satuan}). Isi berapa{" "}
+                  {selectedMed.satuan} yang dikurangi dari stok.
+                </p>
+              </div>
+            )}
 
             {errorMsg && (
               <p className="text-xs text-danger font-medium" role="alert">

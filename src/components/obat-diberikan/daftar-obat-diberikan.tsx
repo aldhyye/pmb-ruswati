@@ -97,7 +97,7 @@ export function DaftarObatDiberikan({
     mobileEditingIndex !== null ? items[mobileEditingIndex] || null : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Header Bagian */}
       <div>
         <div className="flex items-center gap-1.5">
@@ -109,18 +109,8 @@ export function DaftarObatDiberikan({
         {subtitle && <p className="text-xs text-ink-2 mt-0.5">{subtitle}</p>}
       </div>
 
-      {/* Desktop (>= 768px): Satu Wadah Berborder 1px & Radius 12 */}
-      <div className="hidden md:block container-obat rounded-xl border border-line bg-card overflow-hidden">
-        {/* (1) Baris Judul Kolom (teks caption ink-2, tinggi 40px) */}
-        <div className="kolom-header-obat grid-obat-diberikan h-10 border-b border-line text-xs text-ink-2 font-medium bg-card">
-          <div>Obat</div>
-          <div className="text-right pr-2">Jumlah</div>
-          <div>Satuan</div>
-          <div>Aturan pakai</div>
-          <div className="text-center">Aksi</div>
-        </div>
-
-        {/* (2) Baris Penyusun */}
+      {/* Desktop (>= 768px): Panel Penyusun Langsung di Halaman + Daftar Ramping Tanpa Kotak */}
+      <div className="hidden md:block space-y-3">
         <PenyusunObatDesktop
           activeMedicines={activeMedicines}
           frequentMedicineIds={frequentMedicineIds}
@@ -132,9 +122,8 @@ export function DaftarObatDiberikan({
           onCancelEdit={() => setEditingIndex(null)}
         />
 
-        {/* (3) Daftar Baris atau Keadaan Kosong */}
         {items.length === 0 ? (
-          <div className="h-14 flex items-center px-4 text-xs text-ink-2">
+          <div className="py-2 px-1 text-sm text-ink-2">
             Belum ada obat yang ditambahkan.
           </div>
         ) : (
@@ -155,14 +144,14 @@ export function DaftarObatDiberikan({
         )}
       </div>
 
-      {/* Mobile (< 768px): Daftar Baris Dua Tingkat */}
+      {/* Mobile (< 768px): Daftar Ramping Tanpa Kotak + Tombol Buka Sheet */}
       <div className="md:hidden space-y-3">
         {items.length === 0 ? (
-          <p className="text-xs text-ink-2 py-3">
-            Belum ada obat. Tekan &quot;Tambah obat&quot; di bawah untuk menambahkan.
-          </p>
+          <div className="py-2 px-1 text-sm text-ink-2">
+            Belum ada obat yang ditambahkan.
+          </div>
         ) : (
-          <div className="border border-line rounded-lg divide-y divide-line bg-card">
+          <div className="divide-y divide-line">
             {items.map((item, idx) => (
               <BarisObatRamping
                 key={idx}
@@ -196,7 +185,7 @@ export function DaftarObatDiberikan({
         </div>
       </div>
 
-      {/* Bottom Sheet 90dvh Mobile */}
+      {/* Bottom Sheet Mobile */}
       <SheetObatMobile
         isOpen={isMobileSheetOpen}
         editingIndex={mobileEditingIndex}

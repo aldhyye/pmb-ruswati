@@ -39,7 +39,8 @@ describe("Validasi Kunjungan Pemeriksaan Umum", () => {
       medicines: [
         {
           namaObat: "Vitamin B Kompleks",
-          jumlah: "10 tablet",
+          jumlah: "10",
+          satuan: "tablet",
           aturanPakai: "1x1 setelah makan",
         },
       ],
@@ -83,11 +84,15 @@ describe("Validasi Kunjungan Pemeriksaan Umum", () => {
         {
           medicineId: medId,
           namaObat: "Paracetamol",
+          jumlah: "10",
+          satuan: "tablet",
           jumlahKeluar: 10,
         },
         {
           medicineId: medId,
           namaObat: "Paracetamol",
+          jumlah: "5",
+          satuan: "tablet",
           jumlahKeluar: 5,
         },
       ],
@@ -110,12 +115,15 @@ describe("Validasi Kunjungan Pemeriksaan Umum", () => {
         {
           medicineId: "123e4567-e89b-12d3-a456-426614174000",
           namaObat: "Paracetamol 500mg",
+          jumlah: "10",
+          satuan: "tablet",
           jumlahKeluar: 10,
           aturanPakai: "3x1",
         },
         {
           namaObat: "Obat Luar Racikan",
-          jumlah: "1 botol",
+          jumlah: "1",
+          satuan: "botol",
           aturanPakai: "Oles 2x sehari",
         },
       ],
