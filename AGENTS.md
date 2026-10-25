@@ -85,4 +85,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 2. Popover dan dropdown: dirender lewat Portal ke `document.body` dan tidak boleh terpotong kartu (`overflow-hidden`) atau melewati tepi layar (gunakan deteksi tabrakan/collision padding).
 3. Tautan lintas halaman: selalu memakai `denganKembali` untuk menyertakan URL asal, dan halaman tujuan menampilkan `BackLink` di atas judul hanya bila parameter `kembali` valid dan aman.
 4. Beranda: tidak boleh menduplikasi menu sidebar (tanpa pengulangan tautan/kartu menu yang sudah ada di navigasi utama).
+5. Tombol Filter hanya bila ada filter: perkakas daftar hanya menampilkan tombol "Filter" (dan lencana serta bottom sheet-nya) bila daftar itu punya minimal satu filter selain pencarian. Daftar tanpa filter hanya menampilkan SearchField di semua ukuran layar.
+6. Status stok sumber tunggal: daftar obat, detail obat, kartu "Stok perlu perhatian", dan panel "Perlu perhatian" di Beranda HARUS memakai satu fungsi `statusStok` yang sama dari `src/lib/stok.ts` dan berbasis stok TERSEDIA (batch belum kedaluwarsa).
+
+## Elemen menempel dan tata letak mobile
+
+1. Larangan fixed/sticky menutupi konten: tidak boleh ada elemen fixed atau floating action button (FAB) di HP yang menutupi data atau konten halaman. Aksi utama diletakkan di dalam alur dokumen (mis. tombol selebar penuh 48px tepat di bawah header), aksi sekunder diletakkan di menu popover "Lainnya".
+2. Bar aksi di dalam alur: bar aksi menempel pada form dan wizard di HP berada DI DALAM alur dokumen (`position: sticky` di dasar kontainer form, bukan fixed); kontainer form diberi padding bawah `pb-[calc(tinggi+env(safe-area-inset-bottom))]` dan `scroll-padding-bottom` (mis. `scroll-pb-28`) agar isian yang fokus tidak tertutup keyboard/bar aksi (WCAG 2.2 Focus Not Obscured).
+3. Bar navigasi bawah disembunyikan pada form dan wizard di HP (`kunjungan/*`, `pasien/baru`, `pasien/[id]/ubah`, modal form obat, dsb.) agar tidak ada dua bar bertumpuk; halaman menyediakan panah kembali atau tombol "Batal".
+4. Tumpukan sticky atas di HP <= 112px: PatientHeader tidak menempel di HP (ikut menggulir); hanya baris Tab yang menempel; total tumpukan sticky atas tidak boleh melebihi 112px.
+5. Toast dan banner notifikasi: di HP tampil di kepala halaman atau di atas bar aksi dengan jarak aman minimal 8px, tidak menutupi tombol aksi utama.
+
 
