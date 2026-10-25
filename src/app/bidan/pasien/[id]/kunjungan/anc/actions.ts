@@ -5,7 +5,11 @@ import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ancVisitSchema } from "@/lib/validation/anc";
-import { prescribedMedicinesListSchema } from "@/lib/validation/obat-diberikan";
+import {
+  deserialisasiDaftarObat,
+  MEDICINES_FORM_KEY,
+  petakanZodKeFieldErrors,
+} from "@/lib/validation/obat-diberikan";
 import {
   hitungHplNaegele,
   hitungUsiaKehamilan,
@@ -45,37 +49,15 @@ export async function createAncVisitAction(
     hpht: formData.get("hpht"),
     tindakan: formData.get("tindakan") || undefined,
     catatan: formData.get("catatan") || undefined,
+    medicines: deserialisasiDaftarObat(formData.get(MEDICINES_FORM_KEY)),
   };
 
-  // 2. Parse dan validasi daftar obat yang diberikan
-  const medicinesJson = formData.get("medicinesJson") as string | null;
-  if (medicinesJson) {
-    try {
-      const parsedJson = JSON.parse(medicinesJson);
-      const parsedMeds = prescribedMedicinesListSchema.safeParse(parsedJson);
-      if (!parsedMeds.success) {
-        const flat = parsedMeds.error.flatten();
-        const msg =
-          flat.formErrors[0] ||
-          Object.values(flat.fieldErrors).flat()[0] ||
-          "Daftar obat tidak valid.";
-        return { errors: [msg] };
-      }
-      rawData.medicines = parsedMeds.data;
-    } catch {
-      return { errors: ["Format data obat tidak valid."] };
-    }
-  } else {
-    rawData.medicines = [];
-  }
-
-  // 3. Validasi dengan Zod di server
+  // 2. Validasi dengan Zod di server
   const parsed = ancVisitSchema.safeParse(rawData);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
     return {
-      errors: flat.formErrors,
-      fieldErrors: flat.fieldErrors,
+      errors: parsed.error.formErrors.formErrors,
+      fieldErrors: petakanZodKeFieldErrors(parsed.error),
     };
   }
 

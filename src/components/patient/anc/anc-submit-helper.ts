@@ -2,6 +2,11 @@ import { createAncVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/anc/acti
 import type { AncVisitInput } from "@/lib/validation/anc";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
 
+import {
+  serialisasiDaftarObat,
+  MEDICINES_FORM_KEY,
+} from "@/lib/validation/obat-diberikan";
+
 interface SubmitAncVisitParams {
   patientId: string;
   data: AncVisitInput;
@@ -37,7 +42,7 @@ export async function submitAncVisit({
   if (data.catatan) formData.set("catatan", data.catatan);
 
   if (data.medicines && data.medicines.length > 0) {
-    formData.set("medicinesJson", JSON.stringify(data.medicines));
+    formData.set(MEDICINES_FORM_KEY, serialisasiDaftarObat(data.medicines));
   }
 
   if (isFirstAnc) {

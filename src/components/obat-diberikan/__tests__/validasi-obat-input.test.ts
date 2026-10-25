@@ -36,7 +36,7 @@ describe("validasiDanBentukItemObat", () => {
     if (res.success) {
       expect(res.item.medicineId).toBe("med-1");
       expect(res.item.namaObat).toBe("Paracetamol 500mg");
-      expect(res.item.jumlahKeluar).toBe(5);
+      expect(res.item.jumlahKeluar).toBeUndefined();
       expect(res.item.jumlah).toBe("5");
       expect(res.item.satuan).toBe("tablet");
     }

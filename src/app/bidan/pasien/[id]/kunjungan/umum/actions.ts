@@ -7,6 +7,11 @@ import { prisma } from "@/lib/prisma";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { parsePureUtcDate } from "@/lib/pregnancy";
 import { simpanObatDiberikan } from "@/lib/queries/obat-diberikan";
+import {
+  deserialisasiDaftarObat,
+  MEDICINES_FORM_KEY,
+  petakanZodKeFieldErrors,
+} from "@/lib/validation/obat-diberikan";
 
 export interface GeneralActionState {
   errors?: string[];
@@ -37,16 +42,6 @@ export async function createGeneralVisitAction(
   }
 
   // 3. Ekstraksi dan parsing FormData
-  let rawMedicines: unknown = [];
-  const medicinesJson = formData.get("medicinesJson");
-  if (typeof medicinesJson === "string" && medicinesJson.trim()) {
-    try {
-      rawMedicines = JSON.parse(medicinesJson);
-    } catch {
-      rawMedicines = [];
-    }
-  }
-
   const rawData: Record<string, unknown> = {
     tanggalKunjungan: formData.get("tanggalKunjungan"),
     keluhan: formData.get("keluhan") || undefined,
@@ -58,16 +53,15 @@ export async function createGeneralVisitAction(
     beratBadanKg: formData.get("beratBadanKg") || undefined,
     diagnosis: formData.get("diagnosis") || undefined,
     tindakan: formData.get("tindakan") || undefined,
-    medicines: rawMedicines,
+    medicines: deserialisasiDaftarObat(formData.get(MEDICINES_FORM_KEY)),
   };
 
   // 4. Validasi Zod di server
   const parsed = generalVisitSchema.safeParse(rawData);
   if (!parsed.success) {
-    const flat = parsed.error.flatten();
     return {
-      errors: flat.formErrors,
-      fieldErrors: flat.fieldErrors as Record<string, string[]>,
+      errors: parsed.error.formErrors.formErrors,
+      fieldErrors: petakanZodKeFieldErrors(parsed.error),
     };
   }
 

@@ -1,5 +1,9 @@
 import { createGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
 import type { GeneralVisitInput } from "./types";
+import {
+  serialisasiDaftarObat,
+  MEDICINES_FORM_KEY,
+} from "@/lib/validation/obat-diberikan";
 
 export async function submitGeneralVisit(
   patientId: string,
@@ -54,8 +58,9 @@ export async function submitGeneralVisit(
   if (data.diagnosis) formData.set("diagnosis", data.diagnosis);
   if (data.tindakan) formData.set("tindakan", data.tindakan);
   if (data.medicines && data.medicines.length > 0) {
-    formData.set("medicinesJson", JSON.stringify(data.medicines));
+    formData.set(MEDICINES_FORM_KEY, serialisasiDaftarObat(data.medicines));
   }
 
   return await createGeneralVisitAction(patientId, {}, formData);
 }
+

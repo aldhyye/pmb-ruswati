@@ -104,7 +104,7 @@ export function validasiDanBentukItemObat({
       jumlah: trimmedJumlah,
       satuan: trimmedSatuan,
       aturanPakai: aturanPakai.trim() || undefined,
-      jumlahKeluar: pengurangan.jumlahKeluar,
+      jumlahKeluar: pengurangan.otomatis ? undefined : pengurangan.jumlahKeluar,
       satuanStok: selectedMed?.satuan,
       stokTersedia: selectedMed?.stokTersedia,
     },
