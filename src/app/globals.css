@@ -67,3 +67,48 @@ body {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-teal-700);
 }
+
+/* ========== Grid Bersama & Container Query Obat yang Diberikan ========== */
+.container-obat {
+  container-type: inline-size;
+}
+
+.grid-obat-diberikan {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) 96px 120px minmax(160px, 1.2fr) 112px;
+  column-gap: 12px;
+  padding-left: 16px;
+  padding-right: 16px;
+  align-items: center;
+}
+
+@container (max-width: 719px) {
+  .kolom-header-obat {
+    display: none !important;
+  }
+  .penyusun-desktop-grid {
+    display: none !important;
+  }
+  .penyusun-compact-grid {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .daftar-baris-desktop {
+    display: none !important;
+  }
+  .daftar-baris-compact {
+    display: block !important;
+  }
+}
+
+@container (min-width: 720px) {
+  .penyusun-compact-grid {
+    display: none !important;
+  }
+  .daftar-baris-compact {
+    display: none !important;
+  }
+}
+

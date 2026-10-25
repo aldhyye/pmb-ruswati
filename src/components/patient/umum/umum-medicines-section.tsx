@@ -41,8 +41,8 @@ export function UmumMedicinesSection({
       }}
       activeMedicines={activeMedicines}
       frequentMedicineIds={frequentMedicineIds}
-      title="Resep / Pemberian Obat"
-      subtitle="Pemberian obat dari inventaris stok klinik atau obat lain."
+      title="Obat yang diberikan"
+      isOptional
     />
   );
 }

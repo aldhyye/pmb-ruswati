@@ -4,6 +4,7 @@ export interface ValidasiObatParams {
   selectedMed: ActiveMedicineOption | null;
   customNama: string;
   jumlah: string;
+  satuan?: string;
   aturanPakai: string;
   existingItems: PrescribedMedicineItem[];
   editingIndex: number | null;
@@ -17,6 +18,7 @@ export function validasiDanBentukItemObat({
   selectedMed,
   customNama,
   jumlah,
+  satuan = "",
   aturanPakai,
   existingItems,
   editingIndex,
@@ -60,16 +62,42 @@ export function validasiDanBentukItemObat({
         medicineId: selectedMed.id,
         namaObat: selectedMed.nama,
         jumlahKeluar: n,
+        satuan: selectedMed.satuan,
         jumlah: `${n} ${selectedMed.satuan}`,
         aturanPakai: aturanPakai.trim() || undefined,
       },
     };
   }
 
-  if (!jumlah.trim()) {
+  let trimmedJumlah = jumlah.trim();
+  let trimmedSatuan = satuan.trim();
+
+  if (!trimmedSatuan && trimmedJumlah.includes(" ")) {
+    const parts = trimmedJumlah.split(/\s+/);
+    if (parts.length >= 2) {
+      trimmedJumlah = parts.slice(0, -1).join(" ");
+      trimmedSatuan = parts[parts.length - 1];
+    }
+  }
+
+  if (!trimmedJumlah) {
     return {
       success: false,
       error: "Jumlah obat wajib diisi.",
+    };
+  }
+
+  if (!trimmedSatuan) {
+    return {
+      success: false,
+      error: "Satuan obat wajib diisi untuk obat lain.",
+    };
+  }
+
+  if (trimmedSatuan.length > 20) {
+    return {
+      success: false,
+      error: "Satuan obat maksimal 20 karakter.",
     };
   }
 
@@ -79,7 +107,8 @@ export function validasiDanBentukItemObat({
       medicineId: null,
       namaObat: customNama.trim(),
       jumlahKeluar: null,
-      jumlah: jumlah.trim(),
+      satuan: trimmedSatuan,
+      jumlah: `${trimmedJumlah} ${trimmedSatuan}`,
       aturanPakai: aturanPakai.trim() || undefined,
     },
   };

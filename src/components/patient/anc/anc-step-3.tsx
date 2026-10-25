@@ -37,15 +37,15 @@ export function AncStep3({
   };
 
   return (
-    <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
+    <div className="space-y-6">
       <DaftarObatDiberikan
         items={medicines}
         onChange={handleChangeMedicines}
         activeMedicines={activeMedicines}
         frequentMedicineIds={frequentMedicineIds}
         stockWarnings={stockWarnings}
-        title="Obat yang diberikan (opsional)"
-        subtitle="Pemberian obat dari inventaris stok klinik atau obat lain. Kosongkan bila tidak ada obat yang diberikan."
+        title="Obat yang diberikan"
+        isOptional
       />
 
       <div className="flex items-center justify-between pt-4 border-t border-line">
