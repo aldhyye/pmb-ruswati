@@ -1,5 +1,4 @@
 import type { Prisma } from "@/generated/prisma/client";
-import type { PrescribedMedicineItem } from "@/lib/validation/obat-diberikan";
 import { hitungStokTersedia } from "@/lib/stok";
 import { keluarkanStok } from "@/lib/queries/stok";
 import { hitungPenguranganStok } from "@/lib/obat/pengurangan-stok";
