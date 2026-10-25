@@ -44,6 +44,16 @@ export function DataPanelToolbar({
   onResetAll,
   align = "left",
 }: DataPanelToolbarProps) {
+  const hasNonSearchFilters =
+    Boolean(jenisOptions && jenisOptions.length > 0 && onSelectJenis) ||
+    Boolean(enablePeriode && onApplyPeriode) ||
+    Boolean(extraDesktopToolbar) ||
+    Boolean(extraMobileFilters);
+
+  if (!hasNonSearchFilters) {
+    return null;
+  }
+
   return (
     <div className="flex items-center gap-2">
       {/* Desktop Filters */}

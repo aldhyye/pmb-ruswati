@@ -149,11 +149,13 @@ export function DataPanel({
     onResetAll: handleReset,
   };
 
-  const hasToolbar =
-    enableSearch ||
+  const hasNonSearchFilters =
     Boolean(jenisOptions && jenisOptions.length > 0) ||
-    enablePeriode ||
-    Boolean(extraDesktopToolbar);
+    Boolean(enablePeriode) ||
+    Boolean(extraDesktopToolbar) ||
+    Boolean(extraMobileFilters);
+
+  const hasToolbar = enableSearch || hasNonSearchFilters;
 
   return (
     <div className="bg-card border border-line rounded-xl overflow-hidden shadow-none space-y-0">
@@ -188,7 +190,11 @@ export function DataPanel({
             {enableSearch && (
               <form
                 onSubmit={handleSearchSubmit}
-                className="relative flex-1 sm:flex-[0_1_260px] min-w-0 max-w-full sm:max-w-65"
+                className={`relative min-w-0 max-w-full ${
+                  hasNonSearchFilters
+                    ? "flex-1 sm:flex-[0_1_260px] sm:max-w-65"
+                    : "w-full sm:flex-[0_1_260px] sm:max-w-65"
+                }`}
               >
                 <Search
                   size={15}
