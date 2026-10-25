@@ -176,7 +176,7 @@ export function PenyusunObatDesktop({
       />
 
       {/* 3. Baris Keterangan Stok & Pesan Galat (Tinggi Tetap 26px agar Tidak Melompat) */}
-      <div className="min-h-[26px] h-[26px] px-4 flex items-center justify-between text-xs bg-card border-t border-line">
+      <div className="min-h-6.5 h-6.5 px-4 flex items-center justify-between text-xs bg-card border-t border-line">
         <div>
           {selectedMed && !builderError && (
             <p className="text-ink-2">

@@ -165,7 +165,7 @@ export function AncForm({
   return (
     <div
       className={`mx-auto space-y-6 transition-all duration-200 ${
-        isStep3 ? "max-w-[880px]" : "max-w-140"
+        isStep3 ? "max-w-220" : "max-w-140"
       }`}
     >
       <AncWizardHeader

@@ -52,7 +52,7 @@ export function BarisObatRamping({
   return (
     <div className="border-b border-line last:border-b-0">
       {/* 1. Baris Desktop (>= 720px): Grid Satu Baris 52px */}
-      <div className="daftar-baris-desktop grid-obat-diberikan h-[52px] min-h-[52px] hover:bg-sunken/40 transition-colors">
+      <div className="daftar-baris-desktop grid-obat-diberikan h-13 min-h-13 hover:bg-sunken/40 transition-colors">
         {/* Kolom 1: Nama Obat */}
         <div className="flex items-center gap-2 min-w-0 pr-1">
           <span className="font-semibold text-sm text-ink truncate">
