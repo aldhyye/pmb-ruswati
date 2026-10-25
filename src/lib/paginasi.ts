@@ -18,8 +18,9 @@ export interface PaginasiResult {
   total: number;
 }
 
-export const UKURAN_HALAMAN = 10;
-export const DEFAULT_UKURAN_HALAMAN = UKURAN_HALAMAN;
+export const UKURAN_HALAMAN_BARIS = 10;
+export const UKURAN_HALAMAN_KARTU = 5;
+export const DEFAULT_UKURAN_HALAMAN = UKURAN_HALAMAN_BARIS;
 export const MAKS_UKURAN_HALAMAN = 50;
 
 /**

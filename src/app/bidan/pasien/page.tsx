@@ -1,7 +1,7 @@
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseSearchRm } from "@/lib/nomor-rm";
-import { UKURAN_HALAMAN } from "@/lib/paginasi";
+import { UKURAN_HALAMAN_BARIS } from "@/lib/paginasi";
 import { PatientView } from "./_components/patient-view";
 
 export const metadata = { title: "Data Pasien" };
@@ -19,7 +19,7 @@ export default async function PasienListPage({
   const resolvedParams = await searchParams;
   const q = (resolvedParams.q ?? "").trim();
   const currentPage = Math.max(1, parseInt(resolvedParams.page ?? "1", 10) || 1);
-  const pageSize = UKURAN_HALAMAN;
+  const pageSize = UKURAN_HALAMAN_BARIS;
   const skip = (currentPage - 1) * pageSize;
 
   // 2. Filter pencarian

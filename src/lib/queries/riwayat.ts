@@ -1,10 +1,18 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN_BARIS, UKURAN_HALAMAN_KARTU, type PaginasiResult } from "@/lib/paginasi";
 import { rentangTanggalMurni } from "@/lib/periode";
 import type { TimelineRecordItem } from "@/components/patient/timeline/types";
 import { serializePatientRecords } from "@/app/bidan/pasien/[id]/_components/record-serializer";
 
+import {
+  formatBulanTahunIndo,
+  groupRecordsByMonth,
+  type RecordsMonthGroup,
+} from "@/lib/riwayat-kelompok";
+
 export type FilterJenisKunjungan = "SEMUA" | "ANC" | "IMUNISASI" | "KB" | "UMUM";
+export type { RecordsMonthGroup };
+export { formatBulanTahunIndo, groupRecordsByMonth };
 
 export interface GetPatientRecordsInput {
   patientId: string;
@@ -15,11 +23,6 @@ export interface GetPatientRecordsInput {
   sampai?: string;
 }
 
-export interface RecordsMonthGroup {
-  bulanTahun: string;
-  records: TimelineRecordItem[];
-}
-
 export interface PatientRecordsResult {
   records: TimelineRecordItem[];
   groups: RecordsMonthGroup[];
@@ -27,43 +30,6 @@ export interface PatientRecordsResult {
   paginasi: PaginasiResult;
 }
 
-/**
- * Format Date atau string tanggal ke judul bulan Indonesia, misal "Oktober 2026".
- */
-export function formatBulanTahunIndo(dateInput: Date | string): string {
-  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(d);
-}
-
-/**
- * Mengelompokkan riwayat kunjungan berdasarkan bulan tahun.
- */
-export function groupRecordsByMonth(
-  records: TimelineRecordItem[],
-): RecordsMonthGroup[] {
-  const groupMap = new Map<string, TimelineRecordItem[]>();
-
-  for (const rec of records) {
-    const key = formatBulanTahunIndo(rec.tanggal);
-    const existing = groupMap.get(key);
-    if (existing) {
-      existing.push(rec);
-    } else {
-      groupMap.set(key, [rec]);
-    }
-  }
-
-  const groups: RecordsMonthGroup[] = [];
-  groupMap.forEach((groupRecords, bulanTahun) => {
-    groups.push({ bulanTahun, records: groupRecords });
-  });
-
-  return groups;
-}
 
 /**
  * Kueri riwayat kunjungan pasien dengan paginasi server-side dan filter.
@@ -71,7 +37,7 @@ export function groupRecordsByMonth(
 export async function getPatientRecordsHistory({
   patientId,
   halaman = 1,
-  ukuran = UKURAN_HALAMAN,
+  ukuran = UKURAN_HALAMAN_KARTU,
   jenis,
   dari,
   sampai,
@@ -113,62 +79,37 @@ export async function getPatientRecordsHistory({
       catatan: true,
       anc: {
         select: {
-          hpht: true,
-          hpl: true,
-          usiaKehamilanMinggu: true,
-          sistolik: true,
-          diastolik: true,
-          beratBadanKg: true,
-          tinggiBadanCm: true,
-          lilaCm: true,
-          statusTd: true,
-          tinggiFundusCm: true,
-          djj: true,
+          hpht: true, hpl: true, usiaKehamilanMinggu: true,
+          sistolik: true, diastolik: true, beratBadanKg: true,
+          tinggiBadanCm: true, lilaCm: true, statusTd: true,
+          tinggiFundusCm: true, djj: true,
         },
       },
       imunisasi: {
         select: {
-          beratBadanKg: true,
-          tinggiBadanCm: true,
-          lingkarKepalaCm: true,
-          tanggalBerikutnya: true,
+          beratBadanKg: true, tinggiBadanCm: true,
+          lingkarKepalaCm: true, tanggalBerikutnya: true,
           doses: {
-            select: {
-              id: true,
-              jenisVaksin: true,
-              dosisKe: true,
-            },
+            select: { id: true, jenisVaksin: true, dosisKe: true },
           },
         },
       },
       kb: {
         select: {
-          metode: true,
-          statusAkseptor: true,
-          sistolik: true,
-          diastolik: true,
-          beratBadanKg: true,
-          tanggalKembali: true,
+          metode: true, statusAkseptor: true, sistolik: true,
+          diastolik: true, beratBadanKg: true, tanggalKembali: true,
         },
       },
       umum: {
         select: {
-          sistolik: true,
-          diastolik: true,
-          suhuC: true,
-          nadi: true,
-          napas: true,
-          beratBadanKg: true,
-          diagnosis: true,
+          sistolik: true, diastolik: true, suhuC: true,
+          nadi: true, napas: true, beratBadanKg: true, diagnosis: true,
         },
       },
       obat: {
         select: {
-          id: true,
-          medicineId: true,
-          namaObat: true,
-          jumlah: true,
-          aturanPakai: true,
+          id: true, medicineId: true, namaObat: true,
+          jumlah: true, aturanPakai: true,
         },
       },
     },
@@ -191,12 +132,12 @@ export async function getPatientRecordsHistory({
 export async function getPatientGrowthHistory(
   patientId: string,
   halaman: number | string = 1,
-  ukuran: number | string = UKURAN_HALAMAN,
+  ukuran: number | string = UKURAN_HALAMAN_BARIS,
   dari?: string,
   sampai?: string,
 ) {
   const pageNum = parseHalaman(halaman);
-  const pageSize = parseUkuran(ukuran, UKURAN_HALAMAN);
+  const pageSize = parseUkuran(ukuran, UKURAN_HALAMAN_BARIS);
   const tanggalFilter = rentangTanggalMurni(dari, sampai);
 
   const whereClause = {
@@ -262,7 +203,7 @@ export async function getPatientGrowthHistory(
 
 /**
  * Kueri riwayat kehamilan pasien:
- * Tampilkan semua bila <= 10; bila > 10, paginasi UKURAN_HALAMAN per halaman.
+ * Tampilkan semua bila <= 5; bila > 5, paginasi UKURAN_HALAMAN_KARTU per halaman.
  */
 export async function getPatientPregnancyHistory(
   patientId: string,
@@ -272,8 +213,8 @@ export async function getPatientPregnancyHistory(
     where: { patientId },
   });
 
-  const shouldPaginate = total > UKURAN_HALAMAN;
-  const ukuran = UKURAN_HALAMAN;
+  const shouldPaginate = total > UKURAN_HALAMAN_KARTU;
+  const ukuran = UKURAN_HALAMAN_KARTU;
   const paginasi = hitungPaginasi({ total, halaman, ukuran });
 
   const histories = await prisma.pregnancyHistory.findMany({

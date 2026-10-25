@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN_BARIS } from "@/lib/paginasi";
 
 /**
  * Mengambil daftar batch obat dengan paginasi dan filter sisa stok.
@@ -11,7 +11,7 @@ export async function getBatchesObatPaginated(params: {
   ukuran?: string | number | null;
 }) {
   const halaman = parseHalaman(params.halaman);
-  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN);
+  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN_BARIS);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const where: any = { medicineId: params.medicineId };
   if (!params.habis) {

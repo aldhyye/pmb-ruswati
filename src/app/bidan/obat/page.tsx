@@ -1,6 +1,6 @@
 import { requireBidan } from "@/lib/auth";
 import { getMedicinesList, type ObatFilterType } from "@/lib/queries/obat";
-import { UKURAN_HALAMAN } from "@/lib/paginasi";
+import { UKURAN_HALAMAN_BARIS } from "@/lib/paginasi";
 import { ObatView } from "./_components/obat-view";
 
 export const metadata = {
@@ -25,7 +25,7 @@ export default async function ObatPage({ searchParams }: ObatPageProps) {
     q,
     filter,
     page,
-    perPage: UKURAN_HALAMAN,
+    perPage: UKURAN_HALAMAN_BARIS,
   });
 
   return (

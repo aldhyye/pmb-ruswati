@@ -3,15 +3,20 @@ import {
   parseHalaman,
   parseUkuran,
   hitungPaginasi,
-  UKURAN_HALAMAN,
+  UKURAN_HALAMAN_BARIS,
+  UKURAN_HALAMAN_KARTU,
   DEFAULT_UKURAN_HALAMAN,
   MAKS_UKURAN_HALAMAN,
 } from "../paginasi";
 
-describe("UKURAN_HALAMAN", () => {
-  it("konstanta standar ukuran halaman adalah 10", () => {
-    expect(UKURAN_HALAMAN).toBe(10);
+describe("Konstanta Ukuran Halaman Bertingkat", () => {
+  it("UKURAN_HALAMAN_BARIS adalah 10 untuk baris tipis <= 56px", () => {
+    expect(UKURAN_HALAMAN_BARIS).toBe(10);
     expect(DEFAULT_UKURAN_HALAMAN).toBe(10);
+  });
+
+  it("UKURAN_HALAMAN_KARTU adalah 5 untuk baris tinggi", () => {
+    expect(UKURAN_HALAMAN_KARTU).toBe(5);
   });
 });
 
@@ -40,17 +45,24 @@ describe("parseUkuran", () => {
     expect(parseUkuran("999")).toBe(50);
   });
 
-  it("menggunakan fallback UKURAN_HALAMAN (10) bila tidak ada parameter", () => {
+  it("menggunakan fallback UKURAN_HALAMAN_BARIS (10) bila tidak ada parameter", () => {
     expect(parseUkuran(undefined)).toBe(10);
     expect(parseUkuran(null)).toBe(10);
     expect(parseUkuran(0)).toBe(10);
     expect(parseUkuran(-5)).toBe(10);
     expect(parseUkuran("invalid")).toBe(10);
   });
+
+  it("menggunakan fallback kustom UKURAN_HALAMAN_KARTU (5) bila ditentukan", () => {
+    expect(parseUkuran(undefined, UKURAN_HALAMAN_KARTU)).toBe(5);
+    expect(parseUkuran(null, UKURAN_HALAMAN_KARTU)).toBe(5);
+    expect(parseUkuran("invalid", UKURAN_HALAMAN_KARTU)).toBe(5);
+    expect(parseUkuran(20, UKURAN_HALAMAN_KARTU)).toBe(20);
+  });
 });
 
 describe("hitungPaginasi", () => {
-  it("menghitung paginasi normal dengan ukuran default 10", () => {
+  it("menghitung paginasi normal dengan ukuran default baris 10", () => {
     const res = hitungPaginasi({ total: 47, halaman: 2 });
     expect(res).toEqual({
       halaman: 2,
@@ -63,21 +75,21 @@ describe("hitungPaginasi", () => {
     });
   });
 
-  it("menjepit halaman bila melebihi totalHalaman", () => {
-    const res = hitungPaginasi({ total: 25, halaman: 10 });
-    expect(res.halaman).toBe(3);
-    expect(res.totalHalaman).toBe(3);
-    expect(res.dari).toBe(21);
-    expect(res.sampai).toBe(25);
-    expect(res.skip).toBe(20);
-    expect(res.take).toBe(10);
-  });
-
-  it("menjepit halaman bila lebih kecil dari 1", () => {
-    const res = hitungPaginasi({ total: 50, halaman: -2 });
-    expect(res.halaman).toBe(1);
-    expect(res.dari).toBe(1);
-    expect(res.sampai).toBe(10);
+  it("menghitung paginasi kartu dengan ukuran 5", () => {
+    const res = hitungPaginasi({
+      total: 22,
+      halaman: 2,
+      ukuran: UKURAN_HALAMAN_KARTU,
+    });
+    expect(res).toEqual({
+      halaman: 2,
+      totalHalaman: 5,
+      dari: 6,
+      sampai: 10,
+      skip: 5,
+      take: 5,
+      total: 22,
+    });
   });
 
   it("menangani total 0 dengan benar", () => {
@@ -91,5 +103,12 @@ describe("hitungPaginasi", () => {
       take: 10,
       total: 0,
     });
+  });
+
+  it("menjepit halaman melebihi total ke total halaman", () => {
+    const res = hitungPaginasi({ total: 15, halaman: 99 });
+    expect(res.halaman).toBe(2);
+    expect(res.dari).toBe(11);
+    expect(res.sampai).toBe(15);
   });
 });

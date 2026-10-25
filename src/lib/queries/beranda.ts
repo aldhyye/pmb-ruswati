@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { getTodayJakartaYmd, parsePureUtcDate, formatUtcToYmd } from "@/lib/pregnancy";
+import { getTodayJakartaYmd, parsePureUtcDate } from "@/lib/pregnancy";
 import { presetPeriode, batasHariWib } from "@/lib/periode";
-import { dapatkanTujuhHariTerakhirWib } from "@/lib/waktu-wib";
+import { UKURAN_HALAMAN_KARTU } from "@/lib/paginasi";
 import {
   hitungStokTersedia,
   hitungStokKedaluwarsa,
@@ -150,7 +150,7 @@ export async function getBerandaKunjunganHariIni(): Promise<KunjunganHariIniItem
 
   const records = await prisma.medicalRecord.findMany({
     where: { tanggal: todayUtc },
-    take: 5,
+    take: UKURAN_HALAMAN_KARTU,
     orderBy: { createdAt: "desc" },
     include: {
       patient: {
@@ -250,37 +250,5 @@ export async function getBerandaObatMendesak(): Promise<UrgentMedicineItem[]> {
   // Urutkan berdasarkan tingkat urgensi naik (1 -> 2 -> 3 -> 4)
   urgentList.sort((a, b) => a.urgencyRank - b.urgencyRank);
 
-  return urgentList.slice(0, 5);
-}
-
-/**
- * Mengambil data kunjungan 7 hari terakhir untuk grafik batang SVG.
- */
-export async function getBerandaChart7Hari(): Promise<ChartDayItem[]> {
-  const todayYmd = getTodayJakartaYmd();
-  const days = dapatkanTujuhHariTerakhirWib(todayYmd);
-
-  const startUtc = parsePureUtcDate(days[0].ymd);
-  const endUtc = parsePureUtcDate(days[6].ymd);
-
-  const records = await prisma.medicalRecord.findMany({
-    where: {
-      tanggal: { gte: startUtc, lte: endUtc },
-    },
-    select: {
-      tanggal: true,
-    },
-  });
-
-  // Petakan jumlah per tanggal YMD
-  const countMap = new Map<string, number>();
-  for (const r of records) {
-    const ymd = formatUtcToYmd(r.tanggal);
-    countMap.set(ymd, (countMap.get(ymd) || 0) + 1);
-  }
-
-  return days.map((d) => ({
-    ...d,
-    count: countMap.get(d.ymd) || 0,
-  }));
+  return urgentList.slice(0, UKURAN_HALAMAN_KARTU);
 }

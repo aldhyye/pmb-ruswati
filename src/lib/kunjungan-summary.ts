@@ -5,7 +5,7 @@ export interface RingkasanKunjunganInput {
   keluhan?: string | null;
   tindakan?: string | null;
   anc?: { usiaKehamilanMinggu: number; sistolik: number; diastolik: number } | null;
-  imunisasi?: { doses: { jenisVaksin: string; dosisKe: number | null }[] } | null;
+  imunisasi?: { doses: { jenisVaksin: string; dosisKe?: number | null }[] } | null;
   kb?: { metode: string; statusAkseptor?: string | null } | null;
   umum?: { diagnosis?: string | null } | null;
 }

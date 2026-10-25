@@ -78,3 +78,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Dilarang membuat utils.ts serbaguna; beri nama sesuai isi. Hindari file barrel (index.ts).
 - Memecah file TIDAK boleh mengubah perilaku, teks UI, atau validasi; semua uji harus tetap lulus.
 - Sebelum menyatakan selesai: jalankan `npm run cek:baris` dan laporkan file terbesar.
+
+## Pola daftar
+
+1. Ukuran halaman bertingkat: `UKURAN_HALAMAN_BARIS = 10` untuk baris tipis (tinggi <= 56px), `UKURAN_HALAMAN_KARTU = 5` untuk baris lebih tinggi. Setiap daftar baru memilih tingkat menurut tinggi barisnya.
+2. Popover dan dropdown: dirender lewat Portal ke `document.body` dan tidak boleh terpotong kartu (`overflow-hidden`) atau melewati tepi layar (gunakan deteksi tabrakan/collision padding).
+3. Tautan lintas halaman: selalu memakai `denganKembali` untuk menyertakan URL asal, dan halaman tujuan menampilkan `BackLink` di atas judul hanya bila parameter `kembali` valid dan aman.
+4. Beranda: tidak boleh menduplikasi menu sidebar (tanpa pengulangan tautan/kartu menu yang sudah ada di navigasi utama).
+

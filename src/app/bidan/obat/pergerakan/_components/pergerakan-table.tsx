@@ -1,30 +1,40 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggalIndo, formatJamWib } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatAlasanStok } from "@/lib/alasan-stok";
 import type { GlobalPergerakanItem } from "@/lib/queries/pergerakan-stok";
 import { Badge } from "@/components/ui/Badge";
 import { ArrowDownLeft, ArrowUpRight, User } from "lucide-react";
+import { denganKembali } from "@/lib/navigasi";
 
 interface PergerakanTableProps {
   items: GlobalPergerakanItem[];
 }
 
 export function PergerakanTable({ items }: PergerakanTableProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = searchParams.toString()
+    ? `${pathname}?${searchParams.toString()}`
+    : pathname;
+
   return (
     <div>
-      {/* Tampilan Desktop Tabel */}
+      {/* Tampilan Desktop Tabel Padat */}
       <div className="hidden md:block overflow-x-auto border border-line rounded-lg bg-card">
-        <table className="w-full text-left text-sm border-collapse">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-line bg-sunken/60 text-ink-2 font-medium text-xs">
-              <th scope="col" className="px-4 py-3">Tanggal & Jam</th>
-              <th scope="col" className="px-4 py-3">Obat</th>
-              <th scope="col" className="px-4 py-3">Tipe & Alasan</th>
-              <th scope="col" className="px-4 py-3">Batch Exp</th>
-              <th scope="col" className="px-4 py-3 text-right">Jumlah</th>
-              <th scope="col" className="px-4 py-3">Keterangan / Pasien</th>
+            <tr className="border-b border-line bg-sunken/60 text-ink-2 font-medium">
+              <th scope="col" className="px-3 py-2.5">Tanggal & Jam</th>
+              <th scope="col" className="px-3 py-2.5">Obat</th>
+              <th scope="col" className="px-3 py-2.5">Tipe</th>
+              <th scope="col" className="px-3 py-2.5">Alasan</th>
+              <th scope="col" className="px-3 py-2.5 text-right">Jumlah</th>
+              <th scope="col" className="px-3 py-2.5">Keterangan / Pasien</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line text-ink">
@@ -35,75 +45,62 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
 
               return (
                 <tr key={item.id} className="hover:bg-sunken/40 transition-colors">
-                  <td className="px-4 py-3 align-top whitespace-nowrap">
-                    <p className="font-medium text-ink tabular-nums text-xs">
+                  <td className="px-3 py-2 whitespace-nowrap">
+                    <span className="font-semibold text-ink tabular-nums mr-1.5">
                       {formatTanggalIndo(item.createdAt)}
-                    </p>
-                    <p className="text-[11px] text-ink-2 tabular-nums">
+                    </span>
+                    <span className="text-[11px] text-ink-2 tabular-nums">
                       {formatJamWib(item.createdAt)}
-                    </p>
+                    </span>
                   </td>
 
-                  <td className="px-4 py-3 align-top">
+                  <td className="px-3 py-2 font-semibold whitespace-nowrap">
                     <Link
-                      href={`/bidan/obat/${item.medicineId}`}
-                      className="font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                      href={denganKembali(`/bidan/obat/${item.medicineId}`, currentUrl)}
+                      className="text-teal-700 hover:text-teal-800 hover:underline"
                     >
                       {item.medicine.nama}
                     </Link>
                   </td>
 
-                  <td className="px-4 py-3 align-top whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <Badge
-                        variant={isMasuk ? "success" : "danger"}
-                        icon={isMasuk ? <ArrowDownLeft size={12} /> : <ArrowUpRight size={12} />}
-                      >
-                        {item.tipe}
-                      </Badge>
-                      <span className="text-xs font-medium text-ink">
-                        {formatAlasanStok(item.alasan)}
-                      </span>
-                    </div>
-                  </td>
-
-                  <td className="px-4 py-3 align-top whitespace-nowrap text-xs text-ink-2">
-                    {item.batch?.kedaluwarsa
-                      ? formatTanggalIndo(item.batch.kedaluwarsa)
-                      : "-"}
-                  </td>
-
-                  <td className="px-4 py-3 align-top text-right whitespace-nowrap">
-                    <span
-                      className={`text-sm font-bold tabular-nums ${
-                        isMasuk ? "text-success" : "text-danger"
-                      }`}
+                  <td className="px-3 py-2 whitespace-nowrap">
+                    <Badge
+                      variant={isMasuk ? "success" : "danger"}
+                      icon={isMasuk ? <ArrowDownLeft size={11} /> : <ArrowUpRight size={11} />}
                     >
-                      {isMasuk ? `+${item.jumlah}` : `-${item.jumlah}`}{" "}
-                      <span className="text-xs font-normal text-ink-2">
-                        {item.medicine.satuan}
-                      </span>
+                      {item.tipe}
+                    </Badge>
+                  </td>
+
+                  <td className="px-3 py-2 whitespace-nowrap font-medium text-ink">
+                    {formatAlasanStok(item.alasan)}
+                  </td>
+
+                  <td className="px-3 py-2 text-right whitespace-nowrap font-bold tabular-nums">
+                    <span className={isMasuk ? "text-success" : "text-danger"}>
+                      {isMasuk ? `+${item.jumlah}` : `-${item.jumlah}`}
+                    </span>{" "}
+                    <span className="font-normal text-ink-2 text-[11px]">
+                      {item.medicine.satuan}
                     </span>
                   </td>
 
-                  <td className="px-4 py-3 align-top text-xs text-ink-2 max-w-xs">
+                  <td className="px-3 py-2 text-xs text-ink-2 max-w-xs truncate">
                     {patient && record ? (
-                      <div className="space-y-0.5">
-                        <Link
-                          href={`/bidan/pasien/${patient.id}/kunjungan/${record.id}`}
-                          className="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-800 font-semibold underline"
-                        >
-                          <User size={12} aria-hidden />
-                          <span>
-                            {patient.nama} (RM-{formatNomorRm(patient.rmSeq)})
-                          </span>
-                        </Link>
-                        <p className="text-[11px] text-ink-2">
-                          Kunjungan {formatTanggalIndo(record.tanggal)}
-                        </p>
-                      </div>
+                      <Link
+                        href={denganKembali(
+                          `/bidan/pasien/${patient.id}/kunjungan/${record.id}`,
+                          currentUrl,
+                        )}
+                        className="inline-flex items-center gap-1 text-teal-700 hover:text-teal-800 font-semibold"
+                      >
+                        <User size={12} aria-hidden />
+                        <span>
+                          {patient.nama} (RM-{formatNomorRm(patient.rmSeq)})
+                        </span>
+                      </Link>
                     ) : (
-                      <p className="line-clamp-2">{item.catatan || "-"}</p>
+                      item.catatan || "-"
                     )}
                   </td>
                 </tr>
@@ -113,8 +110,8 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
         </table>
       </div>
 
-      {/* Tampilan Ponsel Ringkas */}
-      <div className="md:hidden space-y-2.5">
+      {/* Tampilan HP: Baris Dua Tingkat (tinggi <= 72px) */}
+      <div className="md:hidden space-y-2">
         {items.map((item) => {
           const isMasuk = item.tipe === "MASUK";
           const patient = item.recordMedicine?.record?.patient;
@@ -123,17 +120,29 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
           return (
             <div
               key={item.id}
-              className="bg-card border border-line rounded-lg p-3.5 space-y-2"
+              className="bg-card border border-line rounded-lg p-2.5 min-h-[56px] max-h-[72px] flex flex-col justify-center space-y-1"
             >
+              {/* Tingkat 1: Obat + Badge Tipe + Alasan di kiri, Jumlah di kanan */}
               <div className="flex items-center justify-between gap-2">
-                <Link
-                  href={`/bidan/obat/${item.medicineId}`}
-                  className="font-semibold text-sm text-ink hover:text-teal-700"
-                >
-                  {item.medicine.nama}
-                </Link>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Link
+                    href={denganKembali(`/bidan/obat/${item.medicineId}`, currentUrl)}
+                    className="font-semibold text-xs text-ink hover:text-teal-700 truncate"
+                  >
+                    {item.medicine.nama}
+                  </Link>
+                  <Badge
+                    variant={isMasuk ? "success" : "danger"}
+                    icon={isMasuk ? <ArrowDownLeft size={11} /> : <ArrowUpRight size={11} />}
+                  >
+                    {item.tipe}
+                  </Badge>
+                  <span className="text-[11px] text-ink-2 truncate">
+                    {formatAlasanStok(item.alasan)}
+                  </span>
+                </div>
                 <span
-                  className={`text-sm font-bold tabular-nums ${
+                  className={`text-xs font-bold tabular-nums shrink-0 ${
                     isMasuk ? "text-success" : "text-danger"
                   }`}
                 >
@@ -141,42 +150,27 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Badge
-                  variant={isMasuk ? "success" : "danger"}
-                  icon={isMasuk ? <ArrowDownLeft size={12} /> : <ArrowUpRight size={12} />}
-                >
-                  {item.tipe}
-                </Badge>
-                <span className="text-xs font-medium text-ink">
-                  {formatAlasanStok(item.alasan)}
+              {/* Tingkat 2: Tanggal + Jam di kiri, Keterangan/Pasien di kanan */}
+              <div className="flex items-center justify-between gap-2 text-[11px] text-ink-2">
+                <span className="tabular-nums shrink-0">
+                  {formatTanggalIndo(item.createdAt)} {formatJamWib(item.createdAt)}
+                </span>
+                <span className="truncate text-right">
+                  {patient && record ? (
+                    <Link
+                      href={denganKembali(
+                        `/bidan/pasien/${patient.id}/kunjungan/${record.id}`,
+                        currentUrl,
+                      )}
+                      className="text-teal-700 font-semibold truncate hover:underline"
+                    >
+                      {patient.nama} (RM-{formatNomorRm(patient.rmSeq)})
+                    </Link>
+                  ) : (
+                    item.catatan || "-"
+                  )}
                 </span>
               </div>
-
-              <div className="text-xs text-ink-2 flex items-center justify-between">
-                <span>{formatTanggalIndo(item.createdAt)} {formatJamWib(item.createdAt)}</span>
-                {item.batch?.kedaluwarsa && (
-                  <span>Exp: {formatTanggalIndo(item.batch.kedaluwarsa)}</span>
-                )}
-              </div>
-
-              {patient && record ? (
-                <div className="pt-1.5 border-t border-line">
-                  <Link
-                    href={`/bidan/pasien/${patient.id}/kunjungan/${record.id}`}
-                    className="min-h-11 flex items-center gap-1.5 text-xs text-teal-700 font-semibold"
-                  >
-                    <User size={14} aria-hidden />
-                    <span>
-                      Pasien: {patient.nama} (RM-{formatNomorRm(patient.rmSeq)})
-                    </span>
-                  </Link>
-                </div>
-              ) : item.catatan ? (
-                <p className="text-xs text-ink-2 italic pt-1 border-t border-line">
-                  &quot;{item.catatan}&quot;
-                </p>
-              ) : null}
             </div>
           );
         })}

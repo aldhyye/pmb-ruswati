@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { formatTanggal } from "@/lib/format";
 import { denganKembali } from "@/lib/navigasi";
+import { buatRingkasanKunjungan } from "@/lib/kunjungan-summary";
 import { Badge } from "@/components/ui/Badge";
 import {
   HeartPulse,
@@ -13,7 +14,6 @@ import {
   Stethoscope,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
 } from "lucide-react";
 import type { TimelineRecordItem } from "./timeline/types";
 import { TimelineSummaryAnc } from "./timeline/timeline-summary-anc";
@@ -29,8 +29,8 @@ interface TimelineItemProps {
   isFirst?: boolean;
 }
 
-export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) {
-  const [isOpen, setIsOpen] = useState(isFirst ?? false);
+export function TimelineItem({ record, patientId }: TimelineItemProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentUrl = searchParams.toString()
@@ -41,28 +41,24 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
     switch (record.jenis) {
       case "ANC":
         return {
-          icon: <HeartPulse size={13} />,
           badgeIcon: <HeartPulse size={12} />,
           label: "ANC",
           variant: "success" as const,
         };
       case "IMUNISASI":
         return {
-          icon: <Syringe size={13} />,
           badgeIcon: <Syringe size={12} />,
           label: "Imunisasi",
           variant: "neutral" as const,
         };
       case "KB":
         return {
-          icon: <ShieldCheck size={13} />,
           badgeIcon: <ShieldCheck size={12} />,
           label: "KB",
           variant: "warning" as const,
         };
       case "UMUM":
         return {
-          icon: <Stethoscope size={13} />,
           badgeIcon: <Stethoscope size={12} />,
           label: "Umum",
           variant: "neutral" as const,
@@ -71,106 +67,121 @@ export function TimelineItem({ record, patientId, isFirst }: TimelineItemProps) 
   };
 
   const meta = getBadgeAndIcon();
+  const ringkasanText = buatRingkasanKunjungan(record);
+
+  const namaHari = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(record.tanggal));
 
   return (
-    <div className="relative pl-7 sm:pl-8 pb-8 last:pb-2 group">
-      {/* Garis Vertikal Timeline */}
-      <div
-        className="absolute left-3 top-3.5 bottom-0 w-px bg-line group-last:hidden"
-        aria-hidden="true"
-      />
+    <div className="bg-card border border-line rounded-xl p-3 sm:p-3.5 transition-colors">
+      {/* Baris Ringkas (Tinggi Tertutup <= 80px) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+        {/* Kolom Kiri: Ikon & Badge Jenis + Tanggal Tebal & Hari Kecil */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Badge variant={meta.variant} icon={meta.badgeIcon}>
+            {meta.label}
+          </Badge>
 
-      {/* Titik / Icon Node */}
-      <div
-        className="absolute left-0 top-1 w-6 h-6 rounded-full bg-teal-50 border border-teal-700 flex items-center justify-center text-teal-700 shrink-0"
-        aria-hidden="true"
-      >
-        {meta.icon}
-      </div>
-
-      {/* Kartu Konten Kunjungan */}
-      <div className="bg-card border border-line rounded-lg p-4 sm:p-5 space-y-3 transition-colors">
-        {/* Header Item: Tanggal & Badge Jenis Kunjungan */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Badge variant={meta.variant} icon={meta.badgeIcon}>
-              {meta.label}
-            </Badge>
-            <span className="text-xs sm:text-sm font-semibold text-ink tabular-nums">
+          <div className="min-w-24 sm:min-w-28">
+            <p className="text-xs sm:text-sm font-bold text-ink tabular-nums leading-tight">
               {formatTanggal(record.tanggal)}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href={denganKembali(
-                `/bidan/pasien/${patientId}/kunjungan/${record.id}`,
-                currentUrl,
-              )}
-              className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
-            >
-              <span>Detail</span>
-              <ExternalLink size={13} aria-hidden />
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsOpen((prev) => !prev)}
-              aria-expanded={isOpen}
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
-            >
-              <span>{isOpen ? "Tutup" : "Buka"}</span>
-              {isOpen ? <ChevronUp size={14} aria-hidden /> : <ChevronDown size={14} aria-hidden />}
-            </button>
+            </p>
+            <p className="text-[11px] text-ink-2 font-normal leading-tight mt-0.5">
+              {namaHari}
+            </p>
           </div>
         </div>
 
-        {/* Konten Khusus Tiap Jenis Kunjungan */}
-        {record.jenis === "ANC" && record.anc && (
-          <TimelineSummaryAnc anc={record.anc} isOpen={isOpen} />
-        )}
+        {/* Kolom Tengah: Ringkasan Maksimal 2 Baris */}
+        <div className="flex-1 min-w-0">
+          <p
+            className="text-xs text-ink-2 leading-relaxed line-clamp-2"
+            title={ringkasanText}
+          >
+            {ringkasanText}
+          </p>
+        </div>
 
-        {record.jenis === "IMUNISASI" && record.imunisasi && (
-          <TimelineSummaryImunisasi imunisasi={record.imunisasi} isOpen={isOpen} />
-        )}
+        {/* Kolom Kanan: Tombol Selengkapnya & Detail */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 self-end sm:self-center">
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-expanded={isOpen}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded py-1 px-1.5"
+          >
+            <span>{isOpen ? "Tutup" : "Selengkapnya"}</span>
+            {isOpen ? (
+              <ChevronUp size={13} aria-hidden />
+            ) : (
+              <ChevronDown size={13} aria-hidden />
+            )}
+          </button>
 
-        {record.jenis === "KB" && record.kb && (
-          <TimelineSummaryKb kb={record.kb} isOpen={isOpen} />
-        )}
+          <Link
+            href={denganKembali(
+              `/bidan/pasien/${patientId}/kunjungan/${record.id}`,
+              currentUrl,
+            )}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-teal-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded py-1 px-1.5"
+          >
+            Detail
+          </Link>
+        </div>
+      </div>
 
-        {record.jenis === "UMUM" && (
-          <TimelineSummaryUmum
-            keluhan={record.keluhan}
-            umum={record.umum}
-            obat={record.obat}
-            isOpen={isOpen}
-          />
-        )}
+      {/* Rincian di Tempat bila dibuka */}
+      {isOpen && (
+        <div className="mt-3 pt-3 border-t border-line space-y-3">
+          {record.jenis === "ANC" && record.anc && (
+            <TimelineSummaryAnc anc={record.anc} isOpen={isOpen} />
+          )}
 
-        {/* Keluhan, Tindakan, Catatan Umum bila dibuka */}
-        {isOpen && (
-          <div className="pt-2 border-t border-line space-y-2 text-xs">
+          {record.jenis === "IMUNISASI" && record.imunisasi && (
+            <TimelineSummaryImunisasi imunisasi={record.imunisasi} isOpen={isOpen} />
+          )}
+
+          {record.jenis === "KB" && record.kb && (
+            <TimelineSummaryKb kb={record.kb} isOpen={isOpen} />
+          )}
+
+          {record.jenis === "UMUM" && (
+            <TimelineSummaryUmum
+              keluhan={record.keluhan}
+              umum={record.umum}
+              obat={record.obat}
+              isOpen={isOpen}
+            />
+          )}
+
+          <div className="space-y-1.5 text-xs">
             {record.keluhan && record.jenis !== "UMUM" && (
               <div>
-                <span className="font-semibold text-ink text-xs block">Keluhan:</span>
-                <p className="text-ink-2 text-xs leading-relaxed mt-0.5">{record.keluhan}</p>
+                <span className="font-semibold text-ink block">Keluhan:</span>
+                <p className="text-ink-2 leading-relaxed mt-0.5">{record.keluhan}</p>
               </div>
             )}
             {record.tindakan && (
               <div>
-                <span className="font-semibold text-ink text-xs block">Pelaksanaan/tindakan:</span>
-                <p className="text-ink-2 text-xs leading-relaxed mt-0.5">{record.tindakan}</p>
+                <span className="font-semibold text-ink block">
+                  Pelaksanaan/tindakan:
+                </span>
+                <p className="text-ink-2 leading-relaxed mt-0.5">{record.tindakan}</p>
               </div>
             )}
             {record.catatan && record.jenis !== "UMUM" && (
               <div>
-                <span className="font-semibold text-ink text-xs block">Catatan Bidan:</span>
-                <p className="text-ink-2 text-xs leading-relaxed mt-0.5">{record.catatan}</p>
+                <span className="font-semibold text-ink block">
+                  Catatan Bidan:
+                </span>
+                <p className="text-ink-2 leading-relaxed mt-0.5">{record.catatan}</p>
               </div>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

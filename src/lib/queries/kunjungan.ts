@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN, type PaginasiResult } from "@/lib/paginasi";
+import { hitungPaginasi, parseHalaman, parseUkuran, UKURAN_HALAMAN_BARIS, type PaginasiResult } from "@/lib/paginasi";
 import { rentangTanggalMurni, parsePeriode, getTodayJakartaYmd } from "@/lib/periode";
 import { parseSearchRm } from "@/lib/nomor-rm";
 import type { JenisKunjungan } from "@/generated/prisma/client";
@@ -67,7 +67,7 @@ export async function getRegisterKunjungan(
   const dari = parsedPeriode.dari ?? todayYmd;
   const sampai = parsedPeriode.sampai ?? todayYmd;
   const halaman = parseHalaman(params.halaman);
-  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN);
+  const ukuran = parseUkuran(params.ukuran, UKURAN_HALAMAN_BARIS);
   const q = (params.q ?? "").trim();
   const rawJenis = (params.jenis ?? "").trim().toUpperCase();
   const validJenisList: JenisKunjungan[] = ["ANC", "IMUNISASI", "KB", "UMUM"];

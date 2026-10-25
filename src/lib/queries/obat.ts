@@ -1,4 +1,4 @@
-import { UKURAN_HALAMAN } from "@/lib/paginasi";
+import { UKURAN_HALAMAN_BARIS } from "@/lib/paginasi";
 import { prisma } from "@/lib/prisma";
 import {
   hitungStokTersedia,
@@ -62,7 +62,7 @@ export async function getMedicinesList(options: {
   page?: number;
   perPage?: number;
 }): Promise<MedicinesListResult> {
-  const { q = "", filter = "semua", page = 1, perPage = UKURAN_HALAMAN } = options;
+  const { q = "", filter = "semua", page = 1, perPage = UKURAN_HALAMAN_BARIS } = options;
 
   const whereClause: {
     aktif: boolean;

@@ -18,7 +18,7 @@ import {
   getPatientPregnancyHistory,
 } from "@/lib/queries/riwayat";
 import { parsePeriode } from "@/lib/periode";
-import { UKURAN_HALAMAN } from "@/lib/paginasi";
+import { UKURAN_HALAMAN_BARIS, UKURAN_HALAMAN_KARTU } from "@/lib/paginasi";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -83,7 +83,7 @@ export default async function DetailPasienPage({
       getPatientRecordsHistory({
         patientId: id,
         halaman: resolvedSearchParams.hal,
-        ukuran: UKURAN_HALAMAN,
+        ukuran: UKURAN_HALAMAN_KARTU,
         jenis: resolvedSearchParams.jenis,
         dari: periode.dari,
         sampai: periode.sampai,
@@ -91,7 +91,7 @@ export default async function DetailPasienPage({
       getPatientGrowthHistory(
         id,
         resolvedSearchParams.hal,
-        UKURAN_HALAMAN,
+        UKURAN_HALAMAN_BARIS,
         periode.dari,
         periode.sampai,
       ),
