@@ -149,7 +149,7 @@ export function PenyusunObatDesktop({
       {/* Satu Baris Penyusun Setinggi 48px (h-12) */}
       <div className="flex items-center gap-3">
         {/* 1. Pemilih Obat Fleksibel, min 240px */}
-        <div className="flex-1 min-w-[240px]">
+        <div className="flex-1 min-w-60">
           <PemilihObat
             value={currentDisplayValue}
             selectedMedicineId={selectedMed?.id || null}
@@ -181,7 +181,7 @@ export function PenyusunObatDesktop({
         </div>
 
         {/* 3. Aturan Pakai Fleksibel, Opsional */}
-        <div className="flex-1 min-w-[160px]">
+        <div className="flex-1 min-w-40">
           <input
             ref={aturanPakaiInputRef}
             type="text"
