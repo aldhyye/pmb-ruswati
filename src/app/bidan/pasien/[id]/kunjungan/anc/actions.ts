@@ -4,33 +4,22 @@ import { redirect } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ancVisitSchema } from "@/lib/validation/anc";
-import { pregnancyHistorySchema } from "@/lib/validation/riwayat-kehamilan";
+import { prescribedMedicinesListSchema } from "@/lib/validation/obat-diberikan";
 import {
   hitungHplNaegele,
   hitungUsiaKehamilan,
   parsePureUtcDate,
 } from "@/lib/pregnancy";
 import { bolehAnc, MIN_UMUR_ANC } from "@/lib/kelayakan";
-import type {
-  HasilKehamilan,
-  CaraPersalinan,
-  PenolongPersalinan,
-} from "@/lib/pregnancy-history-utils";
+import {
+  parseDraftPregnancyHistories,
+  type DraftHistoryToSave,
+} from "./parse-draft-histories";
+import { saveAncTransaction } from "./save-anc-transaction";
 
 export interface AncActionState {
   errors?: string[];
   fieldErrors?: Record<string, string[]>;
-}
-
-interface DraftHistoryToSave {
-  tahun: number;
-  hasil: HasilKehamilan;
-  usiaKehamilanMinggu: number | null;
-  kembar: boolean;
-  beratLahirGram: number | null;
-  caraPersalinan: CaraPersalinan | null;
-  penolong: PenolongPersalinan | null;
-  masalah: string | null;
 }
 
 export async function createAncVisitAction(
@@ -38,7 +27,7 @@ export async function createAncVisitAction(
   _prevState: AncActionState,
   formData: FormData,
 ): Promise<AncActionState> {
-  // 1. Keamanan: wajib peran BIDAN
+  // 1. Keamanan: wajib peran BIDAN di baris pertama
   await requireBidan();
 
   const rawData: Record<string, unknown> = {
@@ -57,7 +46,29 @@ export async function createAncVisitAction(
     catatan: formData.get("catatan") || undefined,
   };
 
-  // 2. Validasi dengan Zod di server
+  // 2. Parse dan validasi daftar obat yang diberikan
+  const medicinesJson = formData.get("medicinesJson") as string | null;
+  if (medicinesJson) {
+    try {
+      const parsedJson = JSON.parse(medicinesJson);
+      const parsedMeds = prescribedMedicinesListSchema.safeParse(parsedJson);
+      if (!parsedMeds.success) {
+        const flat = parsedMeds.error.flatten();
+        const msg =
+          flat.formErrors[0] ||
+          Object.values(flat.fieldErrors).flat()[0] ||
+          "Daftar obat tidak valid.";
+        return { errors: [msg] };
+      }
+      rawData.medicines = parsedMeds.data;
+    } catch {
+      return { errors: ["Format data obat tidak valid."] };
+    }
+  } else {
+    rawData.medicines = [];
+  }
+
+  // 3. Validasi dengan Zod di server
   const parsed = ancVisitSchema.safeParse(rawData);
   if (!parsed.success) {
     const flat = parsed.error.flatten();
@@ -67,7 +78,7 @@ export async function createAncVisitAction(
     };
   }
 
-  // 3. Pastikan pasien valid, aktif, dan memenuhi syarat ANC
+  // 4. Pastikan pasien valid, aktif, dan memenuhi syarat ANC
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
     select: {
@@ -105,8 +116,7 @@ export async function createAncVisitAction(
 
   const riwayatPilihan = formData.get("riwayatPilihan") as string | null;
   const draftHistoriesRaw = formData.get("draftHistories") as string | null;
-
-  const draftHistoriesToSave: DraftHistoryToSave[] = [];
+  let draftHistoriesToSave: DraftHistoryToSave[] = [];
 
   if (isFirstAnc) {
     const existingHistoriesCount = await prisma.pregnancyHistory.count({
@@ -122,65 +132,12 @@ export async function createAncVisitAction(
     }
 
     if (draftHistoriesRaw) {
-      try {
-        const parsedDrafts = JSON.parse(draftHistoriesRaw);
-        if (Array.isArray(parsedDrafts) && parsedDrafts.length > 0) {
-          const patientTahunLahir = new Date(patient.tanggalLahir).getFullYear();
-          for (let i = 0; i < parsedDrafts.length; i++) {
-            const item = parsedDrafts[i];
-            const parsedItem = pregnancyHistorySchema.safeParse({
-              tahun: String(item.tahun ?? ""),
-              hasil: item.hasil,
-              usiaKehamilanMinggu:
-                item.usiaKehamilanMinggu !== null &&
-                item.usiaKehamilanMinggu !== undefined
-                  ? String(item.usiaKehamilanMinggu)
-                  : undefined,
-              kembar: item.kembar,
-              beratLahirGram:
-                item.beratLahirGram !== null && item.beratLahirGram !== undefined
-                  ? String(item.beratLahirGram)
-                  : undefined,
-              caraPersalinan: item.caraPersalinan || undefined,
-              penolong: item.penolong || undefined,
-              masalah: item.masalah || undefined,
-              tahunLahirPasien: patientTahunLahir,
-            });
-
-            if (!parsedItem.success) {
-              const flat = parsedItem.error.flatten();
-              const itemErrors = [
-                ...flat.formErrors,
-                ...Object.values(flat.fieldErrors).flat(),
-              ];
-              return {
-                errors: [
-                  `Data riwayat kehamilan ke-${i + 1} tidak valid: ${itemErrors.join(", ")}`,
-                ],
-              };
-            }
-
-            draftHistoriesToSave.push({
-              tahun: parseInt(parsedItem.data.tahun, 10),
-              hasil: parsedItem.data.hasil as HasilKehamilan,
-              usiaKehamilanMinggu: parsedItem.data.usiaKehamilanMinggu
-                ? parseInt(parsedItem.data.usiaKehamilanMinggu, 10)
-                : null,
-              kembar: Boolean(parsedItem.data.kembar),
-              beratLahirGram: parsedItem.data.beratLahirGram
-                ? parseInt(parsedItem.data.beratLahirGram, 10)
-                : null,
-              caraPersalinan: (parsedItem.data.caraPersalinan as CaraPersalinan) || null,
-              penolong: (parsedItem.data.penolong as PenolongPersalinan) || null,
-              masalah: parsedItem.data.masalah || null,
-            });
-          }
-        }
-      } catch {
-        return {
-          errors: ["Format data riwayat kehamilan tidak valid."],
-        };
+      const patientTahunLahir = new Date(patient.tanggalLahir).getFullYear();
+      const res = parseDraftPregnancyHistories(draftHistoriesRaw, patientTahunLahir);
+      if (res.error) {
+        return { errors: [res.error] };
       }
+      draftHistoriesToSave = res.histories || [];
     }
 
     if (
@@ -196,7 +153,7 @@ export async function createAncVisitAction(
     }
   }
 
-  // 4. Hitung ulang HPL dan usia kehamilan di server (jangan percaya nilai klien)
+  // 5. Hitung ulang HPL dan usia kehamilan di server
   const hplDate = hitungHplNaegele(parsed.data.hpht);
   const usiaKehamilan = hitungUsiaKehamilan(
     parsed.data.hpht,
@@ -205,66 +162,36 @@ export async function createAncVisitAction(
   const kunjunganDate = parsePureUtcDate(parsed.data.tanggalKunjungan);
   const hphtDate = parsePureUtcDate(parsed.data.hpht);
 
-  // 5. Simpan transaksi MedicalRecord + AncRecord (+ PregnancyHistory pada ANC pertama)
+  const validMedicines = (parsed.data.medicines || []).filter((m) =>
+    Boolean(m.namaObat?.trim()),
+  );
+
+  // 6. Simpan transaksi MedicalRecord + AncRecord + PregnancyHistory + RecordMedicine + FEFO
   let newRecordId: string;
   try {
-    const record = await prisma.$transaction(async (tx) => {
-      const rec = await tx.medicalRecord.create({
-        data: {
-          patientId,
-          jenis: "ANC",
-          tanggal: kunjunganDate,
-          keluhan: parsed.data.keluhan || null,
-          tindakan: parsed.data.tindakan || null,
-          catatan: parsed.data.catatan || null,
-          anc: {
-            create: {
-              hpht: hphtDate,
-              hpl: hplDate,
-              usiaKehamilanMinggu: usiaKehamilan.minggu,
-              sistolik: parseInt(parsed.data.sistolik, 10),
-              diastolik: parseInt(parsed.data.diastolik, 10),
-              beratBadanKg: parseFloat(parsed.data.beratBadanKg.replace(",", ".")),
-              tinggiBadanCm: parseFloat(parsed.data.tinggiBadanCm.replace(",", ".")),
-              lilaCm: parsed.data.lilaCm ? parseFloat(parsed.data.lilaCm.replace(",", ".")) : null,
-              statusTd: parsed.data.statusTd || null,
-              tinggiFundusCm: parsed.data.tinggiFundusCm
-                ? parseFloat(parsed.data.tinggiFundusCm.replace(",", "."))
-                : null,
-              djj: parsed.data.djj ? parseInt(parsed.data.djj, 10) : null,
-            },
-          },
-        },
-        select: { id: true },
-      });
-
-      if (isFirstAnc && draftHistoriesToSave.length > 0) {
-        for (const h of draftHistoriesToSave) {
-          await tx.pregnancyHistory.create({
-            data: {
-              patientId,
-              tahun: h.tahun,
-              hasil: h.hasil,
-              usiaKehamilanMinggu: h.usiaKehamilanMinggu,
-              kembar: h.kembar,
-              beratLahirGram: h.beratLahirGram,
-              caraPersalinan: h.caraPersalinan,
-              penolong: h.penolong,
-              masalah: h.masalah,
-            },
-          });
-        }
-      }
-
-      return rec;
+    const record = await saveAncTransaction({
+      patientId,
+      parsedData: parsed.data,
+      kunjunganDate,
+      hphtDate,
+      hplDate,
+      usiaKehamilanMinggu: usiaKehamilan.minggu,
+      isFirstAnc,
+      draftHistoriesToSave,
+      validMedicines,
     });
     newRecordId = record.id;
-  } catch {
+  } catch (error) {
+    if (error instanceof Error) {
+      return {
+        errors: [error.message],
+      };
+    }
     return {
       errors: ["Gagal menyimpan kunjungan ANC ke database. Silakan coba lagi."],
     };
   }
 
-  // 6. Alihkan ke halaman sukses kunjungan
+  // 7. Alihkan ke halaman sukses kunjungan
   redirect(`/bidan/pasien/${patientId}/kunjungan/anc/sukses?recordId=${newRecordId}`);
 }
