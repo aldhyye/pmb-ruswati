@@ -65,12 +65,14 @@ export function AncForm({
     trigger,
     formState: { errors },
   } = useForm<AncVisitInput>({
-    resolver: zodResolver(ancVisitSchema),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(ancVisitSchema) as any,
     mode: "onBlur",
     defaultValues: getAncDefaultValues(lastTb, lastHpht, initialStatusTd),
   });
 
-  const formValues = useWatch({ control });
+  const formValues = useWatch({ control }) as Partial<AncVisitInput>;
+
   const hphtVal = useWatch({ control, name: "hpht" });
   const kunjunganVal = useWatch({ control, name: "tanggalKunjungan" });
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, useId, useMemo } from "react";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cariObat } from "@/lib/cari-obat";
-import { PemilihObatItem } from "./pemilih-obat-item";
+import { PemilihObatList } from "./pemilih-obat-list";
 import { PemilihObatPopover } from "./pemilih-obat-popover";
 import { PemilihObatSheet } from "./pemilih-obat-sheet";
 import type { PemilihObatProps, ActiveMedicineOption } from "./types";
@@ -132,93 +132,6 @@ export function PemilihObat({
     }
   };
 
-  // Render konten daftar (dipakai baik di Popover desktop maupun Sheet mobile)
-  const renderListContent = () => {
-    if (!isQueryEmpty && searchResults.length === 0) {
-      return (
-        <div className="p-4 text-center space-y-3">
-          <p className="text-xs text-ink-2">
-            Tidak ada obat &apos;{query}&apos; di stok.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              const q = query.trim();
-              setIsOpen(false);
-              onConvertToCustom(q);
-            }}
-            className="w-full py-2.5 px-3 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors"
-          >
-            Catat sebagai obat lain (tidak mengurangi stok)
-          </button>
-        </div>
-      );
-    }
-
-    if (!isQueryEmpty) {
-      return (
-        <div role="listbox" id={listboxId} className="divide-y divide-line/40">
-          {searchResults.map((item, idx) => (
-            <PemilihObatItem
-              key={item.id}
-              item={item}
-              query={query}
-              isActive={idx === activeIndex}
-              isSelected={item.id === selectedMedicineId}
-              onSelect={handleSelect}
-            />
-          ))}
-        </div>
-      );
-    }
-
-    return (
-      <div role="listbox" id={listboxId} className="space-y-2">
-        {frequentMedicines.length > 0 && (
-          <div>
-            <div className="px-3 py-1.5 bg-sunken/60 text-[11px] font-semibold text-ink-2 flex items-center gap-1 border-b border-line/40">
-              <Sparkles size={12} className="text-teal-700" aria-hidden />
-              <span>Sering Dipakai</span>
-            </div>
-            <div className="divide-y divide-line/40">
-              {frequentMedicines.map((item, idx) => (
-                <PemilihObatItem
-                  key={`freq-${item.id}`}
-                  item={item}
-                  query=""
-                  isActive={idx === activeIndex}
-                  isSelected={item.id === selectedMedicineId}
-                  onSelect={handleSelect}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div>
-          <div className="px-3 py-1.5 bg-sunken/60 text-[11px] font-semibold text-ink-2 flex items-center justify-between border-b border-line/40">
-            <span>Semua Obat</span>
-            <span className="font-normal text-[10px]">Ketik untuk mencari yang lain</span>
-          </div>
-          <div className="divide-y divide-line/40">
-            {allAlphabetical.map((item, idx) => {
-              const currentFlatIdx = frequentMedicines.length + idx;
-              return (
-                <PemilihObatItem
-                  key={`all-${item.id}`}
-                  item={item}
-                  query=""
-                  isActive={currentFlatIdx === activeIndex}
-                  isSelected={item.id === selectedMedicineId}
-                  onSelect={handleSelect}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -275,7 +188,21 @@ export function PemilihObat({
           anchorRef={containerRef}
           onClose={handleClose}
         >
-          {renderListContent()}
+          <PemilihObatList
+            query={query}
+            isQueryEmpty={isQueryEmpty}
+            searchResults={searchResults}
+            frequentMedicines={frequentMedicines}
+            allAlphabetical={allAlphabetical}
+            activeIndex={activeIndex}
+            selectedMedicineId={selectedMedicineId}
+            listboxId={listboxId}
+            onSelect={handleSelect}
+            onConvertToCustom={(q) => {
+              setIsOpen(false);
+              onConvertToCustom(q);
+            }}
+          />
         </PemilihObatPopover>
       )}
 
@@ -290,7 +217,21 @@ export function PemilihObat({
           }}
           onClose={handleClose}
         >
-          {renderListContent()}
+          <PemilihObatList
+            query={query}
+            isQueryEmpty={isQueryEmpty}
+            searchResults={searchResults}
+            frequentMedicines={frequentMedicines}
+            allAlphabetical={allAlphabetical}
+            activeIndex={activeIndex}
+            selectedMedicineId={selectedMedicineId}
+            listboxId={listboxId}
+            onSelect={handleSelect}
+            onConvertToCustom={(q) => {
+              setIsOpen(false);
+              onConvertToCustom(q);
+            }}
+          />
         </PemilihObatSheet>
       )}
     </div>

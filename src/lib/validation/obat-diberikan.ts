@@ -8,8 +8,10 @@ export const prescribedMedicineItemSchema = z
   .object({
     medicineId: z.string().trim().optional().nullable(),
     namaObat: z.string().trim().min(1, "Nama obat wajib diisi"),
-    jumlahKeluar: z
-      .union([z.number(), z.string(), z.null(), z.undefined()])
+    jumlahKeluar: z.coerce
+      .number({ message: "Jumlah harus berupa angka" })
+      .int("Jumlah harus berupa bilangan bulat")
+      .min(1, "Jumlah minimal 1")
       .optional()
       .nullable(),
     jumlah: z.string().trim().optional().nullable(),
@@ -18,54 +20,12 @@ export const prescribedMedicineItemSchema = z
   .superRefine((data, ctx) => {
     const isFromStock = Boolean(data.medicineId && data.medicineId.trim());
     if (isFromStock) {
-      if (
-        data.jumlahKeluar === null ||
-        data.jumlahKeluar === undefined ||
-        data.jumlahKeluar === ""
-      ) {
+      if (data.jumlahKeluar === null || data.jumlahKeluar === undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["jumlahKeluar"],
           message: "Jumlah obat wajib diisi",
         });
-        return;
-      }
-
-      const val = Number(data.jumlahKeluar);
-      if (isNaN(val)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["jumlahKeluar"],
-          message: "Jumlah harus berupa angka",
-        });
-      } else if (!Number.isInteger(val)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["jumlahKeluar"],
-          message: "Jumlah harus berupa bilangan bulat",
-        });
-      } else if (val < 1) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["jumlahKeluar"],
-          message: "Jumlah minimal 1",
-        });
-      }
-    } else {
-      // Baris obat lain
-      if (
-        data.jumlahKeluar !== null &&
-        data.jumlahKeluar !== undefined &&
-        data.jumlahKeluar !== ""
-      ) {
-        const val = Number(data.jumlahKeluar);
-        if (isNaN(val) || !Number.isInteger(val) || val < 1) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ["jumlahKeluar"],
-            message: "Jumlah harus berupa bilangan bulat positif",
-          });
-        }
       }
     }
   });
