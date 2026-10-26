@@ -5,7 +5,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import type { Profile } from "@/generated/prisma/client";
+import type { Patient, Profile } from "@/generated/prisma/client";
 
 // ---------- getCurrentUser ----------
 
@@ -68,14 +68,14 @@ export async function requireBidan() {
   return { user, profile };
 }
 
-// ---------- requirePasienOwn ----------
+// ---------- requirePasien ----------
 
 /**
  * Pastikan pengguna yang login adalah PASIEN.
- * Redirect ke /masuk bila belum login, ke /bidan bila BIDAN (bidan punya akses sendiri).
+ * Redirect ke /masuk bila belum login, ke /bidan bila BIDAN.
  * Mengembalikan { user, profile } – gunakan user.id untuk memfilter data.
  */
-export async function requirePasienOwn() {
+export async function requirePasien() {
   const user = await requireUser();
   const profile = await prisma.profile.findUnique({
     where: { id: user.id },
@@ -83,4 +83,38 @@ export async function requirePasienOwn() {
   if (!profile) redirect("/masuk");
   if (profile.role === "BIDAN") redirect("/bidan");
   return { user, profile };
+}
+
+/**
+ * Kompatibilitas mundur dengan nama requirePasienOwn.
+ */
+export const requirePasienOwn = requirePasien;
+
+// ---------- requirePasienTertaut ----------
+
+/**
+ * Pastikan pengguna adalah PASIEN yang sudah tertaut ke data rekam medis Patient dan aktif.
+ * Mengembalikan { user, profile, patient }.
+ * - Bila belum tertaut -> redirect ke /pasien (onboarding).
+ * - Bila nonaktif -> redirect ke /pasien?status=nonaktif.
+ */
+export async function requirePasienTertaut(): Promise<{
+  user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
+  profile: Profile;
+  patient: Patient;
+}> {
+  const { user, profile } = await requirePasien();
+  const patient = await prisma.patient.findUnique({
+    where: { userId: user.id },
+  });
+
+  if (!patient) {
+    redirect("/pasien");
+  }
+
+  if (!patient.aktif) {
+    redirect("/pasien?status=nonaktif");
+  }
+
+  return { user, profile, patient };
 }
