@@ -1,7 +1,6 @@
 import { LogOut } from "lucide-react";
 import { requirePasienTertaut } from "@/lib/auth";
 import { ProfilKontakForm } from "./_components/profil-kontak-form";
-import { KartuBerobat } from "./_components/kartu-berobat";
 import { keluarPasienAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -25,8 +24,6 @@ export default async function ProfilPage() {
       </div>
 
       <ProfilKontakForm patient={patient} email={user.email ?? ""} />
-
-      <KartuBerobat patient={patient} />
 
       {/* Tombol Keluar */}
       <div className="pt-2">
