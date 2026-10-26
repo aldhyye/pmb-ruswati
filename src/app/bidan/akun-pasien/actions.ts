@@ -7,8 +7,10 @@ import {
   lepasTautanAkunPasien,
   cariAkunBelumTertaut,
   cariPasienBelumTertaut,
+  getPasienTertautAkun,
   type AkunBelumTertautItem,
   type PasienTautkanItem,
+  type PasienTertautItem,
 } from "@/lib/queries/akun-pasien";
 import { petaGalatPrisma } from "@/lib/galat-prisma";
 
@@ -84,6 +86,22 @@ export async function cariPasienBelumTertautAction(
       success: false,
       data: [],
       error: petaGalatPrisma(err, "Gagal mencari pasien."),
+    };
+  }
+}
+
+export async function getPasienTertautAction(
+  profileId: string,
+): Promise<{ success: boolean; data: PasienTertautItem[]; error?: string }> {
+  await requireBidan();
+  try {
+    const data = await getPasienTertautAkun(profileId);
+    return { success: true, data };
+  } catch (err) {
+    return {
+      success: false,
+      data: [],
+      error: petaGalatPrisma(err, "Gagal mengambil daftar pasien tertaut."),
     };
   }
 }

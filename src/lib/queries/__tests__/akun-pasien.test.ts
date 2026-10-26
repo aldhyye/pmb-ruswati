@@ -3,6 +3,7 @@ import {
   tautkanAkunKePasien,
   lepasTautanAkunPasien,
   cariAkunBelumTertaut,
+  getPasienTertautAkun,
 } from "../akun-pasien";
 import type { Profile, Patient } from "@/generated/prisma/client";
 
@@ -44,7 +45,6 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
         id: "prof-bidan",
         email: "bidan@pmb.local",
         role: "BIDAN",
-        patient: null,
       });
 
       await expect(
@@ -54,45 +54,60 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
       expect(mockTx.patient.update).not.toHaveBeenCalled();
     });
 
-    it("mengizinkan akun ditautkan ke pasien kedua (anggota keluarga)", async () => {
+    it("mengizinkan satu akun ditautkan ke beberapa pasien keluarga (akun dengan dua pasien)", async () => {
+      // Akun ibu
       mockTx.profile.findUnique.mockResolvedValue({
         id: "prof-1",
         email: "ibu@pmb.local",
         role: "PASIEN",
       });
 
-      mockTx.patient.findUnique.mockResolvedValue({
+      // Tautkan pasien pertama (ibu)
+      mockTx.patient.findUnique.mockResolvedValueOnce({
+        id: "pat-ibu",
+        userId: null,
+      });
+      mockTx.patient.update.mockResolvedValueOnce({
+        id: "pat-ibu",
+        userId: "prof-1",
+      });
+
+      const res1 = await tautkanAkunKePasien("pat-ibu", "prof-1");
+      expect(res1.success).toBe(true);
+
+      // Tautkan pasien kedua (anak) ke akun yang sama
+      mockTx.patient.findUnique.mockResolvedValueOnce({
         id: "pat-anak",
         userId: null,
       });
-
-      mockTx.patient.update.mockResolvedValue({
+      mockTx.patient.update.mockResolvedValueOnce({
         id: "pat-anak",
         userId: "prof-1",
       });
 
-      const res = await tautkanAkunKePasien("pat-anak", "prof-1");
-      expect(res.success).toBe(true);
-      expect(mockTx.patient.update).toHaveBeenCalledWith({
+      const res2 = await tautkanAkunKePasien("pat-anak", "prof-1");
+      expect(res2.success).toBe(true);
+      expect(mockTx.patient.update).toHaveBeenLastCalledWith({
         where: { id: "pat-anak" },
         data: { userId: "prof-1" },
       });
     });
 
-    it("menolak jika pasien target sudah tertaut ke akun lain (tautan ganda pasien)", async () => {
+    it("menolak jika pasien target sudah tertaut ke akun lain (tautan ganda pasien ditolak)", async () => {
       mockTx.profile.findUnique.mockResolvedValue({
-        id: "prof-1",
-        email: "pasien@pmb.local",
+        id: "prof-2",
+        email: "ayah@pmb.local",
         role: "PASIEN",
       });
 
+      // Pasien ini sudah punya userId akun lain
       mockTx.patient.findUnique.mockResolvedValue({
         id: "pat-1",
-        userId: "existing-user-id",
+        userId: "prof-1-existing",
       });
 
       await expect(
-        tautkanAkunKePasien("pat-1", "prof-1"),
+        tautkanAkunKePasien("pat-1", "prof-2"),
       ).rejects.toThrow("Pasien ini sudah ditautkan ke akun lain");
 
       expect(mockTx.patient.update).not.toHaveBeenCalled();
@@ -120,6 +135,29 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
       expect(mockTx.patient.update).toHaveBeenCalledWith({
         where: { id: "pat-1" },
         data: { userId: "prof-1" },
+      });
+    });
+  });
+
+  describe("getPasienTertautAkun", () => {
+    it("mengambil semua pasien yang terhubung dengan akun pengguna", async () => {
+      vi.mocked(prisma.patient.findMany).mockResolvedValue([
+        { id: "pat-1", nama: "Ibu Siti", rmSeq: 1 },
+        { id: "pat-2", nama: "Anak Siti", rmSeq: 2 },
+      ] as unknown as Patient[]);
+
+      const res = await getPasienTertautAkun("prof-1");
+      expect(res).toHaveLength(2);
+      expect(res[0].nama).toBe("Ibu Siti");
+      expect(res[1].nama).toBe("Anak Siti");
+      expect(prisma.patient.findMany).toHaveBeenCalledWith({
+        where: { userId: "prof-1" },
+        select: {
+          id: true,
+          nama: true,
+          rmSeq: true,
+        },
+        orderBy: { nama: "asc" },
       });
     });
   });
@@ -159,21 +197,21 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
   });
 
   describe("lepasTautanAkunPasien", () => {
-    it("berhasil melepaskan tautan akun pasien dengan mengubah userId menjadi null", async () => {
+    it("hanya melepaskan pasien yang dipilih tanpa memengaruhi pasien lain", async () => {
       vi.mocked(prisma.patient.findUnique).mockResolvedValue({
-        id: "pat-1",
+        id: "pat-anak",
         userId: "prof-1",
       } as unknown as Patient);
 
       vi.mocked(prisma.patient.update).mockResolvedValue({
-        id: "pat-1",
+        id: "pat-anak",
         userId: null,
       } as unknown as Patient);
 
-      const res = await lepasTautanAkunPasien("pat-1");
+      const res = await lepasTautanAkunPasien("pat-anak");
       expect(res.success).toBe(true);
       expect(prisma.patient.update).toHaveBeenCalledWith({
-        where: { id: "pat-1" },
+        where: { id: "pat-anak" },
         data: { userId: null },
       });
     });

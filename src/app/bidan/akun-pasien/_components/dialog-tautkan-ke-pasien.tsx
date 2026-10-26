@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import { Search, Loader2, UserCheck, AlertCircle } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import {
   cariPasienBelumTertautAction,
   tautkanAkunAction,
+  getPasienTertautAction,
 } from "../actions";
-import type { PasienTautkanItem, AkunBelumTertautItem } from "@/lib/queries/akun-pasien";
+import type {
+  PasienTautkanItem,
+  AkunBelumTertautItem,
+  PasienTertautItem,
+} from "@/lib/queries/akun-pasien";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatTanggal } from "@/lib/format";
 
@@ -25,6 +30,7 @@ export function DialogTautkanKePasien({
 }: DialogTautkanKePasienProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PasienTautkanItem[]>([]);
+  const [existingPatients, setExistingPatients] = useState<PasienTertautItem[] | null>(null);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [confirmedCheck, setConfirmedCheck] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -32,7 +38,25 @@ export function DialogTautkanKePasien({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  useEffect(() => {
+    if (!isOpen || !akun) return;
+    let active = true;
+    getPasienTertautAction(akun.id).then((res) => {
+      if (active) {
+        setExistingPatients(res.success ? res.data : []);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, akun]);
+
   if (!akun) return null;
+
+  const handleClose = () => {
+    setExistingPatients(null);
+    onClose();
+  };
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -75,7 +99,7 @@ export function DialogTautkanKePasien({
   return (
     <Dialog
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title="Tautkan ke Rekam Medis Pasien"
       description={`Tautkan akun ${akun.email} ke data rekam medis pasien`}
     >
@@ -89,6 +113,30 @@ export function DialogTautkanKePasien({
             <span>{errorMessage}</span>
           </div>
         )}
+
+        {/* Pasien yang sudah tertaut pada akun ini */}
+        <div className="p-3 bg-sunken border border-line rounded-lg text-xs space-y-1.5">
+          <p className="font-semibold text-ink">
+            Pasien yang sudah tertaut pada akun ini:
+          </p>
+          {existingPatients === null ? (
+            <p className="text-ink-2">Memeriksa...</p>
+          ) : existingPatients.length === 0 ? (
+            <p className="text-ink-2 italic">Belum ada pasien yang tertaut pada akun ini.</p>
+          ) : (
+            <div className="space-y-1">
+              {existingPatients.map((ep) => (
+                <div key={ep.id} className="flex items-center gap-1.5 text-ink">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-700 shrink-0" />
+                  <span className="font-medium">{ep.nama}</span>
+                  <span className="text-[11px] font-mono text-ink-2">
+                    ({formatNomorRm(ep.rmSeq)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         <form onSubmit={handleSearch} className="space-y-2">
           <label htmlFor="cari-pasien-input" className="block text-xs font-semibold text-ink">
@@ -177,7 +225,7 @@ export function DialogTautkanKePasien({
               onChange={(e) => setConfirmedCheck(e.target.checked)}
               className="mt-0.5 rounded text-teal-700 focus:ring-teal-700"
             />
-            <span>Saya sudah memastikan akun ini milik pasien ini</span>
+            <span>Saya sudah memastikan akun ini milik pasien ini (atau anggota keluarga)</span>
           </label>
         </div>
 
@@ -185,7 +233,7 @@ export function DialogTautkanKePasien({
           <Button
             type="button"
             variant="secondary"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isPending}
             className="w-full sm:w-auto"
           >

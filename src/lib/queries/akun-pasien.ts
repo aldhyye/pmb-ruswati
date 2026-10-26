@@ -116,7 +116,6 @@ export async function cariPasienBelumTertaut(
 ): Promise<PasienTautkanItem[]> {
   const q = query.trim();
   if (!q) return [];
-
   const rmSeqNum = parseSearchRm(q);
 
   return prisma.patient.findMany({
@@ -124,33 +123,17 @@ export async function cariPasienBelumTertaut(
       aktif: true,
       userId: null,
       ...(rmSeqNum
-        ? {
-            OR: [
-              { rmSeq: rmSeqNum },
-              { nama: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {
-            nama: { contains: q, mode: "insensitive" },
-          }),
+        ? { OR: [{ rmSeq: rmSeqNum }, { nama: { contains: q, mode: "insensitive" } }] }
+        : { nama: { contains: q, mode: "insensitive" } }),
     },
     orderBy: { nama: "asc" },
     take: 10,
-    select: {
-      id: true,
-      nama: true,
-      rmSeq: true,
-      tanggalLahir: true,
-      telepon: true,
-    },
+    select: { id: true, nama: true, rmSeq: true, tanggalLahir: true, telepon: true },
   });
 }
 
 /**
  * Menautkan akun pengguna (Profile) ke data pasien (Patient) dalam satu transaksi database.
- * Memastikan:
- * - Profile berstatus PASIEN
- * - Patient belum memiliki akun tertaut (userId null)
  * (Satu akun BOLEH ditautkan ke beberapa pasien/keluarga).
  */
 export async function tautkanAkunKePasien(
@@ -159,50 +142,35 @@ export async function tautkanAkunKePasien(
 ): Promise<{ success: boolean; message?: string }> {
   try {
     return await prisma.$transaction(async (tx) => {
-      // 1. Verifikasi profil
       const profile = await tx.profile.findUnique({
         where: { id: profileId },
         select: { id: true, role: true },
       });
-
-      if (!profile) {
-        throw new Error("Akun pengguna tidak ditemukan.");
-      }
-
+      if (!profile) throw new Error("Akun pengguna tidak ditemukan.");
       if (profile.role !== "PASIEN") {
         throw new Error("Hanya akun dengan peran Pasien yang dapat ditautkan.");
       }
 
-      // 2. Verifikasi pasien
       const patient = await tx.patient.findUnique({
         where: { id: patientId },
         select: { id: true, userId: true },
       });
+      if (!patient) throw new Error("Data pasien tidak ditemukan.");
+      if (patient.userId) throw new Error("Pasien ini sudah ditautkan ke akun lain.");
 
-      if (!patient) {
-        throw new Error("Data pasien tidak ditemukan.");
-      }
-
-      if (patient.userId) {
-        throw new Error("Pasien ini sudah ditautkan ke akun lain.");
-      }
-
-      // 3. Tautkan
       await tx.patient.update({
         where: { id: patientId },
         data: { userId: profileId },
       });
-
       return { success: true };
     });
   } catch (error) {
-    const errorMsg = petaGalatPrisma(error, "Gagal menautkan akun.");
-    throw new Error(errorMsg);
+    throw new Error(petaGalatPrisma(error, "Gagal menautkan akun."));
   }
 }
 
 /**
- * Melepaskan tautan akun dari pasien.
+ * Melepaskan tautan akun dari pasien yang dipilih.
  */
 export async function lepasTautanAkunPasien(
   patientId: string,
@@ -212,23 +180,38 @@ export async function lepasTautanAkunPasien(
       where: { id: patientId },
       select: { id: true, userId: true },
     });
-
-    if (!patient) {
-      throw new Error("Data pasien tidak ditemukan.");
-    }
-
-    if (!patient.userId) {
-      return { success: true };
-    }
+    if (!patient) throw new Error("Data pasien tidak ditemukan.");
+    if (!patient.userId) return { success: true };
 
     await prisma.patient.update({
       where: { id: patientId },
       data: { userId: null },
     });
-
     return { success: true };
   } catch (error) {
-    const errorMsg = petaGalatPrisma(error, "Gagal melepaskan tautan akun.");
-    throw new Error(errorMsg);
+    throw new Error(petaGalatPrisma(error, "Gagal melepaskan tautan akun."));
   }
+}
+
+export interface PasienTertautItem {
+  id: string;
+  nama: string;
+  rmSeq: number;
+}
+
+/**
+ * Mengambil daftar pasien yang sudah tertaut pada satu akun pengguna.
+ */
+export async function getPasienTertautAkun(
+  profileId: string,
+): Promise<PasienTertautItem[]> {
+  return prisma.patient.findMany({
+    where: { userId: profileId },
+    select: {
+      id: true,
+      nama: true,
+      rmSeq: true,
+    },
+    orderBy: { nama: "asc" },
+  });
 }
