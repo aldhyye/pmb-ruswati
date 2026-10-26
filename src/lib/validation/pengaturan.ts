@@ -2,6 +2,24 @@ import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
 /**
+ * Normalisasi nomor WhatsApp ke format 62xxxxxxxxxx
+ */
+export function normalisasiNoWhatsapp(val?: string | null): string | null {
+  if (!val) return null;
+  const trimmed = val.trim();
+  if (!trimmed) return null;
+
+  let cleaned = trimmed.replace(/\D/g, "");
+  if (cleaned.startsWith("0")) {
+    cleaned = "62" + cleaned.slice(1);
+  } else if (cleaned.startsWith("8")) {
+    cleaned = "62" + cleaned;
+  }
+
+  return cleaned;
+}
+
+/**
  * Skema validasi pengaturan kuota dan hari buka klinik.
  */
 export const clinicSettingSchema = z.object({
@@ -24,6 +42,31 @@ export const clinicSettingSchema = z.object({
     .int("Maksimal hari booking harus berupa bilangan bulat")
     .min(1, "Maksimal hari booking minimal 1 hari ke depan")
     .max(60, "Maksimal hari booking maksimal 60 hari ke depan"),
+
+  noWhatsapp: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((val) => {
+      if (!val || val.trim() === "") return null;
+      return normalisasiNoWhatsapp(val);
+    })
+    .refine(
+      (val) => {
+        if (!val) return true;
+        return /^62\d{7,12}$/.test(val);
+      },
+      { message: "Nomor WhatsApp harus valid (9-14 digit, contoh: 081234567890)" },
+    ),
+
+  alamatPraktik: z
+    .string()
+    .trim()
+    .max(200, "Alamat praktik maksimal 200 karakter")
+    .optional()
+    .nullable()
+    .transform((val) => (val && val.trim() !== "" ? val.trim() : null)),
 });
 
 export type ClinicSettingInput = z.input<typeof clinicSettingSchema>;

@@ -65,6 +65,99 @@ describe("clinicSettingSchema - Validasi Pengaturan Praktik", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("menangani normalisasi dan validasi noWhatsapp", () => {
+    // 08xx -> 628xx
+    const res1 = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      noWhatsapp: "081234567890",
+    });
+    expect(res1.success).toBe(true);
+    if (res1.success) {
+      expect(res1.data.noWhatsapp).toBe("6281234567890");
+    }
+
+    // 8xx -> 628xx
+    const res2 = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      noWhatsapp: "8123456789",
+    });
+    expect(res2.success).toBe(true);
+    if (res2.success) {
+      expect(res2.data.noWhatsapp).toBe("628123456789");
+    }
+
+    // dengan spasi dan tanda plus: +62 812-3456-7890
+    const res3 = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      noWhatsapp: "+62 812-3456-7890",
+    });
+    expect(res3.success).toBe(true);
+    if (res3.success) {
+      expect(res3.data.noWhatsapp).toBe("6281234567890");
+    }
+
+    // opsional/kosong -> null
+    const resEmpty = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      noWhatsapp: "   ",
+    });
+    expect(resEmpty.success).toBe(true);
+    if (resEmpty.success) {
+      expect(resEmpty.data.noWhatsapp).toBeNull();
+    }
+
+    // tidak valid (< 9 digit atau bukan pola nomor valid)
+    const resInvalid = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      noWhatsapp: "0812",
+    });
+    expect(resInvalid.success).toBe(false);
+  });
+
+  it("menangani validasi alamatPraktik", () => {
+    const resValid = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      alamatPraktik: "Jl. Baturraden No. 10, Purwokerto",
+    });
+    expect(resValid.success).toBe(true);
+    if (resValid.success) {
+      expect(resValid.data.alamatPraktik).toBe("Jl. Baturraden No. 10, Purwokerto");
+    }
+
+    // Kosong menjadi null
+    const resEmpty = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      alamatPraktik: "   ",
+    });
+    expect(resEmpty.success).toBe(true);
+    if (resEmpty.success) {
+      expect(resEmpty.data.alamatPraktik).toBeNull();
+    }
+
+    // Lebih dari 200 karakter ditolak
+    const resTooLong = clinicSettingSchema.safeParse({
+      kuotaHarian: 10,
+      hariBuka: [1],
+      maksHariBooking: 14,
+      alamatPraktik: "A".repeat(201),
+    });
+    expect(resTooLong.success).toBe(false);
+  });
 });
 
 describe("clinicClosureSchema - Validasi Tanggal Tutup", () => {

@@ -6,6 +6,8 @@ export interface ClinicSettingData {
   kuotaHarian: number;
   hariBuka: string;
   maksHariBooking: number;
+  noWhatsapp: string | null;
+  alamatPraktik: string | null;
 }
 
 export const DEFAULT_CLINIC_SETTING: ClinicSettingData = {
@@ -13,6 +15,8 @@ export const DEFAULT_CLINIC_SETTING: ClinicSettingData = {
   kuotaHarian: 10,
   hariBuka: "1,2,3,4,5,6",
   maksHariBooking: 14,
+  noWhatsapp: null,
+  alamatPraktik: null,
 };
 
 /**
@@ -32,6 +36,8 @@ export async function getClinicSetting(): Promise<ClinicSettingData> {
     kuotaHarian: setting.kuotaHarian,
     hariBuka: setting.hariBuka,
     maksHariBooking: setting.maksHariBooking,
+    noWhatsapp: setting.noWhatsapp ?? null,
+    alamatPraktik: setting.alamatPraktik ?? null,
   };
 }
 

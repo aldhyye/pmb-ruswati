@@ -170,6 +170,63 @@ export function FormKuotaHari({ initialSetting }: FormKuotaHariProps) {
           </p>
         </div>
 
+        {/* Nomor WhatsApp Praktik */}
+        <div>
+          <label
+            htmlFor="noWhatsapp"
+            className="block text-xs font-semibold text-ink mb-1.5"
+          >
+            Nomor WhatsApp Praktik <span className="font-normal text-ink-2">(opsional)</span>
+          </label>
+          <div className="max-w-xs">
+            <input
+              id="noWhatsapp"
+              name="noWhatsapp"
+              type="tel"
+              defaultValue={initialSetting.noWhatsapp ?? ""}
+              placeholder="Contoh: 081234567890"
+              className="w-full px-3 py-2 text-base sm:text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 tabular-nums"
+            />
+          </div>
+          {state.fieldErrors?.noWhatsapp && (
+            <p className="text-xs text-danger mt-1">
+              {state.fieldErrors.noWhatsapp[0]}
+            </p>
+          )}
+          <p className="text-[11px] text-ink-2 mt-1">
+            Format 9–14 digit. Otomatis dinormalisasi ke format 62xxxxxxxxxx.
+          </p>
+        </div>
+
+        {/* Alamat Praktik */}
+        <div>
+          <label
+            htmlFor="alamatPraktik"
+            className="block text-xs font-semibold text-ink mb-1.5"
+          >
+            Alamat Praktik <span className="font-normal text-ink-2">(opsional)</span>
+          </label>
+          <div className="max-w-lg">
+            <textarea
+              id="alamatPraktik"
+              name="alamatPraktik"
+              rows={3}
+              maxLength={200}
+              defaultValue={initialSetting.alamatPraktik ?? ""}
+              placeholder="Contoh: Jl. Raya Baturraden No. 12, Banyumas"
+              className="w-full px-3 py-2 text-base sm:text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-24 resize-y"
+            />
+          </div>
+          {state.fieldErrors?.alamatPraktik && (
+            <p className="text-xs text-danger mt-1">
+              {state.fieldErrors.alamatPraktik[0]}
+            </p>
+          )}
+          <p className="text-[11px] text-ink-2 mt-1">
+            Maksimal 200 karakter.
+          </p>
+        </div>
+
         <div className="pt-2">
           <button
             type="submit"

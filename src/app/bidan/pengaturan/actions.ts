@@ -35,6 +35,8 @@ export async function simpanPengaturanAction(
     kuotaHarian: formData.get("kuotaHarian"),
     hariBuka: hariBukaRaw,
     maksHariBooking: formData.get("maksHariBooking"),
+    noWhatsapp: formData.get("noWhatsapp"),
+    alamatPraktik: formData.get("alamatPraktik"),
   };
 
   const parsed = clinicSettingSchema.safeParse(rawData);
@@ -47,7 +49,7 @@ export async function simpanPengaturanAction(
   }
 
   try {
-    const { kuotaHarian, hariBuka, maksHariBooking } = parsed.data;
+    const { kuotaHarian, hariBuka, maksHariBooking, noWhatsapp, alamatPraktik } = parsed.data;
 
     // Periksa apakah ada tanggal mendatang yang janji aktifnya melebihi kuota baru
     const tanggalTerdampak = await cekJanjiTerdampakKuota(kuotaHarian);
@@ -59,11 +61,15 @@ export async function simpanPengaturanAction(
         kuotaHarian,
         hariBuka,
         maksHariBooking,
+        noWhatsapp,
+        alamatPraktik,
       },
       update: {
         kuotaHarian,
         hariBuka,
         maksHariBooking,
+        noWhatsapp,
+        alamatPraktik,
       },
     });
 
