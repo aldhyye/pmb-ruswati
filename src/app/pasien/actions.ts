@@ -99,3 +99,41 @@ export async function buatPasienBaruAction(
     };
   }
 }
+
+/**
+ * Server Action: Mengganti pasien aktif dalam akun keluarga.
+ * Menyimpan ID pasien di cookie httpOnly 'pasien_aktif_id'.
+ */
+export async function gantiPasienAktifAction(formData: FormData) {
+  const { user } = await requirePasien();
+  const patientId = formData.get("patientId") as string;
+
+  if (!patientId) return;
+
+  const patient = await prisma.patient.findFirst({
+    where: {
+      id: patientId,
+      userId: user.id,
+      aktif: true,
+    },
+    select: { id: true },
+  });
+
+  if (!patient) return;
+
+  const { cookies } = await import("next/headers");
+  const cookieStore = await cookies();
+  cookieStore.set("pasien_aktif_id", patient.id, {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 30, // 30 hari
+  });
+
+  revalidatePath("/pasien");
+  revalidatePath("/pasien/janji");
+  revalidatePath("/pasien/riwayat");
+  revalidatePath("/pasien/profil");
+  revalidatePath("/pasien/keluarga");
+}
+

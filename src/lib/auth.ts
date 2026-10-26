@@ -92,9 +92,13 @@ export const requirePasienOwn = requirePasien;
 
 // ---------- requirePasienTertaut ----------
 
+import { cookies } from "next/headers";
+
 /**
  * Pastikan pengguna adalah PASIEN yang sudah tertaut ke data rekam medis Patient dan aktif.
  * Mengembalikan { user, profile, patient }.
+ * - Bila ada cookie pasien_aktif_id yang valid dan aktif untuk akun ini -> gunakan pasien tersebut.
+ * - Bila tidak ada -> fallback ke pasien pertama milik akun.
  * - Bila belum tertaut -> redirect ke /pasien (onboarding).
  * - Bila nonaktif -> redirect ke /pasien?status=nonaktif.
  */
@@ -104,6 +108,28 @@ export async function requirePasienTertaut(): Promise<{
   patient: Patient;
 }> {
   const { user, profile } = await requirePasien();
+
+  let activeCookieId: string | undefined;
+  try {
+    const cookieStore = await cookies();
+    activeCookieId = cookieStore.get("pasien_aktif_id")?.value;
+  } catch {
+    // Di luar konteks request HTTP atau lingkungan pengujian
+  }
+
+  if (activeCookieId) {
+    const cookiePatient = await prisma.patient.findFirst({
+      where: {
+        id: activeCookieId,
+        userId: user.id,
+        aktif: true,
+      },
+    });
+    if (cookiePatient) {
+      return { user, profile, patient: cookiePatient };
+    }
+  }
+
   const patient = await prisma.patient.findFirst({
     where: { userId: user.id },
   });
@@ -117,4 +143,14 @@ export async function requirePasienTertaut(): Promise<{
   }
 
   return { user, profile, patient };
+}
+
+/**
+ * Ambil semua pasien aktif yang tertaut pada akun pengguna (anggota keluarga).
+ */
+export async function getDaftarPasienAkun(userId: string): Promise<Patient[]> {
+  return await prisma.patient.findMany({
+    where: { userId, aktif: true },
+    orderBy: { createdAt: "asc" },
+  });
 }

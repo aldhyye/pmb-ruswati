@@ -24,12 +24,27 @@ export default async function PasienLayout({
 }) {
   const { user } = await requirePasien();
 
-  const patient = await prisma.patient.findFirst({
-    where: { userId: user.id },
-    select: { id: true, aktif: true },
+  const patients = await prisma.patient.findMany({
+    where: { userId: user.id, aktif: true },
+    select: { id: true, nama: true },
+    orderBy: { createdAt: "asc" },
   });
 
-  const tertaut = Boolean(patient && patient.aktif);
+  const { cookies } = await import("next/headers");
+  let activeCookieId: string | undefined;
+  try {
+    const cookieStore = await cookies();
+    activeCookieId = cookieStore.get("pasien_aktif_id")?.value;
+  } catch {
+    // di luar konteks request
+  }
+
+  const activePatientId =
+    activeCookieId && patients.some((p) => p.id === activeCookieId)
+      ? activeCookieId
+      : patients[0]?.id;
+
+  const tertaut = patients.length > 0;
 
   return (
     <div className="min-h-screen bg-paper flex flex-col text-ink font-sans antialiased selection:bg-teal-50 selection:text-teal-800">
@@ -38,6 +53,8 @@ export default async function PasienLayout({
         mode="mobile-top"
         tertaut={tertaut}
         userEmail={user.email ?? undefined}
+        patients={patients}
+        activePatientId={activePatientId}
       />
 
       {/* Desktop horizontal top navigation */}
@@ -45,6 +62,8 @@ export default async function PasienLayout({
         mode="desktop"
         tertaut={tertaut}
         userEmail={user.email ?? undefined}
+        patients={patients}
+        activePatientId={activePatientId}
       />
 
       {/* Konten utama maksimal 720px dengan batas padding bawah aman */}
@@ -55,6 +74,8 @@ export default async function PasienLayout({
         mode="mobile-bottom"
         tertaut={tertaut}
         userEmail={user.email ?? undefined}
+        patients={patients}
+        activePatientId={activePatientId}
       />
     </div>
   );

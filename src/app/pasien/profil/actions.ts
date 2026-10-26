@@ -77,6 +77,56 @@ export async function updateKontakPasienAction(
   }
 }
 
+const ubahPasswordSchema = z
+  .object({
+    passwordBaru: z.string().min(6, "Kata sandi baru minimal 6 karakter."),
+    konfirmasiPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi."),
+  })
+  .refine((data) => data.passwordBaru === data.konfirmasiPassword, {
+    message: "Konfirmasi kata sandi tidak cocok.",
+    path: ["konfirmasiPassword"],
+  });
+
+/**
+ * Server Action: Ubah kata sandi akun portal pasien via Supabase Auth.
+ */
+export async function ubahPasswordPasienAction(
+  _prevState: ProfilActionState,
+  formData: FormData,
+): Promise<ProfilActionState> {
+  await requirePasienTertaut();
+
+  const rawData = {
+    passwordBaru: formData.get("passwordBaru"),
+    konfirmasiPassword: formData.get("konfirmasiPassword"),
+  };
+
+  const parsed = ubahPasswordSchema.safeParse(rawData);
+  if (!parsed.success) {
+    const flat = parsed.error.flatten();
+    return {
+      errors: flat.formErrors,
+      fieldErrors: flat.fieldErrors,
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.passwordBaru,
+  });
+
+  if (error) {
+    return {
+      errors: [error.message || "Gagal mengubah kata sandi."],
+    };
+  }
+
+  return {
+    success: true,
+    message: "Kata sandi berhasil diperbarui.",
+  };
+}
+
 /**
  * Server Action: Keluar dari akun portal pasien.
  */
@@ -85,3 +135,4 @@ export async function keluarPasienAction() {
   await supabase.auth.signOut();
   redirect("/masuk");
 }
+

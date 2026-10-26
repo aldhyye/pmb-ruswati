@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { isPasienFormPath } from "./pasien-nav-utils";
+import { PemilihPasienAktif, type PasienRingkas } from "./PemilihPasienAktif";
 
 export interface PasienNavItem {
   label: string;
@@ -29,12 +30,16 @@ interface PasienNavProps {
   mode: "desktop" | "mobile-bottom" | "mobile-top";
   tertaut?: boolean;
   userEmail?: string;
+  patients?: PasienRingkas[];
+  activePatientId?: string;
 }
 
 export function PasienNav({
   mode,
   tertaut = true,
   userEmail,
+  patients = [],
+  activePatientId,
 }: PasienNavProps) {
   const pathname = usePathname();
 
@@ -57,11 +62,19 @@ export function PasienNav({
         >
           PMB Ruswati
         </Link>
-        {userEmail && (
-          <span className="text-xs text-ink-2 truncate max-w-45">
-            {userEmail}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {patients.length > 0 && (
+            <PemilihPasienAktif
+              patients={patients}
+              activePatientId={activePatientId}
+            />
+          )}
+          {userEmail && patients.length === 0 && (
+            <span className="text-xs text-ink-2 truncate max-w-45">
+              {userEmail}
+            </span>
+          )}
+        </div>
       </header>
     );
   }
@@ -136,11 +149,19 @@ export function PasienNav({
           })}
         </nav>
 
-        {userEmail && (
-          <div className="shrink-0 text-xs text-ink-2 truncate max-w-40">
-            {userEmail}
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {patients.length > 0 && (
+            <PemilihPasienAktif
+              patients={patients}
+              activePatientId={activePatientId}
+            />
+          )}
+          {userEmail && (
+            <div className="shrink-0 text-xs text-ink-2 truncate max-w-40">
+              {userEmail}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

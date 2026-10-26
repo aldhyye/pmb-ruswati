@@ -19,9 +19,26 @@ export default async function PasienPage({ searchParams }: PasienPageProps) {
   const { user } = await requirePasien();
   const params = await searchParams;
 
-  const patient = await prisma.patient.findFirst({
-    where: { userId: user.id },
-  });
+  const { cookies } = await import("next/headers");
+  let activeCookieId: string | undefined;
+  try {
+    const cookieStore = await cookies();
+    activeCookieId = cookieStore.get("pasien_aktif_id")?.value;
+  } catch {
+    // di luar konteks request
+  }
+
+  let patient = null;
+  if (activeCookieId) {
+    patient = await prisma.patient.findFirst({
+      where: { id: activeCookieId, userId: user.id },
+    });
+  }
+  if (!patient) {
+    patient = await prisma.patient.findFirst({
+      where: { userId: user.id },
+    });
+  }
 
   const isNonaktif =
     params.status === "nonaktif" || (patient !== null && !patient.aktif);
