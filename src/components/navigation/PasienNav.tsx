@@ -58,7 +58,7 @@ export function PasienNav({
           PMB Ruswati
         </Link>
         {userEmail && (
-          <span className="text-xs text-ink-2 truncate max-w-[180px]">
+          <span className="text-xs text-ink-2 truncate max-w-45">
             {userEmail}
           </span>
         )}
@@ -105,7 +105,7 @@ export function PasienNav({
   // Desktop horizontal navbar (>= 1024px)
   return (
     <header className="hidden lg:block sticky top-0 z-30 bg-card border-b border-line">
-      <div className="max-w-[720px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-180 mx-auto px-6 h-16 flex items-center justify-between gap-6">
         <Link
           href="/pasien"
           className="text-lg font-bold text-teal-800 tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
@@ -137,7 +137,7 @@ export function PasienNav({
         </nav>
 
         {userEmail && (
-          <div className="shrink-0 text-xs text-ink-2 truncate max-w-[160px]">
+          <div className="shrink-0 text-xs text-ink-2 truncate max-w-40">
             {userEmail}
           </div>
         )}

@@ -20,7 +20,7 @@ export function PasienContentWrapper({ children }: PasienContentWrapperProps) {
         isForm ? "pb-6 lg:pb-10" : "pb-24 lg:pb-10"
       }`}
     >
-      <div className="w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="w-full max-w-180 mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
         {children}
       </div>
     </main>

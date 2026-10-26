@@ -211,7 +211,7 @@ export function DashboardPasienView({
               <Link
                 key={rec.id}
                 href={`/pasien/riwayat/${rec.id}`}
-                className="p-3.5 flex items-center justify-between gap-3 hover:bg-sunken/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm block"
+                className="p-3.5 flex items-center justify-between gap-3 hover:bg-sunken/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
               >
                 <div>
                   <p className="text-xs text-ink-2 tabular-nums">

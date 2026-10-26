@@ -37,7 +37,7 @@ export function KartuBerobat({ patient }: KartuBerobatProps) {
       <div className="flex justify-center py-2">
         <div
           id="kartu-berobat-print"
-          className="w-full max-w-[340px] aspect-[85.6/54] bg-white border border-ink/80 rounded-lg p-3.5 flex flex-col justify-between shadow-xs select-none"
+          className="w-full max-w-85 aspect-[85.6/54] bg-white border border-ink/80 rounded-lg p-3.5 flex flex-col justify-between shadow-xs select-none"
         >
           {/* Kepala Kartu */}
           <div className="border-b border-ink/60 pb-1.5 flex items-start justify-between">

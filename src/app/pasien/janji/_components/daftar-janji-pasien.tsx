@@ -64,7 +64,7 @@ export function DaftarJanjiPasien({
               Ditolak
             </Badge>
             {alasan && (
-              <span className="text-[11px] text-danger max-w-[200px] text-right">
+              <span className="text-[11px] text-danger max-w-50 text-right">
                 Alasan: {alasan}
               </span>
             )}

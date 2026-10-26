@@ -31,7 +31,7 @@ export function RiwayatListView({
           <Link
             key={item.id}
             href={`/pasien/riwayat/${item.id}`}
-            className="p-4 flex items-center justify-between gap-3 hover:bg-sunken/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm block"
+            className="p-4 flex items-center justify-between gap-3 hover:bg-sunken/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">

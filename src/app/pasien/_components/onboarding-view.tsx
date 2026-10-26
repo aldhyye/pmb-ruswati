@@ -36,7 +36,7 @@ export function OnboardingView({ userEmail }: OnboardingViewProps) {
           <button
             type="button"
             onClick={() => setMode("baru")}
-            className="flex flex-col items-start p-5 bg-card border border-line rounded-xl hover:border-teal-700/60 hover:bg-teal-50/20 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 min-h-[140px]"
+            className="flex flex-col items-start p-5 bg-card border border-line rounded-xl hover:border-teal-700/60 hover:bg-teal-50/20 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 min-h-35"
           >
             <div className="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700 mb-3">
               <UserPlus size={20} aria-hidden />
@@ -54,7 +54,7 @@ export function OnboardingView({ userEmail }: OnboardingViewProps) {
           <button
             type="button"
             onClick={() => setMode("lama")}
-            className="flex flex-col items-start p-5 bg-card border border-line rounded-xl hover:border-teal-700/60 hover:bg-teal-50/20 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 min-h-[140px]"
+            className="flex flex-col items-start p-5 bg-card border border-line rounded-xl hover:border-teal-700/60 hover:bg-teal-50/20 text-left transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 min-h-35"
           >
             <div className="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700 mb-3">
               <UserCheck size={20} aria-hidden />
