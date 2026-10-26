@@ -1,57 +1,47 @@
-import { redirect } from "next/navigation";
-import { requirePasienOwn } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { LogOut, User } from "lucide-react";
+import { requirePasien } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getBerandaPasienData } from "@/lib/queries/pasien-portal";
+import { OnboardingView } from "./_components/onboarding-view";
+import { DashboardPasienView } from "./_components/dashboard-pasien-view";
+import { StatusNonaktifAlert } from "./_components/status-nonaktif-alert";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Portal Pasien" };
 
-export default async function PasienPage() {
-  const { user } = await requirePasienOwn();
+export const metadata = {
+  title: "Beranda Portal Pasien",
+};
 
-  async function keluarAction() {
-    "use server";
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-    redirect("/masuk");
+interface PasienPageProps {
+  searchParams: Promise<{ status?: string }>;
+}
+
+export default async function PasienPage({ searchParams }: PasienPageProps) {
+  const { user } = await requirePasien();
+  const params = await searchParams;
+
+  const patient = await prisma.patient.findUnique({
+    where: { userId: user.id },
+  });
+
+  const isNonaktif =
+    params.status === "nonaktif" || (patient !== null && !patient.aktif);
+
+  if (isNonaktif) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          Portal Pasien
+        </h1>
+        <StatusNonaktifAlert />
+      </div>
+    );
   }
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
-      <div className="w-full max-w-sm">
-        <div className="bg-white border border-line rounded-lg p-6 space-y-6">
-          {/* Sapaan */}
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
-              <User size={18} className="text-teal-700" aria-hidden />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-ink-2 uppercase tracking-wide mb-0.5">
-                Pasien
-              </p>
-              <p className="text-sm font-semibold text-ink break-all">
-                {user.email}
-              </p>
-            </div>
-          </div>
+  if (!patient) {
+    return <OnboardingView userEmail={user.email ?? ""} />;
+  }
 
-          <p className="text-sm text-ink-2">
-            Selamat datang di portal pasien. Fitur booking dan riwayat kunjungan akan segera tersedia.
-          </p>
+  const data = await getBerandaPasienData(patient.id);
 
-          {/* Tombol keluar */}
-          <form action={keluarAction}>
-            <button
-              id="pasien-keluar"
-              type="submit"
-              className="inline-flex items-center gap-2 min-h-12 px-5 text-sm font-medium rounded-md border border-line text-danger hover:bg-danger-bg transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 w-full justify-center cursor-pointer"
-            >
-              <LogOut size={16} aria-hidden />
-              Keluar
-            </button>
-          </form>
-        </div>
-      </div>
-    </main>
-  );
+  return <DashboardPasienView namaPasien={patient.nama} data={data} />;
 }

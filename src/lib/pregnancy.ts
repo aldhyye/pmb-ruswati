@@ -111,3 +111,30 @@ export function getTodayJakartaYmd(): string {
   });
   return formatter.format(new Date());
 }
+
+/**
+ * Format status kehamilan berjalan untuk jadwal kontrol portal pasien.
+ * Format: "Hamil 28 minggu 2 hari · HPL 17 Mar 2027"
+ */
+export function formatStatusKehamilan(
+  hphtInput: string | Date,
+  refDateInput?: string | Date,
+): string {
+  const hpht = parsePureUtcDate(hphtInput);
+  const ref = refDateInput
+    ? parsePureUtcDate(refDateInput)
+    : parsePureUtcDate(getTodayJakartaYmd());
+
+  const usia = hitungUsiaKehamilan(hpht, ref);
+  const hpl = hitungHplNaegele(hpht);
+
+  const formatter = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const hplStr = formatter.format(hpl);
+
+  return `Hamil ${usia.minggu} minggu ${usia.hari} hari · HPL ${hplStr}`;
+}
