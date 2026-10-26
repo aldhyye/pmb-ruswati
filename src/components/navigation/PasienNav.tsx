@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Home,
+  CalendarDays,
+  ClipboardList,
+  User,
+  type LucideIcon,
+} from "lucide-react";
+import { isPasienFormPath } from "./pasien-nav-utils";
+
+export interface PasienNavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  exact?: boolean;
+}
+
+const semuaNavItems: PasienNavItem[] = [
+  { label: "Beranda", href: "/pasien", icon: Home, exact: true },
+  { label: "Janji", href: "/pasien/janji", icon: CalendarDays },
+  { label: "Riwayat", href: "/pasien/riwayat", icon: ClipboardList },
+  { label: "Profil", href: "/pasien/profil", icon: User },
+];
+
+interface PasienNavProps {
+  mode: "desktop" | "mobile-bottom" | "mobile-top";
+  tertaut?: boolean;
+  userEmail?: string;
+}
+
+export function PasienNav({
+  mode,
+  tertaut = true,
+  userEmail,
+}: PasienNavProps) {
+  const pathname = usePathname();
+
+  // Bila belum tertaut, menu Janji dan Riwayat disembunyikan
+  const items = tertaut
+    ? semuaNavItems
+    : semuaNavItems.filter((i) => i.href === "/pasien" || i.href === "/pasien/profil");
+
+  const isItemActive = (item: PasienNavItem) => {
+    if (item.exact) return pathname === item.href;
+    return pathname.startsWith(item.href);
+  };
+
+  if (mode === "mobile-top") {
+    return (
+      <header className="lg:hidden sticky top-0 z-30 bg-card border-b border-line px-4 py-3 flex items-center justify-between">
+        <Link
+          href="/pasien"
+          className="text-base font-semibold text-teal-800 tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
+        >
+          PMB Ruswati
+        </Link>
+        {userEmail && (
+          <span className="text-xs text-ink-2 truncate max-w-[180px]">
+            {userEmail}
+          </span>
+        )}
+      </header>
+    );
+  }
+
+  if (mode === "mobile-bottom") {
+    if (isPasienFormPath(pathname)) {
+      return null;
+    }
+
+    return (
+      <nav
+        aria-label="Navigasi bawah portal pasien"
+        className="fixed bottom-0 inset-x-0 z-40 h-16 bg-card border-t border-line flex items-stretch justify-around px-1 lg:hidden"
+      >
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = isItemActive(item);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex-1 flex flex-col items-center justify-center min-h-12 py-1 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm ${
+                active
+                  ? "text-teal-700 font-semibold"
+                  : "text-ink-2 hover:text-ink font-medium"
+              }`}
+            >
+              <Icon size={20} aria-hidden />
+              <span className="text-[11px] leading-tight mt-1">
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  // Desktop horizontal navbar (>= 1024px)
+  return (
+    <header className="hidden lg:block sticky top-0 z-30 bg-card border-b border-line">
+      <div className="max-w-[720px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <Link
+          href="/pasien"
+          className="text-lg font-bold text-teal-800 tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
+        >
+          PMB Ruswati
+        </Link>
+
+        <nav aria-label="Navigasi utama portal pasien" className="flex items-center gap-1">
+          {items.map((item) => {
+            const Icon = item.icon;
+            const active = isItemActive(item);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm rounded-md transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${
+                  active
+                    ? "bg-teal-50 text-teal-700 font-semibold"
+                    : "text-ink-2 hover:text-ink hover:bg-sunken font-medium"
+                }`}
+              >
+                <Icon size={16} aria-hidden />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {userEmail && (
+          <div className="shrink-0 text-xs text-ink-2 truncate max-w-[160px]">
+            {userEmail}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
