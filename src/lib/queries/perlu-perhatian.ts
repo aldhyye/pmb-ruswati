@@ -61,7 +61,7 @@ export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> 
         ? prisma.profile.count({
             where: {
               role: "PASIEN",
-              patient: null,
+              patients: { none: {} },
             },
           })
         : Promise.resolve(0),

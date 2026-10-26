@@ -30,7 +30,7 @@ export async function hitungAkunBelumTertaut(): Promise<number> {
   return prisma.profile.count({
     where: {
       role: "PASIEN",
-      patient: null,
+      patients: { none: {} },
     },
   });
 }
@@ -49,7 +49,7 @@ export async function getAkunBelumTertaut(options?: {
 
   const where = {
     role: "PASIEN" as const,
-    patient: null,
+    patients: { none: {} },
   };
 
   const [total, items] = await Promise.all([
@@ -91,7 +91,7 @@ export async function cariAkunBelumTertaut(
   return prisma.profile.findMany({
     where: {
       role: "PASIEN",
-      patient: null,
+      patients: { none: {} },
       email: {
         contains: q,
         mode: "insensitive",
@@ -150,8 +150,8 @@ export async function cariPasienBelumTertaut(
  * Menautkan akun pengguna (Profile) ke data pasien (Patient) dalam satu transaksi database.
  * Memastikan:
  * - Profile berstatus PASIEN
- * - Profile belum tertaut ke pasien lain
- * - Patient belum memiliki akun tertaut
+ * - Patient belum memiliki akun tertaut (userId null)
+ * (Satu akun BOLEH ditautkan ke beberapa pasien/keluarga).
  */
 export async function tautkanAkunKePasien(
   patientId: string,
@@ -162,7 +162,7 @@ export async function tautkanAkunKePasien(
       // 1. Verifikasi profil
       const profile = await tx.profile.findUnique({
         where: { id: profileId },
-        include: { patient: { select: { id: true } } },
+        select: { id: true, role: true },
       });
 
       if (!profile) {
@@ -171,10 +171,6 @@ export async function tautkanAkunKePasien(
 
       if (profile.role !== "PASIEN") {
         throw new Error("Hanya akun dengan peran Pasien yang dapat ditautkan.");
-      }
-
-      if (profile.patient) {
-        throw new Error("Akun ini sudah ditautkan ke pasien lain.");
       }
 
       // 2. Verifikasi pasien

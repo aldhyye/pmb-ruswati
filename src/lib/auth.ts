@@ -104,7 +104,7 @@ export async function requirePasienTertaut(): Promise<{
   patient: Patient;
 }> {
   const { user, profile } = await requirePasien();
-  const patient = await prisma.patient.findUnique({
+  const patient = await prisma.patient.findFirst({
     where: { userId: user.id },
   });
 

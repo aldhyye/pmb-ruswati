@@ -26,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     patient: {
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
     },
   },
 }));
@@ -101,11 +102,11 @@ describe("auth-pasien - Helper Akses Portal Pasien", () => {
       };
       mockGetUser.mockResolvedValue({ data: { user: mockUser }, error: null });
       vi.mocked(prisma.profile.findUnique).mockResolvedValue(mockProfile as never);
-      vi.mocked(prisma.patient.findUnique).mockResolvedValue(null);
+      vi.mocked(prisma.patient.findFirst).mockResolvedValue(null);
 
       await expect(requirePasienTertaut()).rejects.toThrow("NEXT_REDIRECT: /pasien");
       expect(mockRedirect).toHaveBeenCalledWith("/pasien");
-      expect(prisma.patient.findUnique).toHaveBeenCalledWith({
+      expect(prisma.patient.findFirst).toHaveBeenCalledWith({
         where: { userId: "pasien-unlinked" },
       });
     });
@@ -120,7 +121,7 @@ describe("auth-pasien - Helper Akses Portal Pasien", () => {
       };
       mockGetUser.mockResolvedValue({ data: { user: mockUser }, error: null });
       vi.mocked(prisma.profile.findUnique).mockResolvedValue(mockProfile as never);
-      vi.mocked(prisma.patient.findUnique).mockResolvedValue({
+      vi.mocked(prisma.patient.findFirst).mockResolvedValue({
         id: "pat-nonaktif",
         userId: "pasien-nonaktif",
         nama: "Ibu Siti",
@@ -147,7 +148,7 @@ describe("auth-pasien - Helper Akses Portal Pasien", () => {
       };
       mockGetUser.mockResolvedValue({ data: { user: mockUser }, error: null });
       vi.mocked(prisma.profile.findUnique).mockResolvedValue(mockProfile as never);
-      vi.mocked(prisma.patient.findUnique).mockResolvedValue(mockPatient as never);
+      vi.mocked(prisma.patient.findFirst).mockResolvedValue(mockPatient as never);
 
       const result = await requirePasienTertaut();
       expect(result.user).toEqual(mockUser);

@@ -19,7 +19,7 @@ export default async function PasienPage({ searchParams }: PasienPageProps) {
   const { user } = await requirePasien();
   const params = await searchParams;
 
-  const patient = await prisma.patient.findUnique({
+  const patient = await prisma.patient.findFirst({
     where: { userId: user.id },
   });
 

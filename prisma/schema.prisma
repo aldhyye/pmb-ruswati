@@ -106,11 +106,11 @@ model PregnancyHistory {
 // ---------- Akun ----------
 // id sama dengan id pengguna di Supabase Auth
 model Profile {
-  id        String   @id @db.Uuid
-  email     String   @unique
-  role      Role     @default(PASIEN)
-  createdAt DateTime @default(now())
-  patient   Patient?
+  id        String    @id @db.Uuid
+  email     String    @unique
+  role      Role      @default(PASIEN)
+  createdAt DateTime  @default(now())
+  patients  Patient[]
 
   @@map("profiles")
 }
@@ -119,7 +119,7 @@ model Profile {
 // Pasien boleh tanpa akun (userId kosong), akun ditautkan belakangan
 model Patient {
   id               String             @id @default(uuid()) @db.Uuid
-  rmSeq            Int                @unique @default(autoincrement()) // tampil sebagai nomor RM, mis. RM-000123
+  rmSeq            Int                @unique @default(autoincrement()) // tampil sebagai nomor RM, mis. 00-00-01
   nama             String
   tanggalLahir     DateTime           @db.Date
   jenisKelamin     JenisKelamin
@@ -128,7 +128,7 @@ model Patient {
   namaOrangTua     String?
   pregnancyHistory PregnancyHistory[]
   aktif            Boolean            @default(true) // nonaktifkan, jangan hapus
-  userId           String?            @unique @db.Uuid
+  userId           String?            @db.Uuid
   profile          Profile?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   appointments     Appointment[]
   records          MedicalRecord[]
@@ -136,19 +136,21 @@ model Patient {
   updatedAt        DateTime           @updatedAt
 
   @@index([nama])
+  @@index([userId])
   @@map("patients")
 }
 
 // ---------- Booking ----------
 model Appointment {
-  id          String        @id @default(uuid()) @db.Uuid
-  patientId   String        @db.Uuid
-  patient     Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
-  tanggal     DateTime      @db.Date
+  id          String          @id @default(uuid()) @db.Uuid
+  patientId   String          @db.Uuid
+  patient     Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  tanggal     DateTime        @db.Date
   keluhan     String?
-  status      StatusBooking @default(MENUNGGU)
+  status      StatusBooking   @default(MENUNGGU)
   alasanTolak String?
-  createdAt   DateTime      @default(now())
+  createdAt   DateTime        @default(now())
+  jenis       JenisKunjungan?
 
   @@index([tanggal, status])
   @@index([patientId])
@@ -156,10 +158,12 @@ model Appointment {
 }
 
 model ClinicSetting {
-  id              Int    @id @default(1)
-  kuotaHarian     Int    @default(10)
-  hariBuka        String @default("1,2,3,4,5,6")
-  maksHariBooking Int    @default(14)
+  id              Int     @id @default(1)
+  kuotaHarian     Int     @default(10)
+  hariBuka        String  @default("1,2,3,4,5,6")
+  maksHariBooking Int     @default(14)
+  noWhatsapp      String?
+  alamatPraktik   String?
 
   @@map("clinic_settings")
 }

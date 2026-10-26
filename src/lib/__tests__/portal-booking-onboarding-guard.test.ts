@@ -63,15 +63,15 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
 
   describe("Formulir 'Saya Pasien Baru'", () => {
     it("menolak dan mengembalikan pesan netral jika ada duplikat nama dan tanggal lahir", async () => {
-      // Tidak punya pasien sebelumnya
-      mockTx.patient.findUnique.mockResolvedValue(null);
-
-      // Ditemukan data pasien serupa di database
-      mockTx.patient.findFirst.mockResolvedValue({
-        id: "existing-patient-id",
-        nama: "Siti Rahma",
-        tanggalLahir: new Date("1995-05-10"),
-      });
+      // Panggilan 1 (cek akun sudah punya pasien): null
+      // Panggilan 2 (cek duplikat nama + tgl lahir): ada duplikat
+      mockTx.patient.findFirst
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          id: "existing-patient-id",
+          nama: "Siti Rahma",
+          tanggalLahir: new Date("1995-05-10"),
+        });
 
       const formData = new FormData();
       formData.append("nama", "siti rahma"); // case-insensitive
@@ -90,7 +90,7 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
     });
 
     it("menolak pembuatan jika akun sudah terhubung dengan data pasien", async () => {
-      mockTx.patient.findUnique.mockResolvedValue({
+      mockTx.patient.findFirst.mockResolvedValue({
         id: "pat-already-created",
         userId: "user-123",
       });

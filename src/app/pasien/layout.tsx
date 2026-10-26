@@ -24,7 +24,7 @@ export default async function PasienLayout({
 }) {
   const { user } = await requirePasien();
 
-  const patient = await prisma.patient.findUnique({
+  const patient = await prisma.patient.findFirst({
     where: { userId: user.id },
     select: { id: true, aktif: true },
   });

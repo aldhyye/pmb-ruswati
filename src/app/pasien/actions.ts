@@ -48,7 +48,7 @@ export async function buatPasienBaruAction(
   try {
     await prisma.$transaction(async (tx) => {
       // 1. Satu akun hanya boleh membuat satu data pasien
-      const existingPatient = await tx.patient.findUnique({
+      const existingPatient = await tx.patient.findFirst({
         where: { userId: user.id },
         select: { id: true },
       });

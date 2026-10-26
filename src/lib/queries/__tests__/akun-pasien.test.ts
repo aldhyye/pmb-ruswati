@@ -54,19 +54,29 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
       expect(mockTx.patient.update).not.toHaveBeenCalled();
     });
 
-    it("menolak jika akun sudah tertaut ke pasien lain (tautan ganda akun)", async () => {
+    it("mengizinkan akun ditautkan ke pasien kedua (anggota keluarga)", async () => {
       mockTx.profile.findUnique.mockResolvedValue({
         id: "prof-1",
-        email: "pasien@pmb.local",
+        email: "ibu@pmb.local",
         role: "PASIEN",
-        patient: { id: "pat-other" },
       });
 
-      await expect(
-        tautkanAkunKePasien("pat-1", "prof-1"),
-      ).rejects.toThrow("Akun ini sudah ditautkan ke pasien lain");
+      mockTx.patient.findUnique.mockResolvedValue({
+        id: "pat-anak",
+        userId: null,
+      });
 
-      expect(mockTx.patient.update).not.toHaveBeenCalled();
+      mockTx.patient.update.mockResolvedValue({
+        id: "pat-anak",
+        userId: "prof-1",
+      });
+
+      const res = await tautkanAkunKePasien("pat-anak", "prof-1");
+      expect(res.success).toBe(true);
+      expect(mockTx.patient.update).toHaveBeenCalledWith({
+        where: { id: "pat-anak" },
+        data: { userId: "prof-1" },
+      });
     });
 
     it("menolak jika pasien target sudah tertaut ke akun lain (tautan ganda pasien)", async () => {
@@ -74,7 +84,6 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
         id: "prof-1",
         email: "pasien@pmb.local",
         role: "PASIEN",
-        patient: null,
       });
 
       mockTx.patient.findUnique.mockResolvedValue({
@@ -94,7 +103,6 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
         id: "prof-1",
         email: "pasien@pmb.local",
         role: "PASIEN",
-        patient: null,
       });
 
       mockTx.patient.findUnique.mockResolvedValue({
@@ -123,7 +131,7 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
       expect(prisma.profile.findMany).not.toHaveBeenCalled();
     });
 
-    it("mencari akun PASIEN yang patient: null dan email sesuai", async () => {
+    it("mencari akun PASIEN yang patients: { none: {} } dan email sesuai", async () => {
       vi.mocked(prisma.profile.findMany).mockResolvedValue([
         {
           id: "prof-1",
@@ -139,7 +147,7 @@ describe("akun-pasien - Kueri Penautan Akun Pasien", () => {
         expect.objectContaining({
           where: {
             role: "PASIEN",
-            patient: null,
+            patients: { none: {} },
             email: {
               contains: "siti",
               mode: "insensitive",
