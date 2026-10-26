@@ -125,25 +125,14 @@ export function FormTambahAnggota({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <FormField
-            id="nik"
-            name="nik"
-            label="NIK (Opsional)"
-            placeholder="16 digit angka"
-            maxLength={16}
-            error={state.fieldErrors?.nik?.[0]}
-          />
-
-          <FormField
-            id="telepon"
-            name="telepon"
-            type="tel"
-            label="Nomor Telepon/HP (Opsional)"
-            placeholder="Contoh: 081234567890"
-            error={state.fieldErrors?.telepon?.[0]}
-          />
-        </div>
+        <FormField
+          id="telepon"
+          name="telepon"
+          type="tel"
+          label="Nomor Telepon/HP (Opsional)"
+          placeholder="Contoh: 081234567890"
+          error={state.fieldErrors?.telepon?.[0]}
+        />
 
         {isBalita && (
           <FormField

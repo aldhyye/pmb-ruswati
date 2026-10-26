@@ -27,7 +27,6 @@ export async function tambahAnggotaKeluargaAction(
 
   const rawData: Record<string, unknown> = {
     nama: formData.get("nama"),
-    nik: formData.get("nik") || undefined,
     tanggalLahir: formData.get("tanggalLahir"),
     jenisKelamin: formData.get("jenisKelamin"),
     alamat: formData.get("alamat"),
@@ -44,7 +43,7 @@ export async function tambahAnggotaKeluargaAction(
     };
   }
 
-  const { nama, nik, tanggalLahir, jenisKelamin, alamat, telepon, namaOrangTua } =
+  const { nama, tanggalLahir, jenisKelamin, alamat, telepon, namaOrangTua } =
     parsed.data;
   const birthDate = parsePureUtcDate(tanggalLahir);
 
@@ -79,7 +78,6 @@ export async function tambahAnggotaKeluargaAction(
         data: {
           userId: user.id,
           nama: nama.trim(),
-          nik: nik?.trim() || null,
           tanggalLahir: birthDate,
           jenisKelamin,
           alamat: alamat.trim(),

@@ -5,14 +5,13 @@ import { Users, UserPlus, CheckCircle2, UserCheck, Shield } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { formatTanggal } from "@/lib/format";
-import { hitungUsia } from "@/lib/usia";
+import { hitungUsia, formatUsia } from "@/lib/usia";
 import { gantiPasienAktifAction } from "@/app/pasien/actions";
 import { FormTambahAnggota } from "./form-tambah-anggota";
 
 export interface AnggotaKeluargaItem {
   id: string;
   nama: string;
-  nik: string | null;
   tanggalLahir: Date;
   jenisKelamin: string;
   alamat: string;
@@ -119,8 +118,7 @@ export function DaftarKeluargaView({
                   </div>
 
                   <p className="text-xs text-ink-2">
-                    Lahir: {formatTanggal(pat.tanggalLahir)} ({usia.teks})
-                    {pat.nik ? ` · NIK: ${pat.nik}` : ""}
+                    Lahir: {formatTanggal(pat.tanggalLahir)} ({formatUsia(usia)})
                   </p>
                   {pat.namaOrangTua && (
                     <p className="text-xs text-ink-2">
