@@ -131,6 +131,14 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
   });
 
   describe("Booking Janji Temu dari Portal", () => {
+    beforeEach(() => {
+      mockTx.patient.findUnique.mockResolvedValue({
+        id: "patient-1",
+        jenisKelamin: "PEREMPUAN",
+        tanggalLahir: new Date("1995-05-15"),
+      });
+    });
+
     it("menolak booking jika pasien sudah memiliki janji temu aktif pada tanggal yang sama", async () => {
       mockTx.clinicSetting.findFirst.mockResolvedValue({
         kuotaHarian: 10,
@@ -148,7 +156,7 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
       });
 
       await expect(
-        buatBooking("patient-1", "2026-10-30"),
+        buatBooking("patient-1", "UMUM", "2026-10-30"),
       ).rejects.toThrow("Pasien sudah memiliki janji temu aktif pada tanggal ini.");
     });
 
@@ -164,13 +172,13 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
       mockTx.appointment.findFirst.mockResolvedValue(null);
 
       await expect(
-        buatBooking("patient-1", "2026-10-30"),
+        buatBooking("patient-1", "UMUM", "2026-10-30"),
       ).rejects.toThrow(
         "Pasien sudah memiliki batas maksimal 3 janji temu aktif mendatang.",
       );
     });
 
-    it("berhasil membuat janji temu baru dengan status MENUNGGU", async () => {
+    it("berhasil membuat janji temu baru dengan status MENUNGGU dan jenis", async () => {
       mockTx.clinicSetting.findFirst.mockResolvedValue({
         kuotaHarian: 10,
         hariBuka: "1,2,3,4,5,6",
@@ -184,17 +192,19 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
       mockTx.appointment.create.mockResolvedValue({
         id: "appt-new",
         patientId: "patient-1",
+        jenis: "UMUM",
         tanggal: new Date("2026-10-30"),
         status: "MENUNGGU",
       });
 
-      const res = await buatBooking("patient-1", "2026-10-30", "Periksa tensi");
+      const res = await buatBooking("patient-1", "UMUM", "2026-10-30", "Periksa tensi");
 
       expect(res.status).toBe("MENUNGGU");
       expect(mockTx.appointment.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             patientId: "patient-1",
+            jenis: "UMUM",
             status: "MENUNGGU",
             keluhan: "Periksa tensi",
           }),

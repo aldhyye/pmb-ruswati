@@ -8,11 +8,19 @@ import { parsePureUtcDate } from "@/lib/pregnancy";
 import { buatJanjiPasienAction, type BookingActionState } from "../actions";
 import type { KetersediaanTanggalResult } from "@/lib/queries/booking";
 
+const JENIS_LAYANAN = [
+  { id: "ANC", nama: "Kehamilan (ANC)", deskripsi: "Pemeriksaan ibu hamil" },
+  { id: "IMUNISASI", nama: "Imunisasi Anak", deskripsi: "Vaksinasi bayi & balita (≤ 18 bln)" },
+  { id: "KB", nama: "Keluarga Berencana (KB)", deskripsi: "Pelayanan kontrasepsi" },
+  { id: "UMUM", nama: "Pemeriksaan Umum", deskripsi: "Keluhan kesehatan umum" },
+] as const;
+
 interface FormBuatJanjiProps {
   ketersediaan: KetersediaanTanggalResult[];
 }
 
 export function FormBuatJanji({ ketersediaan }: FormBuatJanjiProps) {
+  const [selectedJenis, setSelectedJenis] = useState<string>("UMUM");
   const [selectedTanggal, setSelectedTanggal] = useState<string>("");
   const [keluhan, setKeluhan] = useState<string>("");
   const [state, formAction, isPending] = useActionState<BookingActionState, FormData>(
@@ -62,6 +70,7 @@ export function FormBuatJanji({ ketersediaan }: FormBuatJanjiProps) {
           type="button"
           variant="secondary"
           onClick={() => {
+            setSelectedJenis("UMUM");
             setSelectedTanggal("");
             setKeluhan("");
             window.location.reload();
@@ -81,7 +90,7 @@ export function FormBuatJanji({ ketersediaan }: FormBuatJanjiProps) {
           Buat Janji Kunjungan
         </h2>
         <p className="text-xs text-ink-2 mt-1">
-          Pilih tanggal kedatangan yang tersedia mulai besok.
+          Pilih jenis pelayanan dan tanggal kedatangan yang tersedia mulai besok.
         </p>
       </div>
 
@@ -100,7 +109,35 @@ export function FormBuatJanji({ ketersediaan }: FormBuatJanjiProps) {
       )}
 
       <form action={formAction} className="space-y-5">
+        <input type="hidden" name="jenis" value={selectedJenis} />
         <input type="hidden" name="tanggal" value={selectedTanggal} />
+
+        {/* Pilihan Jenis Pelayanan */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-ink block">
+            Pilih Jenis Pelayanan
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {JENIS_LAYANAN.map((item) => {
+              const isSelected = selectedJenis === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedJenis(item.id)}
+                  className={`p-3 rounded-lg border text-left transition-all min-h-12 flex flex-col justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                    isSelected
+                      ? "bg-teal-50 border-teal-700 ring-2 ring-teal-700 text-teal-800"
+                      : "bg-white border-line text-ink hover:border-teal-700/60"
+                  }`}
+                >
+                  <span className="text-xs font-semibold">{item.nama}</span>
+                  <span className="text-[11px] text-ink-2 mt-0.5">{item.deskripsi}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Kapsul Tanggal */}
         <div className="space-y-2">
@@ -177,7 +214,7 @@ export function FormBuatJanji({ ketersediaan }: FormBuatJanjiProps) {
         <Button
           type="submit"
           variant="primary"
-          disabled={!selectedTanggal || isPending}
+          disabled={!selectedTanggal || !selectedJenis || isPending}
           className="w-full"
         >
           {isPending ? "Mengirim Permintaan..." : "Kirim Permintaan"}

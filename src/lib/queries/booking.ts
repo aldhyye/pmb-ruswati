@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type JenisKunjungan } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   parsePureUtcDate,
@@ -11,7 +11,7 @@ import {
   type StatusBooking,
   type PeranUser,
 } from "@/lib/booking/aturan";
-import { getClinicSetting } from "@/lib/queries/pengaturan";
+import { bolehAnc, bolehImunisasi, bolehKb } from "@/lib/kelayakan";
 import type {
   BookingInput,
   KetersediaanTanggalResult,
@@ -24,6 +24,7 @@ export type { BookingInput, KetersediaanTanggalResult };
  */
 export async function buatBooking(
   patientId: string,
+  jenis: JenisKunjungan,
   tanggal: string | Date,
   keluhan?: string | null,
 ) {
@@ -36,6 +37,34 @@ export async function buatBooking(
   }
 
   return await prisma.$transaction(async (tx) => {
+    // 0. Ambil data pasien dan validasi kelayakan jenis kunjungan pada hari booking
+    const patient = await tx.patient.findUnique({
+      where: { id: patientId },
+      select: { id: true, jenisKelamin: true, tanggalLahir: true },
+    });
+
+    if (!patient) {
+      throw new Error("Data pasien tidak ditemukan.");
+    }
+
+    if (jenis === "ANC") {
+      if (!bolehAnc(patient, ymd)) {
+        throw new Error("Pasien tidak memenuhi kriteria untuk pelayanan ANC.");
+      }
+    } else if (jenis === "KB") {
+      if (!bolehKb(patient, ymd)) {
+        throw new Error("Pasien tidak memenuhi kriteria untuk pelayanan KB.");
+      }
+    } else if (jenis === "IMUNISASI") {
+      if (!bolehImunisasi(patient, ymd)) {
+        throw new Error("Pasien tidak memenuhi kriteria untuk pelayanan Imunisasi.");
+      }
+    } else if (jenis === "UMUM") {
+      // UMUM berlaku untuk semua pasien
+    } else {
+      throw new Error("Jenis kunjungan tidak valid.");
+    }
+
     // 1. Kunci advisory terparameter untuk mencegah race condition kuota pada tanggal yang sama
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(${dateInt});`);
 
@@ -108,6 +137,7 @@ export async function buatBooking(
     return await tx.appointment.create({
       data: {
         patientId,
+        jenis,
         tanggal: dTanggal,
         keluhan: keluhan?.trim() || null,
         status: "MENUNGGU",
@@ -179,71 +209,4 @@ export async function ubahStatusBooking(
   });
 }
 
-/**
- * Memeriksa ketersediaan kuota dan status operasional untuk beberapa tanggal sekaligus
- * dengan satu kueri agregat.
- */
-export async function ketersediaanTanggal(
-  daftarTanggal: string[],
-): Promise<KetersediaanTanggalResult[]> {
-  if (daftarTanggal.length === 0) return [];
-
-  const setting = await getClinicSetting();
-  const dateObjs = daftarTanggal.map((t) => parsePureUtcDate(t));
-  const todayJakarta = getTodayJakartaYmd();
-
-  const [closures, counts] = await Promise.all([
-    prisma.clinicClosure.findMany({
-      where: {
-        tanggal: { in: dateObjs },
-      },
-    }),
-    prisma.appointment.groupBy({
-      by: ["tanggal"],
-      where: {
-        tanggal: { in: dateObjs },
-        status: { in: ["MENUNGGU", "DIKONFIRMASI"] },
-      },
-      _count: {
-        id: true,
-      },
-    }),
-  ]);
-
-  const closureMap = new Map<string, string | null>();
-  closures.forEach((c) => {
-    closureMap.set(formatUtcToYmd(new Date(c.tanggal)), c.alasan);
-  });
-
-  const countMap = new Map<string, number>();
-  counts.forEach((c) => {
-    countMap.set(formatUtcToYmd(new Date(c.tanggal)), c._count.id);
-  });
-
-  return daftarTanggal.map((tglStr) => {
-    const dTarget = parsePureUtcDate(tglStr);
-    const ymd = formatUtcToYmd(dTarget);
-    const terisi = countMap.get(ymd) || 0;
-    const isTutup = closureMap.has(ymd);
-    const sisa = Math.max(0, setting.kuotaHarian - terisi);
-
-    const cek = bisaBooking({
-      tanggal: dTarget,
-      hariIni: todayJakarta,
-      hariBuka: setting.hariBuka,
-      maksHari: setting.maksHariBooking,
-      tutup: isTutup,
-      terisi,
-      kuota: setting.kuotaHarian,
-    });
-
-    return {
-      tanggal: ymd,
-      buka: cek.ok,
-      sisa,
-      kuota: setting.kuotaHarian,
-      terisi,
-      alasanTutup: cek.ok ? undefined : cek.pesan,
-    };
-  });
-}
+export { ketersediaanTanggal } from "./booking-ketersediaan";

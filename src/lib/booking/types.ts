@@ -1,5 +1,8 @@
+import type { JenisKunjungan } from "@/generated/prisma/client";
+
 export interface BookingInput {
   patientId: string;
+  jenis: JenisKunjungan;
   tanggal: string | Date;
   keluhan?: string | null;
 }

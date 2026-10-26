@@ -5,6 +5,9 @@ import type { Appointment } from "@/generated/prisma/client";
 
 const mockTx = {
   $executeRaw: vi.fn().mockResolvedValue(1),
+  patient: {
+    findUnique: vi.fn(),
+  },
   clinicSetting: {
     findFirst: vi.fn(),
   },
@@ -38,6 +41,11 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTx.patient.findUnique.mockResolvedValue({
+      id: "pat-1",
+      jenisKelamin: "PEREMPUAN",
+      tanggalLahir: new Date("1995-05-15"), // Usia dewasa
+    });
     mockTx.clinicSetting.findFirst.mockResolvedValue({
       id: 1,
       kuotaHarian: 10,
@@ -50,13 +58,14 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
     mockTx.appointment.create.mockResolvedValue({
       id: "appt-1",
       patientId: "pat-1",
+      jenis: "UMUM",
       status: "MENUNGGU",
       tanggal: parsePureUtcDate(targetDateStr),
     });
   });
 
   it("memanggil kunci advisory pg_advisory_xact_lock pada tanggal yang dipilih", async () => {
-    await buatBooking("pat-1", targetDateStr, "Pemeriksaan umum");
+    await buatBooking("pat-1", "UMUM", targetDateStr, "Pemeriksaan umum");
 
     expect(mockTx.$executeRaw).toHaveBeenCalled();
     const rawCall = mockTx.$executeRaw.mock.calls[0][0];
@@ -72,7 +81,7 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
     });
 
     await expect(
-      buatBooking("pat-1", targetDateStr, "Pusing"),
+      buatBooking("pat-1", "UMUM", targetDateStr, "Pusing"),
     ).rejects.toThrow("sudah penuh");
 
     expect(mockTx.appointment.create).not.toHaveBeenCalled();
@@ -86,7 +95,7 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
     });
 
     await expect(
-      buatBooking("pat-1", targetDateStr),
+      buatBooking("pat-1", "UMUM", targetDateStr),
     ).rejects.toThrow("Pasien sudah memiliki janji temu aktif pada tanggal ini");
 
     expect(mockTx.appointment.create).not.toHaveBeenCalled();
@@ -99,16 +108,69 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
     });
 
     await expect(
-      buatBooking("pat-1", targetDateStr),
+      buatBooking("pat-1", "UMUM", targetDateStr),
     ).rejects.toThrow("maksimal 3 janji temu aktif mendatang");
 
     expect(mockTx.appointment.create).not.toHaveBeenCalled();
   });
 
-  it("berhasil membuat janji temu baru jika semua syarat terpenuhi", async () => {
-    const res = await buatBooking("pat-1", targetDateStr, "Pemeriksaan rutin");
+  it("memvalidasi kelayakan jenis ANC dan menolak jika tidak layak", async () => {
+    // Pasien laki-laki tidak boleh ANC
+    mockTx.patient.findUnique.mockResolvedValue({
+      id: "pat-1",
+      jenisKelamin: "LAKI_LAKI",
+      tanggalLahir: new Date("1995-05-15"),
+    });
+
+    await expect(
+      buatBooking("pat-1", "ANC", targetDateStr),
+    ).rejects.toThrow("Pasien tidak memenuhi kriteria untuk pelayanan ANC.");
+
+    expect(mockTx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it("memvalidasi kelayakan jenis KB dan menolak jika tidak layak", async () => {
+    // Pasien laki-laki tidak boleh KB
+    mockTx.patient.findUnique.mockResolvedValue({
+      id: "pat-1",
+      jenisKelamin: "LAKI_LAKI",
+      tanggalLahir: new Date("1995-05-15"),
+    });
+
+    await expect(
+      buatBooking("pat-1", "KB", targetDateStr),
+    ).rejects.toThrow("Pasien tidak memenuhi kriteria untuk pelayanan KB.");
+
+    expect(mockTx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it("memvalidasi kelayakan jenis IMUNISASI dan menolak jika usia melebihi 18 bulan", async () => {
+    // Pasien usia 5 tahun tidak boleh imunisasi rutin
+    mockTx.patient.findUnique.mockResolvedValue({
+      id: "pat-1",
+      jenisKelamin: "PEREMPUAN",
+      tanggalLahir: new Date("2020-01-01"),
+    });
+
+    await expect(
+      buatBooking("pat-1", "IMUNISASI", targetDateStr),
+    ).rejects.toThrow("Pasien tidak memenuhi kriteria untuk pelayanan Imunisasi.");
+
+    expect(mockTx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it("berhasil membuat janji temu baru jika semua syarat dan kelayakan terpenuhi", async () => {
+    const res = await buatBooking("pat-1", "ANC", targetDateStr, "Pemeriksaan rutin");
     expect(res).toBeDefined();
-    expect(mockTx.appointment.create).toHaveBeenCalled();
+    expect(mockTx.appointment.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          patientId: "pat-1",
+          jenis: "ANC",
+          status: "MENUNGGU",
+        }),
+      }),
+    );
   });
 });
 
