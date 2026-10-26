@@ -48,6 +48,7 @@ Bahasa antarmuka: Bahasa Indonesia, kalimat pendek, istilah medis disertai penje
 - Next.js 16: file proteksi rute bernama src/proxy.ts (bukan middleware.ts). Verifikasi di dokumentasi resmi, jangan menebak.
 - Pesan commit bahasa Indonesia: "feat: ...", "fix: ...". Satu commit per tugas kecil.
 - Sebelum menyatakan selesai: jalankan `npm run lint` dan `npm run build`, lalu laporkan hasilnya.
+- Satu implementasi per fitur; perbaikan versi baru menghapus versi lama dalam commit yang sama.
 - Kalau tidak yakin soal API versi baru, baca dokumentasi di node_modules atau situs resmi, jangan mengarang.
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -136,6 +137,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 1. **patientId hanya dari user.id**: Prisma melewati RLS; kueri portal WAJIB memfilter data menurut pasien yang tertaut pada akun login. `patientId` TIDAK PERNAH diterima dari klien, URL, atau FormData; ia selalu diturunkan dari `user.id` lewat `requirePasienTertaut()`.
 2. **Pencegahan IDOR (404 untuk data pihak lain)**: Permintaan data milik pasien lain (riwayat kunjungan, janji temu) yang diminta lewat id di URL atau input klien WAJIB menghasilkan `notFound()` (404), bukan 403 atau pesan galat berbeda.
 3. **Catatan internal bidan tidak tampil**: Kolom `catatan` internal bidan pada `MedicalRecord` DILARANG disertakan dalam kueri (`select`) maupun tampilan portal pasien. Portal hanya menyajikan ringkasan ramah awam.
-4. **Satu akun satu data pasien**: Satu akun pengguna hanya boleh terhubung dengan maksimal satu data pasien.
+4. **Akun keluarga**: Satu akun pengguna dapat terhubung dengan beberapa anggota keluarga (maksimal 6 pasien), dengan pemilihan pasien aktif berbasis cookie yang divalidasi.
 5. **Penautan dan pembuatan data pasien baru**: Penautan akun portal pengguna ke rekam medis yang sudah ada HANYA boleh dilakukan oleh BIDAN. Pendaftaran mandiri melalui formulir "Saya pasien baru" membuat data pasien baru dan memeriksa duplikat (aktif maupun nonaktif) berbasis nama (tanpa membedakan huruf besar-kecil) dan tanggal lahir. Jika ditemukan data serupa, sistem mengembalikan pesan netral "Data serupa sudah ada. Hubungi bidan untuk menautkan akun Anda." tanpa membuat data baru dan tanpa membocorkan identitas pihak lain.
+6. **Kartu berobat tidak ada di portal**: Kartu berobat tidak ada di portal.
 
