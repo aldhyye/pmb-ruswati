@@ -147,8 +147,12 @@ export function DetailRiwayatView({ record }: DetailRiwayatViewProps) {
               value={
                 kb.statusAkseptor === "BARU"
                   ? "Akseptor Baru"
-                  : kb.statusAkseptor === "LAMA"
-                  ? "Akseptor Lama"
+                  : kb.statusAkseptor === "ULANG"
+                  ? "Kunjungan Ulang"
+                  : kb.statusAkseptor === "GANTI_CARA"
+                  ? "Ganti Cara"
+                  : kb.statusAkseptor === "CABUT"
+                  ? "Cabut / Lepas"
                   : "-"
               }
             />

@@ -62,7 +62,6 @@ export function RiwayatFilterBar({
       <FilterPeriodePopover
         currentDari={currentDari}
         currentSampai={currentSampai}
-        defaultPreset="semua"
         onApply={handleApplyPeriode}
       />
     </div>

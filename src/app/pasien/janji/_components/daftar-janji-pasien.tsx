@@ -193,7 +193,8 @@ export function DaftarJanjiPasien({
             </Button>
             <Button
               type="submit"
-              variant="danger"
+              variant="secondary"
+              className="text-danger border-danger/40 hover:bg-danger-bg"
               disabled={isPending}
             >
               {isPending ? "Membatalkan..." : "Ya, Batalkan Janji"}
