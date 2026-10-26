@@ -19,36 +19,36 @@ function createPrismaClient(): PrismaClient {
   return new PrismaClient({ adapter });
 }
 
+const SCHEMA_VERSION = "2026-10-26-v2-appointment-jenis";
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  prismaSchemaVersion: string | undefined;
 };
 
 function getPrismaClient(): PrismaClient {
   const cached = globalForPrisma.prisma;
-  // Deteksi dan segarkan instance cache jika model baru belum terdaftar
-  if (
-    cached &&
-    (!("clinicClosure" in cached) ||
-      !("clinicSetting" in cached) ||
-      !(cached as unknown as { clinicClosure?: unknown }).clinicClosure ||
-      !(cached as unknown as { clinicSetting?: unknown }).clinicSetting)
-  ) {
+  const currentVersion = globalForPrisma.prismaSchemaVersion;
+
+  // Deteksi dan segarkan instance cache jika model atau field baru (seperti Appointment.jenis) belum terdaftar
+  const isStale =
+    !cached ||
+    currentVersion !== SCHEMA_VERSION ||
+    !("clinicClosure" in cached) ||
+    !("clinicSetting" in cached) ||
+    !(cached as unknown as { clinicClosure?: unknown }).clinicClosure ||
+    !(cached as unknown as { clinicSetting?: unknown }).clinicSetting;
+
+  if (isStale) {
     const fresh = createPrismaClient();
     if (process.env.NODE_ENV !== "production") {
       globalForPrisma.prisma = fresh;
+      globalForPrisma.prismaSchemaVersion = SCHEMA_VERSION;
     }
     return fresh;
   }
 
-  if (cached) {
-    return cached;
-  }
-
-  const client = createPrismaClient();
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
-  }
-  return client;
+  return cached;
 }
 
 export const prisma = new Proxy({} as PrismaClient, {
