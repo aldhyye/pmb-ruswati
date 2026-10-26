@@ -131,3 +131,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 3. **Pengaturan praktik dibaca dari ClinicSetting, bukan konstanta**: Kuota harian, hari buka operasional mingguan (`hariBuka`), dan maksimal hari booking ke depan (`maksHariBooking`) WAJIB dibaca dari tabel `ClinicSetting` di database, bukan memakai konstanta hardcoded. Penutupan tanggal operasional dikelola melalui model `ClinicClosure`.
 4. **Penautan akun hanya oleh bidan**: Penautan akun portal pengguna (`Profile` peran PASIEN) ke rekam medis (`Patient`) dan pelepasan tautan akun HANYA boleh dilakukan oleh BIDAN. Akun dengan peran BIDAN tidak boleh ditautkan ke pasien. Transaksi penautan memvalidasi status belum tertaut dan menangani galat unik lewat `petaGalatPrisma`.
 
+## Portal pasien
+
+1. **patientId hanya dari user.id**: Prisma melewati RLS; kueri portal WAJIB memfilter data menurut pasien yang tertaut pada akun login. `patientId` TIDAK PERNAH diterima dari klien, URL, atau FormData; ia selalu diturunkan dari `user.id` lewat `requirePasienTertaut()`.
+2. **Pencegahan IDOR (404 untuk data pihak lain)**: Permintaan data milik pasien lain (riwayat kunjungan, janji temu) yang diminta lewat id di URL atau input klien WAJIB menghasilkan `notFound()` (404), bukan 403 atau pesan galat berbeda.
+3. **Catatan internal bidan tidak tampil**: Kolom `catatan` internal bidan pada `MedicalRecord` DILARANG disertakan dalam kueri (`select`) maupun tampilan portal pasien. Portal hanya menyajikan ringkasan ramah awam.
+4. **Satu akun satu data pasien**: Satu akun pengguna hanya boleh terhubung dengan maksimal satu data pasien.
+5. **Penautan dan pembuatan data pasien baru**: Penautan akun portal pengguna ke rekam medis yang sudah ada HANYA boleh dilakukan oleh BIDAN. Pendaftaran mandiri melalui formulir "Saya pasien baru" membuat data pasien baru dan memeriksa duplikat (aktif maupun nonaktif) berbasis nama (tanpa membedakan huruf besar-kecil) dan tanggal lahir. Jika ditemukan data serupa, sistem mengembalikan pesan netral "Data serupa sudah ada. Hubungi bidan untuk menautkan akun Anda." tanpa membuat data baru dan tanpa membocorkan identitas pihak lain.
+
