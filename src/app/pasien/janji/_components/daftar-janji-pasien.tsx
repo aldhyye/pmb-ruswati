@@ -20,6 +20,7 @@ import type { StatusBooking } from "@/lib/booking/aturan";
 
 export interface JanjiPasienItem {
   id: string;
+  jenis?: string | null;
   tanggal: Date;
   status: StatusBooking;
   keluhan: string | null;
@@ -127,7 +128,14 @@ export function DaftarJanjiPasien({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs text-ink-2">Tanggal Rencana Kunjungan</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs text-ink-2">Tanggal Rencana Kunjungan</p>
+                      {janji.jenis && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+                          {janji.jenis}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-base font-semibold text-ink tabular-nums mt-0.5">
                       {formatTanggal(janji.tanggal)}
                     </p>

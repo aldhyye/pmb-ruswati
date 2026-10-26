@@ -53,6 +53,7 @@ export default async function JanjiPage({ searchParams }: JanjiPageProps) {
       take: UKURAN_HALAMAN,
       select: {
         id: true,
+        jenis: true,
         tanggal: true,
         status: true,
         keluhan: true,
@@ -63,6 +64,7 @@ export default async function JanjiPage({ searchParams }: JanjiPageProps) {
 
   const items: JanjiPasienItem[] = janjiList.map((j) => ({
     id: j.id,
+    jenis: j.jenis,
     tanggal: j.tanggal,
     status: j.status as StatusBooking,
     keluhan: j.keluhan,
@@ -83,7 +85,16 @@ export default async function JanjiPage({ searchParams }: JanjiPageProps) {
       </div>
 
       {/* Bagian Atas: Buat Janji */}
-      <FormBuatJanji ketersediaan={ketersediaan} />
+      <FormBuatJanji
+        patient={{
+          id: patient.id,
+          nama: patient.nama,
+          jenisKelamin: patient.jenisKelamin,
+          tanggalLahir: patient.tanggalLahir,
+        }}
+        ketersediaan={ketersediaan}
+        noWhatsapp={setting.noWhatsapp}
+      />
 
       {/* Bagian Bawah: Janji Saya */}
       <DaftarJanjiPasien

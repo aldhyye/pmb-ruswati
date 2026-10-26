@@ -6,6 +6,7 @@ import { requirePasienTertaut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { JenisKunjungan } from "@/generated/prisma/client";
 import { buatBooking, ubahStatusBooking } from "@/lib/queries/booking";
+import { bookingJanjiSchema } from "@/lib/validation/janji";
 
 export interface BookingActionState {
   success?: boolean;
@@ -23,24 +24,25 @@ export async function buatJanjiPasienAction(
 ): Promise<BookingActionState> {
   const { patient } = await requirePasienTertaut();
 
-  const jenis = formData.get("jenis") as JenisKunjungan;
-  const tanggal = formData.get("tanggal") as string;
-  const keluhan = (formData.get("keluhan") as string) || undefined;
+  const parsed = bookingJanjiSchema.safeParse({
+    jenis: formData.get("jenis"),
+    tanggal: formData.get("tanggal"),
+    keluhan: formData.get("keluhan") || undefined,
+  });
 
-  if (!jenis) {
+  if (!parsed.success) {
     return {
-      errors: ["Silakan pilih jenis pelayanan."],
-    };
-  }
-
-  if (!tanggal) {
-    return {
-      errors: ["Silakan pilih tanggal kunjungan."],
+      errors: parsed.error.issues.map((i) => i.message),
     };
   }
 
   try {
-    await buatBooking(patient.id, jenis, tanggal, keluhan);
+    await buatBooking(
+      patient.id,
+      parsed.data.jenis as JenisKunjungan,
+      parsed.data.tanggal,
+      parsed.data.keluhan,
+    );
     revalidatePath("/pasien/janji");
     revalidatePath("/pasien");
     return {
