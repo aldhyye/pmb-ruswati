@@ -4,6 +4,7 @@ import Link from "next/link";
 import { denganKembali } from "@/lib/navigasi";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import type { JanjiItem } from "@/lib/queries/jadwal";
+import { JenisBadge } from "@/components/patient/JenisBadge";
 import { StatusBookingBadge } from "./status-booking-badge";
 
 interface TabelJanjiDesktopProps {
@@ -27,15 +28,17 @@ export function TabelJanjiDesktop({
     <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-left text-xs table-fixed">
         <colgroup>
-          <col className="w-48" />
-          <col className="w-64" />
-          <col className="w-32" />
-          <col className="w-24" />
           <col className="w-44" />
+          <col className="w-28" />
+          <col className="w-52" />
+          <col className="w-28" />
+          <col className="w-24" />
+          <col className="w-60" />
         </colgroup>
         <thead className="bg-sunken border-b border-line text-ink-2 font-semibold">
           <tr>
             <th className="py-3 px-4">Pasien</th>
+            <th className="py-3 px-4">Jenis</th>
             <th className="py-3 px-4">Keluhan</th>
             <th className="py-3 px-4">Status</th>
             <th className="py-3 px-4">Diajukan</th>
@@ -48,6 +51,15 @@ export function TabelJanjiDesktop({
               `/bidan/pasien/${item.patient.id}`,
               `/bidan/jadwal?tanggal=${tanggal}`,
             );
+            const catatHref = item.jenis
+              ? denganKembali(
+                  `/bidan/pasien/${item.patient.id}/kunjungan/${item.jenis.toLowerCase()}`,
+                  `/bidan/jadwal?tanggal=${tanggal}`,
+                )
+              : denganKembali(
+                  `/bidan/pasien/${item.patient.id}/kunjungan/baru`,
+                  `/bidan/jadwal?tanggal=${tanggal}`,
+                );
             const jamDibuat = new Intl.DateTimeFormat("id-ID", {
               hour: "2-digit",
               minute: "2-digit",
@@ -66,6 +78,13 @@ export function TabelJanjiDesktop({
                   <span className="text-[11px] text-ink-2 tabular-nums">
                     {formatNomorRm(item.patient.rmSeq)}
                   </span>
+                </td>
+                <td className="py-3 px-4">
+                  {item.jenis ? (
+                    <JenisBadge jenis={item.jenis} />
+                  ) : (
+                    <span className="text-ink-2">-</span>
+                  )}
                 </td>
                 <td className="py-3 px-4">
                   <p className="line-clamp-2 text-ink">
@@ -104,17 +123,23 @@ export function TabelJanjiDesktop({
                   )}
                   {item.status === "DIKONFIRMASI" && (
                     <div className="flex items-center justify-end gap-1.5">
+                      <Link
+                        href={catatHref}
+                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors inline-flex items-center justify-center whitespace-nowrap"
+                      >
+                        Catat kunjungan
+                      </Link>
                       <button
                         type="button"
                         onClick={() => onSelesai(item.id)}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors"
+                        className="px-2.5 py-1.5 text-xs font-semibold text-ink-2 border border-line hover:bg-sunken rounded-lg min-h-10 transition-colors"
                       >
                         Selesai
                       </button>
                       <button
                         type="button"
                         onClick={() => onBatal(item)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-ink-2 border border-line hover:bg-sunken rounded-lg min-h-10 transition-colors"
+                        className="px-2.5 py-1.5 text-xs font-medium text-danger border border-danger/30 hover:bg-danger-bg rounded-lg min-h-10 transition-colors"
                       >
                         Batalkan
                       </button>

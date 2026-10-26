@@ -23,6 +23,7 @@ interface PageProps {
     tab?: string;
     tanggal?: string;
     status?: string;
+    jenis?: string;
     dari?: string;
     sampai?: string;
     page?: string;
@@ -38,6 +39,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
 
   const tanggal = params.tanggal || todayYmd;
   const status = params.status || "semua";
+  const jenis = params.jenis || "semua";
   const page = parseInt(params.page || "1", 10) || 1;
 
   const dToday = parsePureUtcDate(todayYmd);
@@ -52,6 +54,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
     janjiData = await getJadwalJanji({
       tanggal,
       status,
+      jenis,
       page,
       limit: 10,
     });
@@ -104,6 +107,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
           data={janjiData}
           tanggal={tanggal}
           currentStatus={status}
+          currentJenis={jenis}
         />
       )}
 

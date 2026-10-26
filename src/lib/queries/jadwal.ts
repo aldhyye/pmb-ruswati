@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type JenisKunjungan } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   parsePureUtcDate,
@@ -16,10 +16,16 @@ export interface RingkasanJadwalHari {
   isTutup: boolean;
   alasanTutup?: string | null;
   isLiburMingguan: boolean;
+  anc: number;
+  imunisasi: number;
+  kb: number;
+  umum: number;
 }
 
 export interface JanjiItem {
   id: string;
+  patientId: string;
+  jenis: JenisKunjungan | null;
   tanggal: Date;
   keluhan: string | null;
   status: string;
@@ -42,11 +48,12 @@ export interface JadwalJanjiResult {
 }
 
 /**
- * Mengambil daftar janji temu pada tanggal tertentu dengan filter status dan paginasi (10 per halaman).
+ * Mengambil daftar janji temu pada tanggal tertentu dengan filter status, filter jenis, dan paginasi (10 per halaman).
  */
 export async function getJadwalJanji(options?: {
   tanggal?: string;
   status?: string;
+  jenis?: string;
   page?: number;
   limit?: number;
 }): Promise<JadwalJanjiResult> {
@@ -64,8 +71,20 @@ export async function getJadwalJanji(options?: {
       ? (statusRaw as Prisma.EnumStatusBookingFilter)
       : undefined;
 
-  // 1. Ambil setting, penutupan, hitungan terisi, hitungan menunggu, dan data janji
-  const [setting, closure, terisiCount, menungguCount, total, items] =
+  const jenisRaw = options?.jenis?.toUpperCase();
+  const jenisFilter =
+    jenisRaw && jenisRaw !== "SEMUA"
+      ? (jenisRaw as JenisKunjungan)
+      : undefined;
+
+  const whereFilter: Prisma.AppointmentWhereInput = {
+    tanggal: dTanggal,
+    ...(statusFilter ? { status: statusFilter } : {}),
+    ...(jenisFilter ? { jenis: jenisFilter } : {}),
+  };
+
+  // 1. Ambil setting, penutupan, hitungan terisi, hitungan menunggu, data janji, dan grup per jenis
+  const [setting, closure, terisiCount, menungguCount, total, items, countsByJenis] =
     await Promise.all([
       getClinicSetting(),
       prisma.clinicClosure?.findUnique
@@ -84,16 +103,10 @@ export async function getJadwalJanji(options?: {
         },
       }),
       prisma.appointment.count({
-        where: {
-          tanggal: dTanggal,
-          ...(statusFilter ? { status: statusFilter } : {}),
-        },
+        where: whereFilter,
       }),
       prisma.appointment.findMany({
-        where: {
-          tanggal: dTanggal,
-          ...(statusFilter ? { status: statusFilter } : {}),
-        },
+        where: whereFilter,
         include: {
           patient: {
             select: {
@@ -110,7 +123,27 @@ export async function getJadwalJanji(options?: {
         skip,
         take: limit,
       }),
+      prisma.appointment.groupBy({
+        by: ["jenis"],
+        where: {
+          tanggal: dTanggal,
+        },
+        _count: {
+          id: true,
+        },
+      }),
     ]);
+
+  let anc = 0;
+  let imunisasi = 0;
+  let kb = 0;
+  let umum = 0;
+  for (const c of countsByJenis) {
+    if (c.jenis === "ANC") anc = c._count.id;
+    else if (c.jenis === "IMUNISASI") imunisasi = c._count.id;
+    else if (c.jenis === "KB") kb = c._count.id;
+    else if (c.jenis === "UMUM") umum = c._count.id;
+  }
 
   const rawDay = dTanggal.getUTCDay();
   const isoDay = rawDay === 0 ? 7 : rawDay;
@@ -124,6 +157,10 @@ export async function getJadwalJanji(options?: {
     isTutup: Boolean(closure),
     alasanTutup: closure?.alasan,
     isLiburMingguan,
+    anc,
+    imunisasi,
+    kb,
+    umum,
   };
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -137,114 +174,8 @@ export async function getJadwalJanji(options?: {
   };
 }
 
-export interface KontrolTerjadwalItem {
-  recordId: string;
-  patientId: string;
-  patientNama: string;
-  patientRmSeq: number;
-  patientTelepon: string | null;
-  jenis: "KB" | "IMUNISASI";
-  tanggalKontrol: Date;
-}
-
-export interface KontrolTerjadwalResult {
-  items: KontrolTerjadwalItem[];
-  total: number;
-  page: number;
-  totalPages: number;
-}
-
-/**
- * Mengambil daftar kontrol terjadwal (KB & Imunisasi) dalam rentang tanggal.
- * Hanya catatan TERBARU per pasien per jenis yang dihitung.
- */
-export async function getKontrolTerjadwal(options?: {
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  limit?: number;
-}): Promise<KontrolTerjadwalResult> {
-  const page = Math.max(1, options?.page || 1);
-  const limit = Math.max(1, options?.limit || 10);
-  const offset = (page - 1) * limit;
-
-  const todayStr = getTodayJakartaYmd();
-  const dStart = parsePureUtcDate(options?.startDate || todayStr);
-
-  const defaultEnd = new Date(dStart.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const dEnd = parsePureUtcDate(options?.endDate || formatUtcToYmd(defaultEnd));
-
-  const countQuery = Prisma.sql`
-    WITH latest_records AS (
-      SELECT DISTINCT ON (mr."patientId", mr."jenis")
-        mr."id" AS "recordId",
-        mr."patientId",
-        mr."jenis",
-        kb."tanggalKembali" AS "tanggalKembaliKb",
-        im."tanggalBerikutnya" AS "tanggalBerikutnyaImunisasi"
-      FROM "medical_records" mr
-      LEFT JOIN "kb_records" kb ON kb."recordId" = mr."id"
-      LEFT JOIN "immunization_records" im ON im."recordId" = mr."id"
-      WHERE mr."jenis" IN ('KB', 'IMUNISASI')
-      ORDER BY mr."patientId", mr."jenis", mr."tanggal" DESC, mr."createdAt" DESC
-    )
-    SELECT COUNT(*)::int AS "total"
-    FROM latest_records lr
-    JOIN "patients" p ON p."id" = lr."patientId"
-    WHERE p."aktif" = true
-      AND (
-        (lr."jenis" = 'KB' AND lr."tanggalKembaliKb" >= ${dStart} AND lr."tanggalKembaliKb" <= ${dEnd})
-        OR
-        (lr."jenis" = 'IMUNISASI' AND lr."tanggalBerikutnyaImunisasi" >= ${dStart} AND lr."tanggalBerikutnyaImunisasi" <= ${dEnd})
-      );
-  `;
-
-  const dataQuery = Prisma.sql`
-    WITH latest_records AS (
-      SELECT DISTINCT ON (mr."patientId", mr."jenis")
-        mr."id" AS "recordId",
-        mr."patientId",
-        mr."jenis",
-        kb."tanggalKembali" AS "tanggalKembaliKb",
-        im."tanggalBerikutnya" AS "tanggalBerikutnyaImunisasi"
-      FROM "medical_records" mr
-      LEFT JOIN "kb_records" kb ON kb."recordId" = mr."id"
-      LEFT JOIN "immunization_records" im ON im."recordId" = mr."id"
-      WHERE mr."jenis" IN ('KB', 'IMUNISASI')
-      ORDER BY mr."patientId", mr."jenis", mr."tanggal" DESC, mr."createdAt" DESC
-    )
-    SELECT 
-      lr."recordId",
-      lr."patientId",
-      p."nama" AS "patientNama",
-      p."rmSeq" AS "patientRmSeq",
-      p."telepon" AS "patientTelepon",
-      lr."jenis",
-      COALESCE(lr."tanggalKembaliKb", lr."tanggalBerikutnyaImunisasi") AS "tanggalKontrol"
-    FROM latest_records lr
-    JOIN "patients" p ON p."id" = lr."patientId"
-    WHERE p."aktif" = true
-      AND (
-        (lr."jenis" = 'KB' AND lr."tanggalKembaliKb" >= ${dStart} AND lr."tanggalKembaliKb" <= ${dEnd})
-        OR
-        (lr."jenis" = 'IMUNISASI' AND lr."tanggalBerikutnyaImunisasi" >= ${dStart} AND lr."tanggalBerikutnyaImunisasi" <= ${dEnd})
-      )
-    ORDER BY "tanggalKontrol" ASC, p."nama" ASC
-    LIMIT ${limit} OFFSET ${offset};
-  `;
-
-  const [countRes, dataRes] = await Promise.all([
-    prisma.$queryRaw<[{ total: number }]>(countQuery),
-    prisma.$queryRaw<KontrolTerjadwalItem[]>(dataQuery),
-  ]);
-
-  const total = Number(countRes[0]?.total || 0);
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-
-  return {
-    items: dataRes,
-    total,
-    page,
-    totalPages,
-  };
-}
+export {
+  getKontrolTerjadwal,
+  type KontrolTerjadwalItem,
+  type KontrolTerjadwalResult,
+} from "./jadwal-kontrol";

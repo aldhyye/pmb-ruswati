@@ -25,13 +25,22 @@ const DAFTAR_STATUS = [
   { value: "batal", label: "Batal" },
 ];
 
+const DAFTAR_JENIS = [
+  { value: "semua", label: "Semua Jenis" },
+  { value: "anc", label: "ANC" },
+  { value: "imunisasi", label: "Imunisasi" },
+  { value: "kb", label: "KB" },
+  { value: "umum", label: "Umum" },
+];
+
 interface TabJanjiProps {
   data: JadwalJanjiResult;
   tanggal: string;
   currentStatus: string;
+  currentJenis?: string;
 }
 
-export function TabJanji({ data, tanggal, currentStatus }: TabJanjiProps) {
+export function TabJanji({ data, tanggal, currentStatus, currentJenis = "semua" }: TabJanjiProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -54,6 +63,17 @@ export function TabJanji({ data, tanggal, currentStatus }: TabJanjiProps) {
       params.delete("status");
     } else {
       params.set("status", statusVal);
+    }
+    params.delete("page");
+    router.push(`/bidan/jadwal?${params.toString()}`);
+  };
+
+  const handleJenisFilter = (jenisVal: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (jenisVal === "semua") {
+      params.delete("jenis");
+    } else {
+      params.set("jenis", jenisVal);
     }
     params.delete("page");
     router.push(`/bidan/jadwal?${params.toString()}`);
@@ -87,13 +107,17 @@ export function TabJanji({ data, tanggal, currentStatus }: TabJanjiProps) {
 
       {/* 2. Ringkasan Satu Baris & Keterangan Khusus */}
       <div className="bg-sunken border border-line rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="font-semibold text-ink">
             Terisi {ringkasan.terisi} dari {ringkasan.kuotaHarian}
           </span>
           <span className="text-line-strong">•</span>
           <span className="text-ink-2">
             <strong className="text-teal-700">{ringkasan.menunggu}</strong> menunggu
+          </span>
+          <span className="text-line-strong">•</span>
+          <span className="text-ink-2 font-medium">
+            ANC {ringkasan.anc} · Imunisasi {ringkasan.imunisasi} · KB {ringkasan.kb} · Umum {ringkasan.umum}
           </span>
         </div>
 
@@ -115,23 +139,45 @@ export function TabJanji({ data, tanggal, currentStatus }: TabJanjiProps) {
         </div>
       </div>
 
-      {/* 3. Toolbar Filter Status */}
-      <div className="flex items-center justify-between gap-3 pt-1">
-        <label htmlFor="filter-status-jadwal" className="text-xs font-semibold text-ink">
-          Filter Status Janji
-        </label>
-        <select
-          id="filter-status-jadwal"
-          value={currentStatus}
-          onChange={(e) => handleStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-xs bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
-        >
-          {DAFTAR_STATUS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+      {/* 3. Toolbar Filter Status & Jenis */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2">
+            <label htmlFor="filter-status-jadwal" className="text-xs font-semibold text-ink">
+              Status:
+            </label>
+            <select
+              id="filter-status-jadwal"
+              value={currentStatus}
+              onChange={(e) => handleStatusFilter(e.target.value)}
+              className="px-3 py-1.5 text-xs bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
+            >
+              {DAFTAR_STATUS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="filter-jenis-jadwal" className="text-xs font-semibold text-ink">
+              Jenis:
+            </label>
+            <select
+              id="filter-jenis-jadwal"
+              value={currentJenis}
+              onChange={(e) => handleJenisFilter(e.target.value)}
+              className="px-3 py-1.5 text-xs bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
+            >
+              {DAFTAR_JENIS.map((j) => (
+                <option key={j.value} value={j.value}>
+                  {j.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {/* 4. Tabel / Daftar Janji Temu */}
