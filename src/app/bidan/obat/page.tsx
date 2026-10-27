@@ -27,6 +27,7 @@ export default async function ObatPage({ searchParams }: ObatPageProps) {
 
   const resolvedParams = await searchParams;
   const q = (resolvedParams.q ?? "").trim();
+  const filter = (resolvedParams.filter as ObatFilterType) ?? "semua";
   const rawStatus = resolvedParams.status;
   const status: ObatStatusFilter =
     rawStatus === "nonaktif" || rawStatus === "semua" ? rawStatus : "aktif";

@@ -93,7 +93,7 @@ describe("11c. Identitas Keluarga Pasien di Sisi Bidan", () => {
         telepon: "08123456789",
         userId: null,
         aktif: true,
-        profile: null,
+        profile: null as { patients: Array<{ nama: string }> } | null,
       };
 
       const mapped = {

@@ -58,7 +58,7 @@ export function KartuKeluarga({
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-sm font-semibold text-ink">{owner.nama}</span>
               {isCurrentPatientOwner ? (
-                <Badge variant="teal" icon={<UserCheck size={12} />}>
+                <Badge variant="success" icon={<UserCheck size={12} />}>
                   Pasien ini
                 </Badge>
               ) : (

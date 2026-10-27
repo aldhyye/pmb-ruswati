@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useEffect } from "react";
 import Link from "next/link";
-import { Mail, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import {
@@ -22,11 +22,10 @@ export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
 
   const [countdown, setCountdown] = useState(0);
 
-  useEffect(() => {
-    if (state.success) {
-      setCountdown(60);
-    }
-  }, [state.success]);
+  const handleFormAction = (formData: FormData) => {
+    setCountdown(60);
+    formAction(formData);
+  };
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -81,7 +80,7 @@ export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
         </div>
       )}
 
-      <form action={formAction} className="space-y-4">
+      <form action={handleFormAction} className="space-y-4">
         <FormField
           id="email"
           name="email"

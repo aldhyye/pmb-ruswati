@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Eye, EyeOff, AlertCircle, KeyRound } from "lucide-react";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import {
