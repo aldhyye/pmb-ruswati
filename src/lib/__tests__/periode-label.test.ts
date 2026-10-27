@@ -18,6 +18,9 @@ describe("formatLabelPeriode", () => {
 
     const tigaPuluhHari = presetPeriode("30-hari");
     expect(formatLabelPeriode(tigaPuluhHari.dari, tigaPuluhHari.sampai)).toBe("30 hari terakhir");
+
+    const tigaBulan = presetPeriode("3-bulan");
+    expect(formatLabelPeriode(tigaBulan.dari, tigaBulan.sampai)).toBe("3 bulan terakhir");
   });
 
   it("memformat rentang kustom dengan tanggal pendek dan ringkas", () => {

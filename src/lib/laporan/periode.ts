@@ -45,8 +45,61 @@ export function selesaikanPeriodeLaporan(
 ): PeriodeResolved {
   const today = todayYmd || getTodayJakartaYmd();
   const [currY] = today.split("-").map(Number);
-  const tipe = filter.periodeTipe || "bulan";
 
+  // 1. Jika dari & sampai disediakan (misal dari FilterPeriodePopover)
+  if (filter.dari && filter.sampai) {
+    const validDari = isValidYmd(filter.dari) ? filter.dari : today;
+    const validSampai = isValidYmd(filter.sampai) ? filter.sampai : today;
+    const dari = validDari <= validSampai ? validDari : validSampai;
+    const sampai = validDari <= validSampai ? validSampai : validDari;
+    const batas = batasHariWib(dari, sampai);
+
+    const [y1, m1, d1] = dari.split("-").map(Number);
+    const [y2, m2] = sampai.split("-").map(Number);
+    const lastDayOfMonth = new Date(Date.UTC(y1, m1, 0)).getUTCDate();
+
+    // Cek jika persis 1 bulan kalender penuh
+    if (
+      y1 === y2 &&
+      m1 === m2 &&
+      d1 === 1 &&
+      sampai === `${y1}-${String(m1).padStart(2, "0")}-${String(lastDayOfMonth).padStart(2, "0")}`
+    ) {
+      const ym = `${y1}-${String(m1).padStart(2, "0")}`;
+      return {
+        label: `${NAMA_BULAN[m1 - 1]} ${y1}`,
+        slug: ym,
+        dari,
+        sampai,
+        awalUtc: batas.gte,
+        akhirUtc: batas.lt,
+      };
+    }
+
+    // Cek jika persis 1 tahun kalender penuh
+    if (y1 === y2 && dari === `${y1}-01-01` && sampai === `${y1}-12-31`) {
+      return {
+        label: `Tahun ${y1}`,
+        slug: `${y1}`,
+        dari,
+        sampai,
+        awalUtc: batas.gte,
+        akhirUtc: batas.lt,
+      };
+    }
+
+    return {
+      label: `${dari} s/d ${sampai}`,
+      slug: `${dari}_sd_${sampai}`,
+      dari,
+      sampai,
+      awalUtc: batas.gte,
+      akhirUtc: batas.lt,
+    };
+  }
+
+  // 2. Tipe tahun
+  const tipe = filter.periodeTipe || "bulan";
   if (tipe === "tahun") {
     const rawTahun = filter.tahun;
     const tahun =
@@ -82,7 +135,7 @@ export function selesaikanPeriodeLaporan(
     };
   }
 
-  // Bawaan: Tipe bulan
+  // 3. Bawaan: Tipe bulan
   const rawBulan = filter.bulan;
   let ym = dapatkanBulanBerjalanWib(today);
   if (rawBulan && /^\d{4}-\d{2}$/.test(rawBulan)) {

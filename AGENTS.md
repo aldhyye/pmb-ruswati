@@ -163,5 +163,35 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
    - Laporan logistik (Stok Obat, Mutasi Obat) hanya memuat pergerakan inventaris dan nama obat tanpa mengaitkan identitas riwayat medis pasien.
    - Laporan administrasi (Daftar Pasien, Janji Kunjungan) hanya memuat identitas kontak umum (nama, nomor RM, telepon, alamat ringkas, status).
 
+## Aturan Pemilih Anggota Keluarga Portal, Jadwal Praktik Bidan, Filter Laporan, dan Identitas Praktik
+
+1. **Pemilih Anggota Keluarga di Portal Pasien**:
+   - Area ketuk pemilih keluarga dan aksi terkait minimal 44px (WCAG).
+   - Menu pemilih keluarga menampilkan nama dan ringkasan usia/kategori umur ("<Kategori> • <Usia>", mis. "Dewasa • 28 thn"), dengan tanda centang pada anggota yang aktif.
+   - Akun dengan hanya 1 pasien aktif menampilkan nama biasa tanpa menu dropdown, disertai tautan kecil "+ Tambah anggota". Pasien nonaktif tidak pernah muncul di daftar pemilih.
+   - Berganti pasien aktif divalidasi ketat di sisi server (`gantiPasienAktifAction`: wajib milik `user.id` yang login dan `aktif: true`).
+   - Setelah berganti anggota, pengguna tetap berada di bagian yang sama (Beranda tetap Beranda, Riwayat tetap Riwayat), namun ID detail spesifik (seperti `/pasien/riwayat/[id]` atau `/pasien/janji/[id]`) WAJIB direset ke root section terkait (`/pasien/riwayat`, `/pasien/janji`) dan seluruh cache path portal direvalidasi (`revalidatePath("/", "layout")`).
+   - Tampilan di HP berupa bottom sheet/modal lebar penuh yang bertumpu di atas navigasi bawah (bottom-16/18) tanpa menutupi tab bawah, serta dapat ditutup via tombol silang, ketuk di luar (backdrop), dan tombol `Escape`.
+
+2. **Tampilan Jadwal Praktik Bidan**:
+   - Bagian atas menampilkan strip minggu (Senin sampai Minggu, ISO 8601 berbasis zona Asia/Jakarta) dengan tombol navigasi minggu sebelumnya/berikutnya, tombol "Hari Ini", dan pemilih tanggal lompat terstandarisasi `<DateField>`.
+   - Tiap kartu hari pada strip menampilkan nama hari pendek, tanggal, kuota terisi (`terisi/kuota`), dan penanda status tutup (`ClinicClosure`) atau libur mingguan yang jelas. Hari terpilih ditonjolkan. Di HP strip dapat digeser horizontal (`overflow-x-auto`).
+   - Hari terpilih menampilkan ringkasan satu baris (total janji, menunggu konfirmasi, kuota terisi, agregat layanan), diikuti chip filter status dan chip filter jenis layanan.
+   - Kartu janji menampilkan identitas pasien, nomor RM, nomor telepon, badge layanan, badge status (ikon + kata), keluhan pasien, dan SATU tombol aksi utama menurut status (MENUNGGU -> "Konfirmasi", DIKONFIRMASI -> "Mulai Kunjungan"). Aksi sekunder (Tolak Booking, Batalkan Janji, Lihat Profil Pasien) diletakkan di dalam popover menu "Lainnya" (`MoreVertical`) agar tidak berjejer banyak tombol.
+   - Keadaan kosong ("Tidak ada janji di hari ini") menampilkan tautan langsung menuju tanggal terdekat yang memiliki janji temu aktif.
+
+3. **Penyederhanaan Filter Laporan Bidan**:
+   - Filter laporan disajikan dalam satu baris ringkas: `[FilterPeriodePopover]` `[Filter khusus laporan 1-2]` `[Reset]`. Dilarang membuat panel filter besar yang membebani layar.
+   - Pemilih periode wajib memakai komponen dropdown standar `FilterPeriodePopover` dua kolom dengan preset Bulan ini (bawaan), Bulan lalu, 3 bulan terakhir, Tahun ini, dan rentang tanggal DateField. Dilarang membuat komponen pemilih periode baru.
+   - Filter khusus dibatasi maksimal 1-2 pilihan bernilai tinggi per laporan (mis. jenis layanan untuk kunjungan, metode untuk KB, status stok untuk stok obat, status aktif untuk pasien).
+   - Di atas hasil data ditampilkan kalimat ringkas status filter aktif (contoh: "Menampilkan: Laporan Pemeriksaan Kehamilan (ANC), Oktober 2026").
+
+4. **Standar Identitas Praktik dan Bidan**:
+   - Seluruh nama faskes dan bidan wajib bersumber dari satu konstanta tunggal `IDENTITAS_PRAKTIK` di `src/lib/identitas-praktik.ts`.
+   - Judul dan Kop Dokumen resmi (PDF & Excel): HANYA memuat nama tempat "Praktik Mandiri Bidan Ruswati" (kapital: "PRAKTIK MANDIRI BIDAN RUSWATI") TANPA gelar atau embel-embel apa pun di belakangnya.
+   - Ruang Tanda Tangan resmi: WAJIB berformat "Bdn. Ruswati, S.ST." (bukan STR, bukan format lain).
+   - Uji penjaga (`identitas-laporan.test.ts`) wajib ada dan memastikan tidak ada string "STR" atau gelar di kop dokumen dan memastikan keseragaman nama.
+
+
 
 

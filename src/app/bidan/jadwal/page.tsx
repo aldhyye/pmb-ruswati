@@ -7,12 +7,18 @@ import {
   type KontrolTerjadwalResult,
 } from "@/lib/queries/jadwal";
 import {
+  getRingkasanMingguJadwal,
+  getHariTerdekatAdaJanji,
+  type RingkasanMingguResult,
+} from "@/lib/queries/jadwal-minggu";
+import {
   getTodayJakartaYmd,
   parsePureUtcDate,
   formatUtcToYmd,
 } from "@/lib/pregnancy";
 import { TabJanji } from "./_components/tab-janji";
 import { TabKontrol } from "./_components/tab-kontrol";
+import { StripMingguJadwal } from "./_components/strip-minggu-jadwal";
 import { BackLink } from "@/components/navigation/back-link";
 import { validasiTanggalJadwal } from "@/lib/waktu-wib";
 
@@ -54,15 +60,27 @@ export default async function JadwalPage({ searchParams }: PageProps) {
 
   let janjiData: JadwalJanjiResult | null = null;
   let kontrolData: KontrolTerjadwalResult | null = null;
+  let ringkasanMinggu: RingkasanMingguResult | null = null;
+  let hariTerdekat: { tanggal: string; label: string } | null = null;
 
   if (tab === "janji") {
-    janjiData = await getJadwalJanji({
-      tanggal,
-      status,
-      jenis,
-      page,
-      limit: 10,
-    });
+    const [jd, rm] = await Promise.all([
+      getJadwalJanji({
+        tanggal,
+        status,
+        jenis,
+        page,
+        limit: 10,
+      }),
+      getRingkasanMingguJadwal(tanggal),
+    ]);
+
+    janjiData = jd;
+    ringkasanMinggu = rm;
+
+    if (jd.items.length === 0) {
+      hariTerdekat = await getHariTerdekatAdaJanji(tanggal);
+    }
   } else {
     kontrolData = await getKontrolTerjadwal({
       startDate: dari,
@@ -111,12 +129,20 @@ export default async function JadwalPage({ searchParams }: PageProps) {
         </Link>
       </div>
 
+      {tab === "janji" && ringkasanMinggu && (
+        <StripMingguJadwal
+          ringkasanMinggu={ringkasanMinggu}
+          selectedTanggal={tanggal}
+        />
+      )}
+
       {tab === "janji" && janjiData && (
         <TabJanji
           data={janjiData}
           tanggal={tanggal}
           currentStatus={status}
           currentJenis={jenis}
+          hariTerdekat={hariTerdekat}
         />
       )}
 

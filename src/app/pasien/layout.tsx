@@ -24,10 +24,32 @@ export default async function PasienLayout({
 }) {
   const { user } = await requirePasien();
 
-  const patients = await prisma.patient.findMany({
+  const rawPatients = await prisma.patient.findMany({
     where: { userId: user.id, aktif: true },
-    select: { id: true, nama: true },
+    select: { id: true, nama: true, tanggalLahir: true },
     orderBy: { createdAt: "asc" },
+  });
+
+  const { hitungUsia } = await import("@/lib/usia");
+  const { kategoriUmur } = await import("@/lib/kategori-umur");
+
+  const labelKategori: Record<string, string> = {
+    balita: "Balita",
+    anak: "Anak",
+    remaja: "Remaja",
+    dewasa: "Dewasa",
+    lansia: "Lansia",
+  };
+
+  const patients = rawPatients.map((p) => {
+    const u = hitungUsia(p.tanggalLahir);
+    const usiaText = u.tahun > 0 ? `${u.tahun} thn` : `${u.totalBulan} bln`;
+    const kat = kategoriUmur(p.tanggalLahir);
+    return {
+      id: p.id,
+      nama: p.nama,
+      infoRingkas: `${labelKategori[kat] || "Umum"} • ${usiaText}`,
+    };
   });
 
   const { cookies } = await import("next/headers");

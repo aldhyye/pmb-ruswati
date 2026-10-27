@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Users, UserPlus, CheckCircle2, UserCheck, Shield } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -29,7 +30,8 @@ export function DaftarKeluargaView({
   patients,
   activePatientId,
 }: DaftarKeluargaViewProps) {
-  const [showTambah, setShowTambah] = useState(false);
+  const searchParams = useSearchParams();
+  const [showTambah, setShowTambah] = useState(searchParams?.get("tambah") === "1");
 
   const activeId =
     activePatientId && patients.some((p) => p.id === activePatientId)

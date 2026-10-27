@@ -12,6 +12,7 @@ export type PresetPeriode =
   | "30-hari"
   | "bulan-ini"
   | "bulan-lalu"
+  | "3-bulan"
   | "tahun-ini";
 
 export interface PeriodeRentang {
@@ -133,6 +134,17 @@ export function presetPeriode(
       const prevMonth = m === 1 ? 12 : m - 1;
       const prevYear = m === 1 ? y - 1 : y;
       return bulanKe(prevYear, prevMonth);
+    }
+
+    case "3-bulan": {
+      const startMonth = m <= 2 ? m + 10 : m - 2;
+      const startYear = m <= 2 ? y - 1 : y;
+      const startRentang = bulanKe(startYear, startMonth);
+      const endRentang = bulanKe(y, m);
+      return {
+        dari: startRentang.dari,
+        sampai: endRentang.sampai,
+      };
     }
 
     case "tahun-ini":

@@ -37,6 +37,7 @@ export function formatLabelPeriode(
     if (defaultPreset === "7-hari") return "7 hari terakhir";
     if (defaultPreset === "bulan-ini") return "Bulan ini";
     if (defaultPreset === "bulan-lalu") return "Bulan lalu";
+    if (defaultPreset === "3-bulan") return "3 bulan terakhir";
     if (defaultPreset === "tahun-ini") return "Tahun ini";
     return "Semua periode";
   }
@@ -48,6 +49,7 @@ export function formatLabelPeriode(
     { id: "30-hari", label: "30 hari terakhir" },
     { id: "bulan-ini", label: "Bulan ini" },
     { id: "bulan-lalu", label: "Bulan lalu" },
+    { id: "3-bulan", label: "3 bulan terakhir" },
     { id: "tahun-ini", label: "Tahun ini" },
   ];
 

@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { ClinicSettingData } from "@/lib/queries/pengaturan";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
+import { IDENTITAS_PRAKTIK } from "@/lib/identitas-praktik";
 import type { LaporanDefinisi, LaporanDataResult } from "./types";
 
 export interface GeneratePdfOptions<TRow = unknown> {
@@ -30,7 +31,7 @@ export function generateLaporanPdf<TRow>({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor(15, 92, 85); // Teal 700
-  doc.text("PRAKTIK MANDIRI BIDAN RUSWATI, S.Tr.Keb", pageWidth / 2, 14, {
+  doc.text(IDENTITAS_PRAKTIK.namaPraktik.toUpperCase(), pageWidth / 2, 14, {
     align: "center",
   });
 
@@ -38,9 +39,7 @@ export function generateLaporanPdf<TRow>({
   doc.setFontSize(8.5);
   doc.setTextColor(85, 98, 95); // Ink 2
 
-  const alamat =
-    clinicSetting.alamatPraktik ||
-    "Desa Kedungwringin RT 02/01, Kec. Patikraja, Kab. Banyumas, Jawa Tengah";
+  const alamat = clinicSetting.alamatPraktik || IDENTITAS_PRAKTIK.alamatBawaan;
   const wa = clinicSetting.noWhatsapp ? ` | WhatsApp: ${clinicSetting.noWhatsapp}` : "";
   doc.text(`${alamat}${wa}`, pageWidth / 2, 19, { align: "center" });
 
@@ -126,7 +125,7 @@ export function generateLaporanPdf<TRow>({
   doc.text("Bidan Praktik Mandiri,", signX, finalY + 5);
 
   doc.setFont("helvetica", "bold");
-  doc.text("( Bdn. Ruswati, S.Tr.Keb )", signX, finalY + 28);
+  doc.text(`( ${IDENTITAS_PRAKTIK.namaBidanDenganGelar} )`, signX, finalY + 28);
 
   // 5. Footer nomor halaman & tanggal cetak di seluruh halaman
   const totalPages = (doc.internal as unknown as { getNumberOfPages: () => number }).getNumberOfPages();
@@ -137,7 +136,7 @@ export function generateLaporanPdf<TRow>({
     doc.setTextColor(138, 148, 143);
 
     // Kiri: Cap waktu cetak
-    doc.text(`SIM PMB Ruswati | Dicetak: ${tglCetak}`, marginX, pageHeight - 8);
+    doc.text(`SIM ${IDENTITAS_PRAKTIK.namaSingkat} | Dicetak: ${tglCetak}`, marginX, pageHeight - 8);
 
     // Kanan: Nomor halaman
     doc.text(

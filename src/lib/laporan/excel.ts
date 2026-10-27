@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import type { ClinicSettingData } from "@/lib/queries/pengaturan";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
+import { IDENTITAS_PRAKTIK } from "@/lib/identitas-praktik";
 import type { LaporanDefinisi, LaporanDataResult } from "./types";
 
 export interface GenerateExcelOptions<TRow = unknown> {
@@ -14,8 +15,8 @@ export async function generateLaporanExcel<TRow>({
   dataResult,
 }: GenerateExcelOptions<TRow>): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "SIM PMB Ruswati";
-  workbook.lastModifiedBy = "Bidan Ruswati";
+  workbook.creator = `SIM ${IDENTITAS_PRAKTIK.namaSingkat}`;
+  workbook.lastModifiedBy = IDENTITAS_PRAKTIK.namaBidan;
   workbook.created = new Date();
 
   const sheetName = laporan.judul.slice(0, 31);
@@ -26,7 +27,7 @@ export async function generateLaporanExcel<TRow>({
   // 1. Kop Dokumen
   sheet.mergeCells("A1", "H1");
   const r1 = sheet.getCell("A1");
-  r1.value = "PRAKTIK MANDIRI BIDAN RUSWATI, S.Tr.Keb";
+  r1.value = IDENTITAS_PRAKTIK.namaPraktik.toUpperCase();
   r1.font = { name: "Arial", size: 13, bold: true, color: { argb: "FF0F5C55" } };
   r1.alignment = { horizontal: "left", vertical: "middle" };
 

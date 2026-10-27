@@ -64,4 +64,22 @@ describe("Periode Laporan Helper", () => {
     const ym = dapatkanBulanBerjalanWib("2026-10-27");
     expect(ym).toBe("2026-10");
   });
+
+  it("harus menyelesaikan dari & sampai langsung dari FilterPeriodePopover", () => {
+    // 1 bulan kalender penuh -> label bulan
+    const bulanFull = selesaikanPeriodeLaporan({
+      dari: "2026-10-01",
+      sampai: "2026-10-31",
+    });
+    expect(bulanFull.label).toBe("Oktober 2026");
+    expect(bulanFull.slug).toBe("2026-10");
+
+    // Rentang kustom bebas
+    const custom = selesaikanPeriodeLaporan({
+      dari: "2026-10-05",
+      sampai: "2026-10-15",
+    });
+    expect(custom.label).toBe("2026-10-05 s/d 2026-10-15");
+    expect(custom.slug).toBe("2026-10-05_sd_2026-10-15");
+  });
 });

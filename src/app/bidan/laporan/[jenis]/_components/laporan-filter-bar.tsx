@@ -1,179 +1,227 @@
 "use client";
 
+import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FileSpreadsheet, FileText } from "lucide-react";
-import { DateField } from "@/components/DateField";
-import type { ClientLaporanDefinisi, LaporanFilter } from "@/lib/laporan/types";
-import { dapatkanBulanBerjalanWib } from "@/lib/laporan/periode";
+import { FileSpreadsheet, FileText, RotateCcw } from "lucide-react";
+import { FilterPeriodePopover } from "@/components/list/filter-periode-popover";
+import type { ClientLaporanDefinisi, LaporanFilter, PeriodeResolved } from "@/lib/laporan/types";
 
 interface LaporanFilterBarProps {
   laporan: ClientLaporanDefinisi;
   currentFilter: LaporanFilter;
+  periodeResolved: PeriodeResolved;
 }
 
 export function LaporanFilterBar({
   laporan,
   currentFilter,
+  periodeResolved,
 }: LaporanFilterBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const periodeTipe = currentFilter.periodeTipe || "bulan";
-  const bulanVal = currentFilter.bulan || dapatkanBulanBerjalanWib();
-  const tahunVal = currentFilter.tahun || new Date().getFullYear();
-
   const updateParam = (key: string, val: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (val === null || val === "") {
+    if (val === null || val === "" || val === "semua") {
       params.delete(key);
     } else {
       params.set(key, val);
     }
-    params.delete("page"); // reset ke halaman 1 saat filter berubah
+    params.delete("page");
     router.push(`?${params.toString()}`);
   };
+
+  const handlePeriodApply = (dari?: string, sampai?: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (dari) {
+      params.set("dari", dari);
+    } else {
+      params.delete("dari");
+    }
+    if (sampai) {
+      params.set("sampai", sampai);
+    } else {
+      params.delete("sampai");
+    }
+    // Hapus parameter legacy bila ada
+    params.delete("bulan");
+    params.delete("tahun");
+    params.delete("periodeTipe");
+    params.delete("page");
+    router.push(`?${params.toString()}`);
+  };
+
+  const handleReset = () => {
+    router.push(`?`);
+  };
+
+  const isFiltered = Boolean(
+    currentFilter.dari ||
+      currentFilter.sampai ||
+      currentFilter.jenisLayanan ||
+      currentFilter.status ||
+      currentFilter.metode ||
+      currentFilter.tipeStok ||
+      currentFilter.q,
+  );
 
   const getExportUrl = (format: "pdf" | "xlsx") => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("jenis", laporan.id);
     params.set("format", format);
+    if (!params.has("dari") && periodeResolved.dari) {
+      params.set("dari", periodeResolved.dari);
+    }
+    if (!params.has("sampai") && periodeResolved.sampai) {
+      params.set("sampai", periodeResolved.sampai);
+    }
     return `/api/laporan/ekspor?${params.toString()}`;
   };
 
+  // Kalimat ringkas filter aktif
+  const ringkasanBagian: string[] = [laporan.judul, periodeResolved.label];
+  if (currentFilter.jenisLayanan) ringkasanBagian.push(`Layanan: ${currentFilter.jenisLayanan}`);
+  if (currentFilter.status) ringkasanBagian.push(`Status: ${currentFilter.status}`);
+  if (currentFilter.metode) ringkasanBagian.push(`Metode: ${currentFilter.metode}`);
+  if (currentFilter.tipeStok) ringkasanBagian.push(`Stok: ${currentFilter.tipeStok}`);
+  if (currentFilter.q) ringkasanBagian.push(`Pencarian: "${currentFilter.q}"`);
+
+  const kalimatRingkas = ringkasanBagian.join(", ");
+
   return (
-    <div className="bg-card border border-line rounded-xl p-4 space-y-4">
-      {/* Baris 1: Mode Periode & Pilihan Tanggal/Bulan/Tahun */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="flex flex-wrap items-end gap-3">
-          {/* Pemilih Tipe Periode */}
-          <div>
-            <label
-              htmlFor="pilih-tipe-periode"
-              className="block text-xs font-medium text-ink-2 mb-1"
-            >
-              Mode Periode
-            </label>
+    <div className="space-y-2">
+      {/* 1. Baris Filter Ringkas Tunggal: [Periode ▾] [Filter Khusus] [Reset] [Ekspor] */}
+      <div className="bg-card border border-line rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Kontrol Filter: Satu Baris Rapi */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Dropdown Periode Standar Dua Kolom (Bulan ini bawaan) */}
+          <FilterPeriodePopover
+            currentDari={currentFilter.dari}
+            currentSampai={currentFilter.sampai}
+            defaultPreset="bulan-ini"
+            onApply={handlePeriodApply}
+          />
+
+          {/* Filter Khusus Relevan 1: Jenis Layanan (Kunjungan) */}
+          {laporan.id === "kunjungan-bulanan" && (
             <select
-              id="pilih-tipe-periode"
-              value={periodeTipe}
-              onChange={(e) => updateParam("periodeTipe", e.target.value)}
-              className="h-10 px-3 bg-paper border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              aria-label="Filter jenis layanan"
+              value={currentFilter.jenisLayanan || "semua"}
+              onChange={(e) => updateParam("jenisLayanan", e.target.value)}
+              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
-              <option value="bulan">Per Bulan</option>
-              <option value="rentang">Rentang Tanggal</option>
-              <option value="tahun">Per Tahun</option>
+              <option value="semua">Semua Layanan</option>
+              <option value="ANC">Kehamilan (ANC)</option>
+              <option value="IMUNISASI">Imunisasi</option>
+              <option value="KB">Keluarga Berencana</option>
+              <option value="UMUM">Pemeriksaan Umum</option>
             </select>
-          </div>
-
-          {/* Form kontrol berdasarkan tipe */}
-          {periodeTipe === "bulan" && (
-            <div>
-              <label
-                htmlFor="input-bulan"
-                className="block text-xs font-medium text-ink-2 mb-1"
-              >
-                Pilih Bulan
-              </label>
-              <input
-                id="input-bulan"
-                type="month"
-                value={bulanVal}
-                onChange={(e) => updateParam("bulan", e.target.value)}
-                className="h-10 px-3 bg-paper border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
-              />
-            </div>
           )}
 
-          {periodeTipe === "rentang" && (
-            <div className="flex items-end gap-2">
-              <DateField
-                id="filter-dari"
-                name="dari"
-                label="Dari Tanggal"
-                value={currentFilter.dari || ""}
-                onChange={(e) => updateParam("dari", e.target.value)}
-              />
-              <DateField
-                id="filter-sampai"
-                name="sampai"
-                label="Sampai Tanggal"
-                value={currentFilter.sampai || ""}
-                onChange={(e) => updateParam("sampai", e.target.value)}
-              />
-            </div>
+          {/* Filter Khusus: Metode KB */}
+          {laporan.id === "kb" && (
+            <select
+              aria-label="Filter metode KB"
+              value={currentFilter.metode || "semua"}
+              onChange={(e) => updateParam("metode", e.target.value)}
+              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+            >
+              <option value="semua">Semua Metode</option>
+              <option value="Suntik 1 Bulan">Suntik 1 Bulan</option>
+              <option value="Suntik 3 Bulan">Suntik 3 Bulan</option>
+              <option value="Pil">Pil</option>
+              <option value="IUD">IUD</option>
+              <option value="Implan">Implan</option>
+              <option value="Kondom">Kondom</option>
+            </select>
           )}
 
-          {periodeTipe === "tahun" && (
-            <div>
-              <label
-                htmlFor="input-tahun"
-                className="block text-xs font-medium text-ink-2 mb-1"
-              >
-                Pilih Tahun
-              </label>
-              <select
-                id="input-tahun"
-                value={tahunVal}
-                onChange={(e) => updateParam("tahun", e.target.value)}
-                className="h-10 px-3 bg-paper border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
-              >
-                {[2024, 2025, 2026, 2027, 2028].map((th) => (
-                  <option key={th} value={th}>
-                    Tahun {th}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Filter Khusus: Tipe Stok */}
+          {laporan.id === "stok-obat" && (
+            <select
+              aria-label="Filter status stok"
+              value={currentFilter.tipeStok || "semua"}
+              onChange={(e) => updateParam("tipeStok", e.target.value)}
+              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+            >
+              <option value="semua">Semua Stok</option>
+              <option value="menipis">Stok Menipis</option>
+              <option value="kedaluwarsa">Akan/Sudah Kedaluwarsa</option>
+            </select>
           )}
 
-          {/* Filter spesifik laporan */}
-          {laporan.filterFields?.map((f) => (
-            <div key={f.name}>
-              <label
-                htmlFor={`filter-${f.name}`}
-                className="block text-xs font-medium text-ink-2 mb-1"
-              >
-                {f.label}
-              </label>
-              <select
-                id={`filter-${f.name}`}
-                value={String(currentFilter[f.name as keyof LaporanFilter] || "")}
-                onChange={(e) => updateParam(f.name as string, e.target.value)}
-                className="h-10 px-3 bg-paper border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
-              >
-                {f.options.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
+          {/* Filter Khusus: Status Pasien */}
+          {laporan.id === "pasien" && (
+            <select
+              aria-label="Filter status pasien"
+              value={currentFilter.status || "semua"}
+              onChange={(e) => updateParam("status", e.target.value)}
+              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+            >
+              <option value="semua">Semua Status</option>
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          )}
+
+          {/* Filter Khusus: Status Janji */}
+          {laporan.id === "janji" && (
+            <select
+              aria-label="Filter status janji"
+              value={currentFilter.status || "semua"}
+              onChange={(e) => updateParam("status", e.target.value)}
+              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+            >
+              <option value="semua">Semua Status</option>
+              <option value="menunggu">Menunggu</option>
+              <option value="dikonfirmasi">Dikonfirmasi</option>
+              <option value="selesai">Selesai</option>
+              <option value="ditolak">Ditolak</option>
+              <option value="batal">Batal</option>
+            </select>
+          )}
+
+          {/* Tombol Atur Ulang jika ada filter non-default */}
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="h-10 min-h-10 px-2.5 text-xs text-ink-2 hover:text-ink hover:bg-sunken rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw size={13} aria-hidden />
+              <span>Reset</span>
+            </button>
+          )}
         </div>
 
-        {/* Tombol Ekspor PDF & Excel */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Tombol Ekspor Rapi: PDF & Excel */}
+        <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-line/60">
           <a
             href={getExportUrl("pdf")}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 bg-paper hover:bg-sunken border border-line rounded-lg text-xs font-medium text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-            title="Buka atau unduh dokumen cetak PDF format A4"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-danger bg-danger/10 hover:bg-danger/20 rounded-lg border border-danger/30 transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
           >
-            <FileText size={16} className="text-danger" aria-hidden />
-            <span>Ekspor PDF</span>
+            <FileText size={15} aria-hidden />
+            <span>Unduh PDF</span>
           </a>
 
           <a
             href={getExportUrl("xlsx")}
-            download
-            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 bg-teal-50 hover:bg-teal-50/80 border border-teal-700/30 rounded-lg text-xs font-medium text-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-            title="Unduh berkas spreadsheet Microsoft Excel (.xlsx)"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
           >
-            <FileSpreadsheet size={16} className="text-teal-700" aria-hidden />
-            <span>Ekspor Excel (.xlsx)</span>
+            <FileSpreadsheet size={15} aria-hidden />
+            <span>Unduh Excel</span>
           </a>
         </div>
+      </div>
+
+      {/* 2. Kalimat Ringkas Filter Aktif */}
+      <div className="px-1 text-xs text-ink-2">
+        <span>Menampilkan: </span>
+        <strong className="text-teal-800 font-semibold">{kalimatRingkas}</strong>
       </div>
     </div>
   );

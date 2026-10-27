@@ -20,6 +20,7 @@ const SHORTCUTS: { id: PresetPeriode; label: string }[] = [
   { id: "30-hari", label: "30 hari" },
   { id: "bulan-ini", label: "Bulan ini" },
   { id: "bulan-lalu", label: "Bulan lalu" },
+  { id: "3-bulan", label: "3 bulan terakhir" },
   { id: "tahun-ini", label: "Tahun ini" },
 ];
 

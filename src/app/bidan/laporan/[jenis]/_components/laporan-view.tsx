@@ -46,7 +46,11 @@ export function LaporanView({
       <LaporanStatCards cards={dataResult.cards} />
 
       {/* Bar Filter & Ekspor */}
-      <LaporanFilterBar laporan={laporan} currentFilter={currentFilter} />
+      <LaporanFilterBar
+        laporan={laporan}
+        currentFilter={currentFilter}
+        periodeResolved={dataResult.periode}
+      />
 
       {/* Kontainer Data Tabel */}
       <div className="bg-card border border-line rounded-xl overflow-hidden">

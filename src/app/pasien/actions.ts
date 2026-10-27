@@ -103,10 +103,12 @@ export async function buatPasienBaruAction(
 /**
  * Server Action: Mengganti pasien aktif dalam akun keluarga.
  * Menyimpan ID pasien di cookie httpOnly 'pasien_aktif_id'.
+ * Menjamin keamanan kepemilikan akun & status aktif di server.
  */
 export async function gantiPasienAktifAction(formData: FormData) {
   const { user } = await requirePasien();
   const patientId = formData.get("patientId") as string;
+  const currentPath = (formData.get("currentPath") as string) || "/pasien";
 
   if (!patientId) return;
 
@@ -130,10 +132,22 @@ export async function gantiPasienAktifAction(formData: FormData) {
     maxAge: 60 * 60 * 24 * 30, // 30 hari
   });
 
+  revalidatePath("/", "layout");
   revalidatePath("/pasien");
   revalidatePath("/pasien/janji");
   revalidatePath("/pasien/riwayat");
   revalidatePath("/pasien/profil");
   revalidatePath("/pasien/keluarga");
+
+  // Reset ID detail jika berpindah saat berada di subhalaman detail
+  let targetPath = currentPath;
+  if (currentPath.startsWith("/pasien/riwayat/")) {
+    targetPath = "/pasien/riwayat";
+  } else if (currentPath.startsWith("/pasien/janji/")) {
+    targetPath = "/pasien/janji";
+  }
+
+  const { redirect } = await import("next/navigation");
+  redirect(targetPath);
 }
 
