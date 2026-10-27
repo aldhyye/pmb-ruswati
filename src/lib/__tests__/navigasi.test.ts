@@ -108,6 +108,8 @@ describe("labelKembali", () => {
     expect(labelKembali("/bidan/obat")).toBe("Obat");
     expect(labelKembali("/bidan/obat/clx999")).toBe("Obat");
     expect(labelKembali("/bidan/obat/pergerakan")).toBe("Obat");
-    expect(labelKembali("/bidan/laporan")).toBe("Kembali");
+    expect(labelKembali("/bidan/laporan")).toBe("Laporan");
+    expect(labelKembali("/bidan/laporan/anc")).toBe("Laporan");
+    expect(labelKembali("/bidan/rute-asing")).toBe("Kembali");
   });
 });

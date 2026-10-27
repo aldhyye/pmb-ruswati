@@ -149,4 +149,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. **Konsistensi Status Aktif / Nonaktif Entitas**: Satu entitas hanya memiliki SATU tombol pengubah status utama yang label dan aksinya mengikuti status data terkini dari server (bukan state klien yang usang). Penonaktifan dan pengaktifan kembali (pasien, obat) WAJIB memanggil `revalidatePath` untuk halaman daftar dan detail terkait. Pasien yang dinonaktifkan menampilkan tombol "Aktifkan kembali" dan menonaktifkan aksi kunjungan baru dengan tooltip/keterangan jelas. Filter daftar status (seperti obat) mendukung status "Aktif" (bawaan), "Nonaktif", dan "Semua" secara presisi.
 5. **Standarisasi Komponen DateField Tunggal**: Seluruh masukan tanggal di aplikasi HARUS menggunakan komponen terstandarisasi `<DateField>` dari `src/components/DateField.tsx` (native `type="date"`, min-h >= 48px, font 16px, label selalu di atas, error di bawah, pintasan di luar input). DILARANG menggunakan `<input type="date">` mentah atau membuat masker/pemformatan ketik manual yang menyebabkan karakter berulang atau melompatnya segmen tanggal. Uji penjaga (`date-field-guard.test.ts`) wajib ada dan lulus.
 
+## Aturan Menu Laporan Bidan, Ekspor, dan Privasi Data
+
+1. **Hak Akses dan Keamanan Parameter Ekspor**: Pembuatan dan pengunduhan laporan (PDF & Excel) HANYA dapat dilakukan oleh peran BIDAN (`requireBidan` pada halaman `/bidan/laporan`, `/bidan/laporan/[jenis]`, dan route handler `/api/laporan/ekspor`). Data pasien dan data medis DILARANG disertakan dalam query string URL (hanya parameter filter teknis: `jenis`, `format`, `periodeTipe`, `bulan`, `dari`, `sampai`, `status`, `kategoriUmur`, `tipeStok`).
+2. **Struktur Laporan Berbasis Registry Modular**: Setiap jenis laporan didefinisikan sebagai satu objek `LaporanDefinisi` di `src/lib/laporan/definisi/` dan didaftarkan ke `REGISTRY` (`src/lib/laporan/registry.ts`). Penambahan laporan baru (termasuk formulir resmi laporan bulanan bidan mendatang) dilakukan dengan membuat berkas definisi baru tanpa mengubah alur logika utama dan tanpa if-else raksasa.
+3. **Standar Ekspor PDF & Excel Serverless**:
+   - PDF dibuat menggunakan `jspdf` dan `jspdf-autotable` murni (tanpa browser headless/Chromium), memuat kop praktik resmi dari `ClinicSetting`, header tabel berulang tiap halaman (`everyPage`), nomor halaman di footer ("Halaman X dari Y"), dan ruang tanda tangan bidan di akhir.
+   - Excel dibuat menggunakan `exceljs` menghasilkan format `.xlsx` bersih (bukan CSV mentah) dengan header tebal berwarna brand (#0F5C55), lebar kolom pas, tipe sel angka/tanggal yang tepat, dan baris ringkasan total di bawah.
+   - Batas maksimal ekspor dibatasi hingga 5.000 baris dengan pesan galat ramah pengguna jika terlampaui.
+4. **Privasi Data Laporan**:
+   - Laporan agregat (Kunjungan Bulanan) hanya memuat agregat jenis layanan, kategori usia, dan status Baru/Lama tanpa mengekspos diagnosis sensitif atau resep internal.
+   - Laporan klinis (ANC, Imunisasi, KB, Umum) hanya memuat parameter klinis terkait (usia kehamilan, vital sign, vaksin, metode KB) dengan identitas nomor RM, nama pasien, dan usia. Catatan internal bidan (`MedicalRecord.catatan`) DILARANG disertakan.
+   - Laporan logistik (Stok Obat, Mutasi Obat) hanya memuat pergerakan inventaris dan nama obat tanpa mengaitkan identitas riwayat medis pasien.
+   - Laporan administrasi (Daftar Pasien, Janji Kunjungan) hanya memuat identitas kontak umum (nama, nomor RM, telepon, alamat ringkas, status).
+
+
 
