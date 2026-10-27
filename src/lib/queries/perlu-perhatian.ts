@@ -7,6 +7,12 @@ import {
   statusKedaluwarsa,
 } from "@/lib/stok";
 import { denganKembali } from "@/lib/navigasi";
+import {
+  formatUtcToYmd,
+  parsePureUtcDate,
+  getTodayJakartaYmd,
+} from "@/lib/pregnancy";
+import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
 
 export type JenisPerluPerhatian =
   | "KEDALUWARSA"
@@ -15,6 +21,13 @@ export type JenisPerluPerhatian =
   | "AKUN_BELUM_TERTAUT"
   | "HAMPIR_KEDALUWARSA"
   | "STOK_MENIPIS";
+
+export interface TanggalJanjiMenunggu {
+  tanggalYmd: string;
+  tanggalLabel: string;
+  jumlah: number;
+  href: string;
+}
 
 export interface PerluPerhatianItem {
   id: string;
@@ -26,6 +39,27 @@ export interface PerluPerhatianItem {
   badgeText: string;
   badgeVariant: "danger" | "warning" | "neutral" | "success";
   badgeIcon: "alert-triangle" | "alert-octagon" | "clock" | "user-check";
+  daftarTanggal?: TanggalJanjiMenunggu[];
+}
+
+async function ambilDataJanjiMenunggu(): Promise<
+  Array<{ id: string; tanggal: Date }> | number
+> {
+  if (prisma.appointment?.findMany) {
+    const res = await prisma.appointment.findMany({
+      where: { status: "MENUNGGU" },
+      orderBy: { tanggal: "asc" },
+      select: { id: true, tanggal: true },
+    });
+    if (Array.isArray(res)) return res;
+  }
+  if (prisma.appointment?.count) {
+    const cnt = await prisma.appointment.count({
+      where: { status: "MENUNGGU" },
+    });
+    if (typeof cnt === "number") return cnt;
+  }
+  return 0;
 }
 
 /**
@@ -38,34 +72,29 @@ export interface PerluPerhatianItem {
  * 5. Menipis
  */
 export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> {
-  const [medicines, janjiMenungguCount, akunBelumTertautCount] =
-    await Promise.all([
-      prisma.medicine.findMany({
-        where: { aktif: true },
-        select: {
-          id: true,
-          nama: true,
-          satuan: true,
-          batasMinimum: true,
-          batches: {
-            select: { kedaluwarsa: true, jumlahSisa: true },
-          },
+  const [medicines, janjiResult, akunBelumTertautCount] = await Promise.all([
+    prisma.medicine.findMany({
+      where: { aktif: true },
+      select: {
+        id: true,
+        nama: true,
+        satuan: true,
+        batasMinimum: true,
+        batches: {
+          select: { kedaluwarsa: true, jumlahSisa: true },
         },
-      }),
-      prisma.appointment?.count
-        ? prisma.appointment.count({
-            where: { status: "MENUNGGU" },
-          })
-        : Promise.resolve(0),
-      prisma.profile?.count
-        ? prisma.profile.count({
-            where: {
-              role: "PASIEN",
-              patients: { none: {} },
-            },
-          })
-        : Promise.resolve(0),
-    ]);
+      },
+    }),
+    ambilDataJanjiMenunggu(),
+    prisma.profile?.count
+      ? prisma.profile.count({
+          where: {
+            role: "PASIEN",
+            patients: { none: {} },
+          },
+        })
+      : Promise.resolve(0),
+  ]);
 
   const items: PerluPerhatianItem[] = [];
 
@@ -133,18 +162,72 @@ export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> 
   }
 
   // 2. Janji Menunggu Konfirmasi (Prioritas 2)
+  const isArrayResult = Array.isArray(janjiResult);
+  const janjiMenungguCount = isArrayResult
+    ? janjiResult.length
+    : (janjiResult as number);
+
   if (janjiMenungguCount > 0) {
-    items.push({
-      id: "item-janji-menunggu",
-      jenis: "JANJI_MENUNGGU",
-      prioritas: 2,
-      judul: `${janjiMenungguCount} janji menunggu konfirmasi`,
-      subjudul: "Perlu ditinjau dan dikonfirmasi atau ditolak",
-      href: denganKembali("/bidan/jadwal?status=menunggu", "/bidan"),
-      badgeText: "Menunggu",
-      badgeVariant: "warning",
-      badgeIcon: "clock",
-    });
+    if (isArrayResult && janjiResult.length > 0) {
+      const grouped = new Map<string, number>();
+      for (const j of janjiResult) {
+        const ymd = formatUtcToYmd(j.tanggal);
+        grouped.set(ymd, (grouped.get(ymd) || 0) + 1);
+      }
+
+      const daftarTanggal: TanggalJanjiMenunggu[] = Array.from(
+        grouped.entries(),
+      ).map(([ymd, jml]) => {
+        const d = parsePureUtcDate(ymd);
+        return {
+          tanggalYmd: ymd,
+          tanggalLabel: formatTanggalLengkapWib(d),
+          jumlah: jml,
+          href: denganKembali(
+            `/bidan/jadwal?tanggal=${ymd}&status=menunggu`,
+            "/bidan",
+          ),
+        };
+      });
+
+      const tanggalTerdekat = daftarTanggal[0].tanggalYmd;
+      const hrefRingkasan = denganKembali(
+        `/bidan/jadwal?tanggal=${tanggalTerdekat}&status=menunggu`,
+        "/bidan",
+      );
+
+      items.push({
+        id: "item-janji-menunggu",
+        jenis: "JANJI_MENUNGGU",
+        prioritas: 2,
+        judul: `${janjiMenungguCount} janji menunggu konfirmasi`,
+        subjudul:
+          daftarTanggal.length === 1
+            ? `Jadwal: ${daftarTanggal[0].tanggalLabel}`
+            : `Terdekat: ${daftarTanggal[0].tanggalLabel} (${daftarTanggal[0].jumlah} janji)`,
+        href: hrefRingkasan,
+        badgeText: "Menunggu",
+        badgeVariant: "warning",
+        badgeIcon: "clock",
+        daftarTanggal: daftarTanggal.length > 1 ? daftarTanggal : undefined,
+      });
+    } else {
+      const todayYmd = getTodayJakartaYmd();
+      items.push({
+        id: "item-janji-menunggu",
+        jenis: "JANJI_MENUNGGU",
+        prioritas: 2,
+        judul: `${janjiMenungguCount} janji menunggu konfirmasi`,
+        subjudul: "Perlu ditinjau dan dikonfirmasi atau ditolak",
+        href: denganKembali(
+          `/bidan/jadwal?tanggal=${todayYmd}&status=menunggu`,
+          "/bidan",
+        ),
+        badgeText: "Menunggu",
+        badgeVariant: "warning",
+        badgeIcon: "clock",
+      });
+    }
   }
 
   // 3. Akun Belum Ditautkan (Prioritas 3)

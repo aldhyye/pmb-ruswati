@@ -13,6 +13,8 @@ import {
 } from "@/lib/pregnancy";
 import { TabJanji } from "./_components/tab-janji";
 import { TabKontrol } from "./_components/tab-kontrol";
+import { BackLink } from "@/components/navigation/back-link";
+import { validasiTanggalJadwal } from "@/lib/waktu-wib";
 
 export const metadata = {
   title: "Jadwal Praktik & Kontrol Bidan",
@@ -27,6 +29,7 @@ interface PageProps {
     dari?: string;
     sampai?: string;
     page?: string;
+    kembali?: string;
   }>;
 }
 
@@ -37,10 +40,12 @@ export default async function JadwalPage({ searchParams }: PageProps) {
   const tab = params.tab === "kontrol" ? "kontrol" : "janji";
   const todayYmd = getTodayJakartaYmd();
 
-  const tanggal = params.tanggal || todayYmd;
+  // Validasi di server: format salah atau di luar batas jatuh ke hari ini (Asia/Jakarta)
+  const tanggal = validasiTanggalJadwal(params.tanggal);
   const status = params.status || "semua";
   const jenis = params.jenis || "semua";
   const page = parseInt(params.page || "1", 10) || 1;
+  const kembali = params.kembali;
 
   const dToday = parsePureUtcDate(todayYmd);
   const defaultEnd = new Date(dToday.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -67,8 +72,12 @@ export default async function JadwalPage({ searchParams }: PageProps) {
     });
   }
 
+  const kembaliSuffix = kembali ? `&kembali=${encodeURIComponent(kembali)}` : "";
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+      <BackLink requireKembali fallback="/bidan" />
+
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold text-ink">
           Jadwal Praktik
@@ -81,7 +90,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
       {/* Tab Switcher */}
       <div className="flex items-center gap-1 border-b border-line">
         <Link
-          href={`/bidan/jadwal?tab=janji&tanggal=${tanggal}${status !== "semua" ? `&status=${status}` : ""}`}
+          href={`/bidan/jadwal?tab=janji&tanggal=${tanggal}${status !== "semua" ? `&status=${status}` : ""}${kembaliSuffix}`}
           className={`px-4 py-2.5 text-xs font-semibold border-b-2 -mb-px transition-colors min-h-12 flex items-center ${
             tab === "janji"
               ? "border-teal-700 text-teal-700"
@@ -91,7 +100,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
           Janji Temu Pasien
         </Link>
         <Link
-          href={`/bidan/jadwal?tab=kontrol&dari=${dari}&sampai=${sampai}`}
+          href={`/bidan/jadwal?tab=kontrol&dari=${dari}&sampai=${sampai}${kembaliSuffix}`}
           className={`px-4 py-2.5 text-xs font-semibold border-b-2 -mb-px transition-colors min-h-12 flex items-center ${
             tab === "kontrol"
               ? "border-teal-700 text-teal-700"

@@ -89,3 +89,52 @@ export function dapatkanTujuhHariTerakhirWib(
 
   return result;
 }
+
+/**
+ * Memvalidasi parameter tanggal URL jadwal praktik di server.
+ * - Format harus tepat YYYY-MM-DD.
+ * - Tanggal harus sah kalender (bukan 2026-02-30 dsb).
+ * - Berada dalam rentang masuk akal (2020 s/d 2040).
+ * - Bila tidak valid, format salah, atau di luar rentang: fallback ke hari ini (Asia/Jakarta).
+ */
+export function validasiTanggalJadwal(
+  rawTanggal?: string | null,
+  fallbackNow?: Date,
+): string {
+  const todayYmd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(fallbackNow || new Date());
+
+  if (!rawTanggal || typeof rawTanggal !== "string") {
+    return todayYmd;
+  }
+
+  const trimmed = rawTanggal.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return todayYmd;
+  }
+
+  const [y, m, d] = trimmed.split("-").map(Number);
+  if (isNaN(y) || isNaN(m) || isNaN(d)) {
+    return todayYmd;
+  }
+
+  if (y < 2020 || y > 2040 || m < 1 || m > 12 || d < 1 || d > 31) {
+    return todayYmd;
+  }
+
+  const testDate = new Date(Date.UTC(y, m - 1, d));
+  if (
+    testDate.getUTCFullYear() !== y ||
+    testDate.getUTCMonth() !== m - 1 ||
+    testDate.getUTCDate() !== d
+  ) {
+    return todayYmd;
+  }
+
+  return trimmed;
+}
+

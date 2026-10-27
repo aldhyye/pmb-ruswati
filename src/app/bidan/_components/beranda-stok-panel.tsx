@@ -78,6 +78,20 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
                       {item.subjudul}
                     </p>
                   )}
+                  {item.daftarTanggal && item.daftarTanggal.length > 1 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1.5">
+                      {item.daftarTanggal.map((dt) => (
+                        <Link
+                          key={dt.tanggalYmd}
+                          href={dt.href}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-sunken text-teal-800 hover:bg-teal-50 hover:text-teal-900 border border-line transition-colors"
+                        >
+                          <span className="font-semibold">{dt.jumlah} janji</span>
+                          <span>({dt.tanggalLabel.split(",")[0]})</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="shrink-0">{renderBadge(item)}</div>
