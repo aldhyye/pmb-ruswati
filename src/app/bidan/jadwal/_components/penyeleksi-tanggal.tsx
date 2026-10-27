@@ -8,6 +8,7 @@ import {
   getTodayJakartaYmd,
 } from "@/lib/pregnancy";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
+import { DateField } from "@/components/DateField";
 
 interface PenyeleksiTanggalProps {
   tanggal: string;
@@ -89,15 +90,12 @@ export function PenyeleksiTanggal({ tanggal }: PenyeleksiTanggalProps) {
           </button>
         )}
 
-        <div className="relative">
-          <input
-            type="date"
-            value={tanggal}
-            onChange={handleInputChange}
-            aria-label="Pilih tanggal jadwal"
-            className="px-3 py-1.5 text-xs bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
-          />
-        </div>
+        <DateField
+          value={tanggal}
+          onChange={handleInputChange}
+          aria-label="Pilih tanggal jadwal"
+          className="text-xs min-h-12 w-auto"
+        />
       </div>
     </div>
   );

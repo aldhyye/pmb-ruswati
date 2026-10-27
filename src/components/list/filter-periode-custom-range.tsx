@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { DateField } from "@/components/DateField";
 
 interface FilterPeriodeCustomRangeProps {
   initialDari?: string;
@@ -62,43 +63,27 @@ export function FilterPeriodeCustomRange({
 
       {/* Input Dari & Sampai Bertumpuk (40px, font 16px) */}
       <div className="space-y-2">
-        <div>
-          <label
-            htmlFor="filter-periode-dari"
-            className="block text-[11px] font-medium text-ink-2 mb-1"
-          >
-            Dari
-          </label>
-          <input
-            id="filter-periode-dari"
-            type="date"
-            value={localDari}
-            onChange={(e) => {
-              setLocalDari(e.target.value);
-              setErrorMsg("");
-            }}
-            className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-          />
-        </div>
+        <DateField
+          id="filter-periode-dari"
+          label="Dari"
+          value={localDari}
+          onChange={(e) => {
+            setLocalDari(e.target.value);
+            setErrorMsg("");
+          }}
+          className="min-h-10 text-sm"
+        />
 
-        <div>
-          <label
-            htmlFor="filter-periode-sampai"
-            className="block text-[11px] font-medium text-ink-2 mb-1"
-          >
-            Sampai
-          </label>
-          <input
-            id="filter-periode-sampai"
-            type="date"
-            value={localSampai}
-            onChange={(e) => {
-              setLocalSampai(e.target.value);
-              setErrorMsg("");
-            }}
-            className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-          />
-        </div>
+        <DateField
+          id="filter-periode-sampai"
+          label="Sampai"
+          value={localSampai}
+          onChange={(e) => {
+            setLocalSampai(e.target.value);
+            setErrorMsg("");
+          }}
+          className="min-h-10 text-sm"
+        />
       </div>
 
       {/* Pesan Error */}

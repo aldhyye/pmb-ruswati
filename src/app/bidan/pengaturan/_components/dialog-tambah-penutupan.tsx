@@ -7,6 +7,7 @@ import {
   cekJanjiTanggalTutupAction,
   type ActionResult,
 } from "../actions";
+import { DateField } from "@/components/DateField";
 
 interface DialogTambahPenutupanProps {
   isOpen: boolean;
@@ -79,24 +80,15 @@ export function DialogTambahPenutupan({
         )}
 
         <form action={formAddAction} className="space-y-4">
-          <div>
-            <label
-              htmlFor="tanggal"
-              className="block text-xs font-semibold text-ink mb-1"
-            >
-              Tanggal Tutup <span className="text-danger">*</span>
-            </label>
-            <input
-              id="tanggal"
-              name="tanggal"
-              type="date"
-              min={minDate}
-              value={selectedTanggal}
-              onChange={handleTanggalChange}
-              required
-              className="w-full px-3 py-2 text-base sm:text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 tabular-nums"
-            />
-          </div>
+          <DateField
+            id="tanggal"
+            name="tanggal"
+            label="Tanggal Tutup"
+            required
+            min={minDate}
+            value={selectedTanggal}
+            onChange={handleTanggalChange}
+          />
 
           {isCheckingJanji && (
             <p className="text-xs text-ink-2">Memeriksa janji temu terdaftar...</p>

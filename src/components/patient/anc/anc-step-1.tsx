@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { AncVisitInput } from "@/lib/validation/anc";
 import { FormField } from "@/components/ui/FormField";
+import { DateField } from "@/components/DateField";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AncAutoResultsCard, type DebouncedResults } from "./anc-auto-results-card";
@@ -27,20 +28,18 @@ export function AncStep1({
   return (
     <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-5">
       {/* Tanggal Kunjungan */}
-      <FormField
+      <DateField
         id="anc-tanggalKunjungan"
         label="Tanggal Kunjungan"
-        type="date"
         error={errors.tanggalKunjungan?.message}
         {...register("tanggalKunjungan")}
       />
 
       {/* HPHT tepat di bawah tanggal kunjungan */}
       <div>
-        <FormField
+        <DateField
           id="anc-hpht"
           label="Hari Pertama Haid Terakhir (HPHT)"
-          type="date"
           error={errors.hpht?.message}
           {...register("hpht")}
         />

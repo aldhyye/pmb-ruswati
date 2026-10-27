@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { presetPeriode, type PresetPeriode } from "@/lib/periode";
+import { DateField } from "@/components/DateField";
 
 interface FilterPeriodeDesktopProps {
   currentDari?: string | null;
@@ -121,43 +122,27 @@ export function FilterPeriodeDesktop({
           </div>
 
           <div className="space-y-1.5">
-            <div>
-              <label
-                htmlFor="desktop-periode-dari"
-                className="block text-[11px] font-medium text-ink-2 mb-0.5"
-              >
-                Dari
-              </label>
-              <input
-                id="desktop-periode-dari"
-                type="date"
-                value={localDari}
-                onChange={(e) => {
-                  setLocalDari(e.target.value);
-                  setErrorMsg("");
-                }}
-                className="w-full min-w-0 h-10 px-2.5 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-              />
-            </div>
+            <DateField
+              id="desktop-periode-dari"
+              label="Dari"
+              value={localDari}
+              onChange={(e) => {
+                setLocalDari(e.target.value);
+                setErrorMsg("");
+              }}
+              className="min-h-10 text-sm"
+            />
 
-            <div>
-              <label
-                htmlFor="desktop-periode-sampai"
-                className="block text-[11px] font-medium text-ink-2 mb-0.5"
-              >
-                Sampai
-              </label>
-              <input
-                id="desktop-periode-sampai"
-                type="date"
-                value={localSampai}
-                onChange={(e) => {
-                  setLocalSampai(e.target.value);
-                  setErrorMsg("");
-                }}
-                className="w-full min-w-0 h-10 px-2.5 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-              />
-            </div>
+            <DateField
+              id="desktop-periode-sampai"
+              label="Sampai"
+              value={localSampai}
+              onChange={(e) => {
+                setLocalSampai(e.target.value);
+                setErrorMsg("");
+              }}
+              className="min-h-10 text-sm"
+            />
           </div>
 
           {/* Satu baris pesan error */}

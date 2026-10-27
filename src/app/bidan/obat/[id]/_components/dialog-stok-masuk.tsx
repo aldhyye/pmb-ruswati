@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { catatStokMasukAction } from "../../actions";
 import { Loader2 } from "lucide-react";
+import { DateField } from "@/components/DateField";
 
 interface DialogStokMasukProps {
   isOpen: boolean;
@@ -94,20 +95,12 @@ function StokMasukFormContent({
         />
       </div>
 
-      <div>
-        <label className="block text-xs sm:text-sm font-medium text-ink mb-1.5">
-          Tanggal Kedaluwarsa (Opsional)
-        </label>
-        <input
-          type="date"
-          value={kedaluwarsa}
-          onChange={(e) => setKedaluwarsa(e.target.value)}
-          className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
-        />
-        <p className="text-xs text-ink-2 mt-1">
-          Batch yang sudah kedaluwarsa tidak dapat dicatat masuk.
-        </p>
-      </div>
+      <DateField
+        label="Tanggal Kedaluwarsa (Opsional)"
+        value={kedaluwarsa}
+        onChange={(e) => setKedaluwarsa(e.target.value)}
+        helperText="Batch yang sudah kedaluwarsa tidak dapat dicatat masuk."
+      />
 
       <div>
         <label className="block text-xs sm:text-sm font-medium text-ink mb-1.5">

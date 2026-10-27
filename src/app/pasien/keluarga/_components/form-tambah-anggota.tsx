@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useActionState } from "react";
 import { UserPlus, AlertCircle, X } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
+import { DateField } from "@/components/DateField";
 import { Button } from "@/components/ui/Button";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import {
@@ -87,10 +88,9 @@ export function FormTambahAnggota({
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <FormField
+          <DateField
             id="tanggalLahir"
             name="tanggalLahir"
-            type="date"
             label="Tanggal Lahir"
             required
             max={getTodayJakartaYmd()}

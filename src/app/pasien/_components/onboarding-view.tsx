@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { UserPlus, UserCheck, Mail, AlertCircle, ArrowLeft } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
+import { DateField } from "@/components/DateField";
 import { Button } from "@/components/ui/Button";
 import { buatPasienBaruAction, type OnboardingActionState } from "../actions";
 
@@ -134,11 +135,10 @@ export function OnboardingView({ userEmail }: OnboardingViewProps) {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
+              <DateField
                 label="Tanggal Lahir"
                 name="tanggalLahir"
                 id="tanggalLahir"
-                type="date"
                 required
                 error={state.fieldErrors?.tanggalLahir?.[0]}
               />

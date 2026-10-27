@@ -4,6 +4,7 @@ import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-f
 import { Calendar } from "lucide-react";
 import type { ImmunizationVisitInput } from "./types";
 import { addMonths } from "@/lib/tanggal";
+import { DateField } from "@/components/DateField";
 
 interface ImunisasiNextScheduleSectionProps {
   tanggalKunjungan: string;
@@ -46,45 +47,35 @@ export function ImunisasiNextScheduleSection({
 
       <div className="space-y-4">
         <div className="max-w-md">
-          <label
-            htmlFor="tanggalBerikutnya"
-            className="block text-xs font-semibold text-ink mb-1.5"
-          >
-            Tanggal Imunisasi Berikutnya (Opsional)
-          </label>
-          <input
+          <DateField
             id="tanggalBerikutnya"
-            type="date"
+            label="Tanggal Imunisasi Berikutnya (Opsional)"
             min={minDate}
+            error={errors.tanggalBerikutnya?.message}
+            shortcuts={
+              setValue ? (
+                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span className="text-xs text-ink-2 font-medium">Pintasan:</span>
+                  {[1, 2, 3, 6].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setValue("tanggalBerikutnya", addMonths(tanggalKunjungan, m), {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                      }}
+                      className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 flex items-center justify-center"
+                    >
+                      {m} bln
+                    </button>
+                  ))}
+                </div>
+              ) : undefined
+            }
             {...register("tanggalBerikutnya")}
-            className="w-full px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
-          {errors.tanggalBerikutnya?.message && (
-            <p className="text-xs text-danger mt-1 font-medium">
-              {errors.tanggalBerikutnya.message}
-            </p>
-          )}
-
-          {setValue && (
-            <div className="flex flex-wrap items-center gap-2 mt-2.5">
-              <span className="text-xs text-ink-2 font-medium">Pintasan:</span>
-              {[1, 2, 3, 6].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    setValue("tanggalBerikutnya", addMonths(tanggalKunjungan, m), {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }}
-                  className="px-3 py-2 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
-                >
-                  {m} bulan
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         <div>

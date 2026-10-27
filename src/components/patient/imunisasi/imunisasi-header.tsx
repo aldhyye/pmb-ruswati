@@ -4,6 +4,7 @@ import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { ImmunizationVisitInput, PatientImunisasiProps } from "./types";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import { hitungUsia, formatUsia } from "@/lib/usia";
+import { DateField } from "@/components/DateField";
 
 interface ImunisasiHeaderProps {
   patient: PatientImunisasiProps;
@@ -47,25 +48,15 @@ export function ImunisasiHeader({
       </div>
 
       <div className="max-w-xs">
-        <label
-          htmlFor="tanggalKunjungan"
-          className="block text-xs font-semibold text-ink mb-1.5"
-        >
-          Tanggal Kunjungan <span className="text-danger">*</span>
-        </label>
-        <input
+        <DateField
           id="tanggalKunjungan"
-          type="date"
+          label="Tanggal Kunjungan"
+          required
           min={patient.tanggalLahir}
           max={maxDate}
+          error={errors.tanggalKunjungan?.message}
           {...register("tanggalKunjungan")}
-          className="w-full px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
         />
-        {errors.tanggalKunjungan?.message && (
-          <p className="text-xs text-danger mt-1 font-medium">
-            {errors.tanggalKunjungan.message}
-          </p>
-        )}
       </div>
     </div>
   );

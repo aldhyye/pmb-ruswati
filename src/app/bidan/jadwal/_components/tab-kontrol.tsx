@@ -9,6 +9,7 @@ import { formatNomorRm } from "@/lib/nomor-rm";
 import { formatTanggal } from "@/lib/format";
 import type { KontrolTerjadwalResult } from "@/lib/queries/jadwal";
 import { Pagination } from "@/components/list/Pagination";
+import { DateField } from "@/components/DateField";
 
 interface TabKontrolProps {
   data: KontrolTerjadwalResult;
@@ -46,21 +47,20 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
 
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-ink-2">Dari:</span>
-            <input
-              type="date"
+            <DateField
               value={startDate}
               onChange={(e) => handleDateChange("dari", e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-paper border border-line rounded-lg text-ink tabular-nums min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              aria-label="Tanggal mulai kontrol"
+              className="text-xs min-h-12 w-auto"
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-ink-2">Sampai:</span>
-            <input
-              type="date"
+            <span className="text-xs text-ink-2">s.d.</span>
+            <DateField
               value={endDate}
               onChange={(e) => handleDateChange("sampai", e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-paper border border-line rounded-lg text-ink tabular-nums min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              aria-label="Tanggal akhir kontrol"
+              className="text-xs min-h-12 w-auto"
             />
           </div>
         </div>

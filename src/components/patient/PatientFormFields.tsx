@@ -2,6 +2,7 @@ import React from "react";
 import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import type { PatientInput } from "@/lib/validation/patient";
 import { FormField } from "@/components/ui/FormField";
+import { DateField } from "@/components/DateField";
 
 interface PatientFormFieldsProps {
   register: UseFormRegister<PatientInput>;
@@ -29,10 +30,9 @@ export function PatientFormFields({
       />
 
       {/* Tanggal Lahir */}
-      <FormField
+      <DateField
         id="patient-tanggalLahir"
         label="Tanggal Lahir"
-        type="date"
         error={errors.tanggalLahir?.message || serverFieldErrors?.tanggalLahir?.[0]}
         {...register("tanggalLahir")}
       />

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
 import { ShieldCheck, AlertCircle } from "lucide-react";
 import { formatNomorRm } from "@/lib/nomor-rm";
+import { DateField } from "@/components/DateField";
 import {
   DAFTAR_METODE_KB,
   STATUS_AKSEPTOR_OPTIONS,
@@ -74,52 +75,31 @@ export function KbStatusMetodeSection({
         </div>
 
         <div className="w-full sm:w-auto">
-          <label
-            htmlFor="tanggalKunjungan"
-            className="block text-xs font-semibold text-ink mb-1"
-          >
-            Tanggal Kunjungan <span className="text-danger">*</span>
-          </label>
-          <input
+          <DateField
             id="tanggalKunjungan"
-            type="date"
+            label="Tanggal Kunjungan"
+            required
             min={patient.tanggalLahir}
             max={maxDate}
+            error={errors.tanggalKunjungan?.message}
+            className="sm:w-44"
             {...register("tanggalKunjungan")}
-            className="w-full sm:w-44 px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
-          {errors.tanggalKunjungan?.message && (
-            <p className="text-xs text-danger mt-1 font-medium">
-              {errors.tanggalKunjungan.message}
-            </p>
-          )}
         </div>
       </div>
 
       {/* Skrining Kehamilan & HPHT Terakhir */}
       <div className="bg-sunken/40 border border-line rounded-xl p-4 space-y-4">
         <div>
-          <label
-            htmlFor="hphtTerakhir"
-            className="block text-xs font-semibold text-ink mb-1.5"
-          >
-            HPHT Terakhir (Opsional)
-          </label>
-          <input
+          <DateField
             id="hphtTerakhir"
-            type="date"
+            label="HPHT Terakhir (Opsional)"
             max={maxDate}
+            helperText="Hari pertama haid terakhir. Tidak boleh setelah tanggal kunjungan."
+            error={errors.hphtTerakhir?.message}
+            className="sm:w-48"
             {...register("hphtTerakhir")}
-            className="w-full sm:w-48 px-3 py-2 text-base bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 tabular-nums min-h-12"
           />
-          <p className="text-[11px] text-ink-2 mt-1">
-            Hari pertama haid terakhir. Tidak boleh setelah tanggal kunjungan.
-          </p>
-          {errors.hphtTerakhir?.message && (
-            <p className="text-xs text-danger mt-1 font-medium">
-              {errors.hphtTerakhir.message}
-            </p>
-          )}
         </div>
 
         <div className="pt-1">

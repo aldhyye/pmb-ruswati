@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { createMedicineAction, updateMedicineAction } from "../actions";
 import { Loader2 } from "lucide-react";
 import { ObatConflictAlert } from "./obat-conflict-alert";
+import { DateField } from "@/components/DateField";
 
 export interface ObatEditData {
   id: string;
@@ -187,14 +188,10 @@ function ObatFormContent({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">
-                Kedaluwarsa
-              </label>
-              <input
-                type="date"
+              <DateField
+                label="Kedaluwarsa"
                 value={stokAwalKedaluwarsa}
                 onChange={(e) => setStokAwalKedaluwarsa(e.target.value)}
-                className="w-full min-h-12 px-3 py-2 text-base text-ink bg-white border border-line rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2"
               />
             </div>
           </div>

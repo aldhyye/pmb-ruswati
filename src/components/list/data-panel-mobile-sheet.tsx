@@ -5,6 +5,7 @@ import { SlidersHorizontal, RotateCcw } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { presetPeriode, type PresetPeriode } from "@/lib/periode";
 import type { JenisOption } from "./filter-jenis-popover";
+import { DateField } from "@/components/DateField";
 
 interface DataPanelMobileSheetProps {
   activeCount: number;
@@ -171,28 +172,18 @@ export function DataPanelMobileSheet({
               </div>
 
               <div className="space-y-2 pt-1">
-                <div>
-                  <label className="block text-xs font-medium text-ink-2 mb-1">
-                    Dari Tanggal
-                  </label>
-                  <input
-                    type="date"
-                    value={tempDari}
-                    onChange={(e) => setTempDari(e.target.value)}
-                    className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink-2 mb-1">
-                    Sampai Tanggal
-                  </label>
-                  <input
-                    type="date"
-                    value={tempSampai}
-                    onChange={(e) => setTempSampai(e.target.value)}
-                    className="w-full min-w-0 h-10 px-3 text-base rounded-lg border border-line bg-card text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                  />
-                </div>
+                <DateField
+                  label="Dari Tanggal"
+                  value={tempDari}
+                  onChange={(e) => setTempDari(e.target.value)}
+                  className="min-h-10 text-sm"
+                />
+                <DateField
+                  label="Sampai Tanggal"
+                  value={tempSampai}
+                  onChange={(e) => setTempSampai(e.target.value)}
+                  className="min-h-10 text-sm"
+                />
               </div>
             </div>
           )}
