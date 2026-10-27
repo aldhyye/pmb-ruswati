@@ -49,7 +49,7 @@ export function LaporanListMobile({
                     <p className="text-[10px] text-ink-2 uppercase tracking-wider">
                       {col.header}
                     </p>
-                    <p className="text-ink font-medium break-words">
+                    <p className="text-ink font-medium wrap-break-word">
                       {displayVal}
                     </p>
                   </div>
