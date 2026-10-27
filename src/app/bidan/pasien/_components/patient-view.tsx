@@ -21,6 +21,7 @@ interface PatientItem {
   telepon?: string | null;
   userId?: string | null;
   aktif: boolean;
+  namaPemilikAkun?: string | null;
 }
 
 interface PatientViewProps {
@@ -107,7 +108,7 @@ export function PatientView({
         description="Daftar rekam medis pasien Praktik Mandiri Bidan Ruswati"
         action={actionButton}
         enableSearch
-        searchPlaceholder="Cari nama pasien atau No. RM..."
+        searchPlaceholder="Cari nama pasien, pemilik akun, atau No. RM..."
         searchValue={q}
         activeChips={activeChips}
         onResetAll={handleResetAll}

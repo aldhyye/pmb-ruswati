@@ -64,7 +64,21 @@ export default async function DetailPasienPage({
         where: { id },
         include: {
           profile: {
-            select: { email: true },
+            select: {
+              id: true,
+              email: true,
+              patients: {
+                select: {
+                  id: true,
+                  nama: true,
+                  rmSeq: true,
+                  tanggalLahir: true,
+                  telepon: true,
+                  aktif: true,
+                },
+                orderBy: { createdAt: "asc" },
+              },
+            },
           },
         },
       }),

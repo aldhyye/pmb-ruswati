@@ -4,6 +4,7 @@ import { formatTanggal, formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { DeactivatePatientButton } from "@/components/patient/DeactivatePatientButton";
 import { Edit3, UserCheck, UserX } from "lucide-react";
+import { KartuKeluarga, type AnggotaKeluargaItem } from "./kartu-keluarga";
 
 interface PatientIdentityTabProps {
   patient: {
@@ -15,14 +16,25 @@ interface PatientIdentityTabProps {
     telepon?: string | null;
     alamat: string;
     userId?: string | null;
+    aktif?: boolean;
     createdAt: Date | string;
-    profile?: { email: string } | null;
+    profile?: {
+      id: string;
+      email: string;
+      patients: AnggotaKeluargaItem[];
+    } | null;
   };
 }
 
 export function PatientIdentityTab({ patient }: PatientIdentityTabProps) {
+  const hasFamilyAccount =
+    Boolean(patient.userId) &&
+    Boolean(patient.profile) &&
+    (patient.profile?.patients?.length ?? 0) > 0;
+
   return (
-    <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
+    <div className="space-y-6">
+      <div className="bg-card border border-line rounded-lg p-5 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
         <div>
           <h2 className="text-base font-semibold text-ink">
@@ -129,6 +141,16 @@ export function PatientIdentityTab({ patient }: PatientIdentityTabProps) {
           patientNama={patient.nama}
         />
       </div>
+    </div>
+
+      {hasFamilyAccount && patient.profile && (
+        <KartuKeluarga
+          currentPatientId={patient.id}
+          owner={patient.profile.patients[0]}
+          email={patient.profile.email}
+          familyMembers={patient.profile.patients}
+        />
+      )}
     </div>
   );
 }

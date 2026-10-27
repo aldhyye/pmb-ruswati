@@ -22,7 +22,7 @@ export default async function PasienListPage({
   const pageSize = UKURAN_HALAMAN_BARIS;
   const skip = (currentPage - 1) * pageSize;
 
-  // 2. Filter pencarian (mencakup semua pasien, aktif maupun nonaktif)
+  // 2. Filter pencarian (mencakup semua pasien, aktif maupun nonaktif, serta pemilik akun keluarga)
   const rmSeqNum = q ? parseSearchRm(q) : null;
   const where = q
     ? rmSeqNum
@@ -31,18 +31,36 @@ export default async function PasienListPage({
             { rmSeq: rmSeqNum },
             { nama: { contains: q, mode: "insensitive" as const } },
             { namaOrangTua: { contains: q, mode: "insensitive" as const } },
+            {
+              profile: {
+                patients: {
+                  some: {
+                    nama: { contains: q, mode: "insensitive" as const },
+                  },
+                },
+              },
+            },
           ],
         }
       : {
           OR: [
             { nama: { contains: q, mode: "insensitive" as const } },
             { namaOrangTua: { contains: q, mode: "insensitive" as const } },
+            {
+              profile: {
+                patients: {
+                  some: {
+                    nama: { contains: q, mode: "insensitive" as const },
+                  },
+                },
+              },
+            },
           ],
         }
     : {};
 
   // 3. Eksekusi query (urutan: aktif dulu lalu nonaktif, lalu nama)
-  const [totalCount, patients] = await Promise.all([
+  const [totalCount, rawPatients] = await Promise.all([
     prisma.patient.count({ where }),
     prisma.patient.findMany({
       where,
@@ -58,9 +76,32 @@ export default async function PasienListPage({
         telepon: true,
         userId: true,
         aktif: true,
+        profile: {
+          select: {
+            patients: {
+              select: {
+                nama: true,
+              },
+              orderBy: { createdAt: "asc" },
+              take: 1,
+            },
+          },
+        },
       },
     }),
   ]);
+
+  const patients = rawPatients.map((p) => ({
+    id: p.id,
+    rmSeq: p.rmSeq,
+    nama: p.nama,
+    namaOrangTua: p.namaOrangTua,
+    tanggalLahir: p.tanggalLahir,
+    telepon: p.telepon,
+    userId: p.userId,
+    aktif: p.aktif,
+    namaPemilikAkun: p.profile?.patients[0]?.nama ?? null,
+  }));
 
   const totalPages = Math.ceil(totalCount / pageSize);
   const from = totalCount === 0 ? 0 : skip + 1;

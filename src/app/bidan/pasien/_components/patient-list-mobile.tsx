@@ -47,6 +47,11 @@ export function PatientListMobile({ patients }: PatientListMobileProps) {
               • {formatUmur(p.tanggalLahir)}
               {p.namaOrangTua ? ` • Ortu: ${p.namaOrangTua}` : ""}
             </p>
+            {p.userId && p.namaPemilikAkun && (
+              <p className="text-xs text-ink-2 mt-0.5 truncate">
+                Keluarga: <span className="font-medium text-ink">{p.namaPemilikAkun}</span>
+              </p>
+            )}
           </div>
           <div className="shrink-0 flex items-center gap-2">
             {p.userId ? (

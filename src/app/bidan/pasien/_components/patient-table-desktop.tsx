@@ -18,6 +18,7 @@ export interface PatientListItem {
   telepon?: string | null;
   userId?: string | null;
   aktif: boolean;
+  namaPemilikAkun?: string | null;
 }
 
 interface PatientTableDesktopProps {
@@ -93,9 +94,19 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
               </td>
               <td className="px-4 py-3.5">
                 {p.userId ? (
-                  <Badge variant="success" icon={<UserCheck size={12} />}>
-                    Tertaut
-                  </Badge>
+                  <div className="space-y-0.5">
+                    <Badge variant="success" icon={<UserCheck size={12} />}>
+                      Tertaut
+                    </Badge>
+                    {p.namaPemilikAkun && (
+                      <p
+                        className="text-xs text-ink-2 truncate max-w-[160px]"
+                        title={`Keluarga: ${p.namaPemilikAkun}`}
+                      >
+                        Keluarga: <span className="font-medium text-ink">{p.namaPemilikAkun}</span>
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <Badge variant="neutral" icon={<UserX size={12} />}>
                     Tanpa akun
