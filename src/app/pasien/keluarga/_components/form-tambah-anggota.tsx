@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useActionState } from "react";
 import { UserPlus, AlertCircle, X } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
@@ -37,9 +37,11 @@ export function FormTambahAnggota({
     return umur < 5;
   })();
 
-  if (state.success) {
-    onBatal();
-  }
+  useEffect(() => {
+    if (state.success) {
+      onBatal();
+    }
+  }, [state.success, onBatal]);
 
   return (
     <div className="bg-card border border-teal-700/30 rounded-xl p-5 space-y-4 shadow-sm">
