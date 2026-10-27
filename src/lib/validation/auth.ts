@@ -25,5 +25,30 @@ export const daftarSchema = z.object({
     .max(72, "Kata sandi maksimal 72 karakter."),
 });
 
+export const lupaSandiSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email wajib diisi.")
+    .email("Format email tidak valid."),
+});
+
+export const aturUlangSandiSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Kata sandi minimal 8 karakter.")
+      .max(72, "Kata sandi maksimal 72 karakter."),
+    konfirmasiPassword: z
+      .string()
+      .min(1, "Konfirmasi kata sandi wajib diisi."),
+  })
+  .refine((data) => data.password === data.konfirmasiPassword, {
+    message: "Konfirmasi kata sandi tidak cocok.",
+    path: ["konfirmasiPassword"],
+  });
+
 export type MasukInput = z.infer<typeof masukSchema>;
 export type DaftarInput = z.infer<typeof daftarSchema>;
+export type LupaSandiInput = z.infer<typeof lupaSandiSchema>;
+export type AturUlangSandiInput = z.infer<typeof aturUlangSandiSchema>;
+

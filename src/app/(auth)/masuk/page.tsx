@@ -1,13 +1,33 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, Suspense } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { masukAction, type ActionState } from "./actions";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 
 const initialState: ActionState = {};
+
+function PesanSuksesBanner() {
+  const searchParams = useSearchParams();
+  const pesan = searchParams.get("pesan");
+  if (pesan === "sandi_diperbarui") {
+    return (
+      <div
+        role="status"
+        className="mb-5 rounded-lg border border-success/30 bg-success-bg p-3.5 text-xs text-success flex items-start gap-2"
+      >
+        <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden />
+        <span>
+          Kata sandi Anda berhasil diperbarui. Silakan masuk dengan kata sandi baru.
+        </span>
+      </div>
+    );
+  }
+  return null;
+}
 
 export default function MasukPage() {
   const [state, action, isPending] = useActionState(masukAction, initialState);
@@ -31,6 +51,10 @@ export default function MasukPage() {
           <h2 className="text-base font-semibold text-ink mb-6">
             Masuk ke akun Anda
           </h2>
+
+          <Suspense fallback={null}>
+            <PesanSuksesBanner />
+          </Suspense>
 
           {/* Ringkasan error global */}
           {state.errors && state.errors.length > 0 && (
