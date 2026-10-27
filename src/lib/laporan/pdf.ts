@@ -71,7 +71,12 @@ export function generateLaporanPdf<TRow>({
       if (col.id === "no") {
         return (idx + 1).toString();
       }
-      const val = col.getValue(row);
+      const val =
+        typeof col.getValue === "function"
+          ? col.getValue(row)
+          : typeof row === "object" && row !== null
+          ? (row as Record<string, unknown>)[col.id]
+          : undefined;
       return col.format ? col.format(val, row) : val === null || val === undefined ? "-" : String(val);
     }),
   );

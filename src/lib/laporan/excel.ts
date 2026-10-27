@@ -74,7 +74,12 @@ export async function generateLaporanExcel<TRow>({
     const rowValues: (string | number)[] = [idx + 1];
 
     activeColumns.forEach((col) => {
-      const val = col.getValue(row);
+      const val =
+        typeof col.getValue === "function"
+          ? col.getValue(row)
+          : typeof row === "object" && row !== null
+          ? (row as Record<string, unknown>)[col.id]
+          : undefined;
       if (val === null || val === undefined) {
         rowValues.push("-");
       } else if (col.excelType === "number" && typeof val === "number") {

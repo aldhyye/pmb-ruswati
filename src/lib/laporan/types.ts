@@ -19,7 +19,7 @@ export interface LaporanColumn<TRow = unknown> {
   align?: "left" | "center" | "right";
   width?: number;
   excelType?: "string" | "number" | "date";
-  getValue: (row: TRow) => unknown;
+  getValue?: (row: TRow) => unknown;
   format?: (value: unknown, row: TRow) => string;
 }
 
@@ -113,3 +113,41 @@ export const eksporQuerySchema = z.object({
   tipeStok: z.string().optional(),
   q: z.string().optional(),
 });
+
+export interface ClientLaporanColumn {
+  id: string;
+  header: string;
+  align?: "left" | "center" | "right";
+  width?: number;
+}
+
+export interface ClientLaporanDefinisi {
+  id: JenisLaporan;
+  judul: string;
+  judulDokumen: string;
+  deskripsi: string;
+  kategori: KategoriLaporan;
+  iconName: string;
+  filterFields?: FilterFieldDef[];
+  columns: ClientLaporanColumn[];
+}
+
+export function toClientLaporanDefinisi(
+  def: LaporanDefinisi<unknown>,
+): ClientLaporanDefinisi {
+  return {
+    id: def.id,
+    judul: def.judul,
+    judulDokumen: def.judulDokumen,
+    deskripsi: def.deskripsi,
+    kategori: def.kategori,
+    iconName: def.iconName,
+    filterFields: def.filterFields,
+    columns: def.columns.map((c) => ({
+      id: c.id,
+      header: c.header,
+      align: c.align,
+      width: c.width,
+    })),
+  };
+}

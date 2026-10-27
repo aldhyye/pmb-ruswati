@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type {
-  LaporanDefinisi,
+  ClientLaporanDefinisi,
   LaporanDataResult,
   LaporanFilter,
 } from "@/lib/laporan/types";
@@ -14,7 +14,7 @@ import { LaporanListMobile } from "./laporan-list-mobile";
 import { EmptyState } from "@/components/list/EmptyState";
 
 interface LaporanViewProps {
-  laporan: LaporanDefinisi<unknown>;
+  laporan: ClientLaporanDefinisi;
   dataResult: LaporanDataResult<unknown>;
   currentFilter: LaporanFilter;
   currentPage: number;

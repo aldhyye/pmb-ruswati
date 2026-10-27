@@ -3,11 +3,11 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { DateField } from "@/components/DateField";
-import type { LaporanDefinisi, LaporanFilter } from "@/lib/laporan/types";
+import type { ClientLaporanDefinisi, LaporanFilter } from "@/lib/laporan/types";
 import { dapatkanBulanBerjalanWib } from "@/lib/laporan/periode";
 
 interface LaporanFilterBarProps {
-  laporan: LaporanDefinisi<unknown>;
+  laporan: ClientLaporanDefinisi;
   currentFilter: LaporanFilter;
 }
 

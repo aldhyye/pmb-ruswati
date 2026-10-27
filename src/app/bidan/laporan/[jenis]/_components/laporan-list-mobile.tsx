@@ -1,7 +1,7 @@
-import type { LaporanDefinisi } from "@/lib/laporan/types";
+import type { ClientLaporanDefinisi } from "@/lib/laporan/types";
 
 interface LaporanListMobileProps {
-  laporan: LaporanDefinisi<unknown>;
+  laporan: ClientLaporanDefinisi;
   rows: unknown[];
   startIndex: number;
 }
@@ -17,10 +17,14 @@ export function LaporanListMobile({
   return (
     <div className="md:hidden divide-y divide-line/70 bg-card">
       {rows.map((row, idx) => {
-        const rowKey =
-          typeof row === "object" && row !== null && "id" in row
-            ? String((row as { id: unknown }).id)
-            : idx;
+        const rowObj =
+          typeof row === "object" && row !== null
+            ? (row as Record<string, unknown>)
+            : {};
+        const rowKey = "id" in rowObj ? String(rowObj.id) : idx;
+
+        const firstCol = columns[0];
+        const firstVal = firstCol ? rowObj[firstCol.id] : null;
 
         return (
           <div key={rowKey} className="p-3.5 space-y-2">
@@ -28,21 +32,20 @@ export function LaporanListMobile({
               <span className="font-semibold text-teal-700">
                 #{startIndex + idx + 1}
               </span>
-              {columns[0] && (
+              {firstCol && (
                 <span className="font-medium text-ink">
-                  {String(columns[0].getValue(row))}
+                  {firstVal === null || firstVal === undefined
+                    ? "-"
+                    : String(firstVal)}
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
               {columns.slice(1).map((col) => {
-                const val = col.getValue(row);
-                const displayVal = col.format
-                  ? col.format(val, row)
-                  : val === null || val === undefined
-                  ? "-"
-                  : String(val);
+                const val = rowObj[col.id];
+                const displayVal =
+                  val === null || val === undefined ? "-" : String(val);
 
                 return (
                   <div key={col.id} className="space-y-0.5">

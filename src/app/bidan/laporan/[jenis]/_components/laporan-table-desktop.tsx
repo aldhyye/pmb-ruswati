@@ -1,7 +1,7 @@
-import type { LaporanDefinisi } from "@/lib/laporan/types";
+import type { ClientLaporanDefinisi } from "@/lib/laporan/types";
 
 interface LaporanTableDesktopProps {
-  laporan: LaporanDefinisi<unknown>;
+  laporan: ClientLaporanDefinisi;
   rows: unknown[];
   startIndex: number;
 }
@@ -56,12 +56,12 @@ export function LaporanTableDesktop({
                     );
                   }
 
-                  const val = col.getValue(row);
-                  const displayVal = col.format
-                    ? col.format(val, row)
-                    : val === null || val === undefined
-                    ? "-"
-                    : String(val);
+                  const val =
+                    typeof row === "object" && row !== null
+                      ? (row as Record<string, unknown>)[col.id]
+                      : undefined;
+                  const displayVal =
+                    val === null || val === undefined ? "-" : String(val);
 
                   return (
                     <td

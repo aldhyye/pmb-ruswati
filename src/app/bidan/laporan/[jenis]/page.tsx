@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { BackLink } from "@/components/navigation/back-link";
 import { dapatkanLaporanDefinisi } from "@/lib/laporan/registry";
-import type { LaporanFilter } from "@/lib/laporan/types";
+import {
+  type LaporanFilter,
+  toClientLaporanDefinisi,
+} from "@/lib/laporan/types";
 import { LaporanView } from "./_components/laporan-view";
 
 const PAGE_SIZE = 10;
@@ -81,7 +84,7 @@ export default async function LaporanDetailPage({
       </div>
 
       <LaporanView
-        laporan={def}
+        laporan={toClientLaporanDefinisi(def)}
         dataResult={dataResult}
         currentFilter={filter}
         currentPage={page}

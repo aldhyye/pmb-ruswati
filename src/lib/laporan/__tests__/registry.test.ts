@@ -4,6 +4,7 @@ import {
   dapatkanLaporanDefinisi,
   daftarLaporanPerKategori,
 } from "../registry";
+import { toClientLaporanDefinisi } from "../types";
 
 describe("Registry Laporan Bidan", () => {
   it("harus mendaftarkan tepat 9 jenis laporan yang diminta", () => {
@@ -45,5 +46,29 @@ describe("Registry Laporan Bidan", () => {
     expect(grouped.Pelayanan.length).toBe(5); // kunjungan, anc, imunisasi, kb, umum
     expect(grouped.Logistik.length).toBe(2); // stok-obat, mutasi-obat
     expect(grouped.Administrasi.length).toBe(2); // pasien, janji
+  });
+
+  it("toClientLaporanDefinisi menghasilkan objek yang bebas fungsi dan aman untuk Client Components (RSC)", () => {
+    const list = daftarSemuaLaporan();
+    for (const def of list) {
+      const clientDef = toClientLaporanDefinisi(def);
+
+      // Pastikan fungsi ambilData tidak ikut terbawa ke klien
+      expect("ambilData" in clientDef).toBe(false);
+
+      // Pastikan setiap kolom tidak memiliki fungsi getValue atau format
+      for (const col of clientDef.columns) {
+        expect("getValue" in col).toBe(false);
+        expect("format" in col).toBe(false);
+        expect(typeof col.id).toBe("string");
+        expect(typeof col.header).toBe("string");
+      }
+
+      // Pastikan objek dapat diserialisasi JSON tanpa kehilangan kolom
+      const json = JSON.stringify(clientDef);
+      const parsed = JSON.parse(json);
+      expect(parsed.id).toBe(def.id);
+      expect(parsed.columns.length).toBe(def.columns.length);
+    }
   });
 });
