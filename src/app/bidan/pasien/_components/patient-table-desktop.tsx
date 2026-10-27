@@ -100,7 +100,7 @@ export function PatientTableDesktop({ patients }: PatientTableDesktopProps) {
                     </Badge>
                     {p.namaPemilikAkun && (
                       <p
-                        className="text-xs text-ink-2 truncate max-w-[160px]"
+                        className="text-xs text-ink-2 truncate max-w-40"
                         title={`Keluarga: ${p.namaPemilikAkun}`}
                       >
                         Keluarga: <span className="font-medium text-ink">{p.namaPemilikAkun}</span>

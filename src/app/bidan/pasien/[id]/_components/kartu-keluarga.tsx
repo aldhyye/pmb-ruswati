@@ -111,7 +111,7 @@ export function KartuKeluarga({
               <Link
                 key={member.id}
                 href={`/bidan/pasien/${member.id}`}
-                className="flex items-center justify-between p-3.5 hover:bg-sunken transition-colors min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                className="flex items-center justify-between p-3.5 hover:bg-sunken transition-colors min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
               >
                 <div className="min-w-0 pr-3">
                   <div className="flex items-center gap-2">
