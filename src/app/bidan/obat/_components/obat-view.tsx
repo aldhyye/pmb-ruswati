@@ -158,6 +158,7 @@ export function ObatView({
         filterLabel="Status"
         filterTitle="Pilih Status Obat"
         filterParamName="status"
+        defaultOptionId="aktif"
         jenisOptions={STATUS_OPTIONS}
         currentJenis={status}
         activeChips={activeChips}

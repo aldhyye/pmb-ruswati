@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { patientSchema } from "@/lib/validation/patient";
@@ -212,8 +213,11 @@ export async function nonaktifkanPasienAction(id: string): Promise<void> {
     data: { aktif: false },
   });
 
+  revalidatePath("/bidan/pasien");
+  revalidatePath(`/bidan/pasien/${id}`);
+
   const toastMsg = encodeURIComponent("Pasien berhasil dinonaktifkan");
-  redirect(`/bidan/pasien?toast=${toastMsg}`);
+  redirect(`/bidan/pasien/${id}?toast=${toastMsg}`);
 }
 
 /**
@@ -228,6 +232,9 @@ export async function aktifkanPasienAction(id: string): Promise<void> {
     where: { id },
     data: { aktif: true },
   });
+
+  revalidatePath("/bidan/pasien");
+  revalidatePath(`/bidan/pasien/${id}`);
 
   const toastMsg = encodeURIComponent("Pasien berhasil diaktifkan kembali");
   redirect(`/bidan/pasien/${id}?toast=${toastMsg}`);

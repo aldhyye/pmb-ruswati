@@ -27,6 +27,7 @@ export interface DataPanelProps {
   filterLabel?: string;
   filterTitle?: string;
   filterParamName?: string;
+  defaultOptionId?: string;
 
   enablePeriode?: boolean;
   currentDari?: string | null;
@@ -60,6 +61,7 @@ export function DataPanel({
   filterLabel = "Jenis",
   filterTitle,
   filterParamName = "jenis",
+  defaultOptionId,
   enablePeriode = false,
   currentDari,
   currentSampai,
@@ -102,7 +104,11 @@ export function DataPanel({
 
   const handleSelectJenis = (id: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (id.toUpperCase() === "SEMUA" || id === "semua") {
+    const isDefault = defaultOptionId
+      ? id.toLowerCase() === defaultOptionId.toLowerCase()
+      : id.toUpperCase() === "SEMUA" || id.toLowerCase() === "semua";
+
+    if (isDefault) {
       params.delete(filterParamName);
     } else {
       params.set(filterParamName, id);

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { formatTanggal, formatUmur } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
-import { DeactivatePatientButton } from "@/components/patient/DeactivatePatientButton";
+import { PatientStatusButton } from "@/components/patient/PatientStatusButton";
 import { Edit3, UserCheck, UserX } from "lucide-react";
 import { KartuKeluarga, type AnggotaKeluargaItem } from "./kartu-keluarga";
 
@@ -128,17 +128,26 @@ export function PatientIdentityTab({ patient }: PatientIdentityTabProps) {
       {/* Zona Bahaya / Penonaktifan */}
       <div className="pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-danger">
-            Penonaktifan Pasien
+          <p
+            className={`text-xs font-semibold uppercase tracking-wider ${
+              patient.aktif === false ? "text-ink-2" : "text-danger"
+            }`}
+          >
+            {patient.aktif === false
+              ? "Status: Pasien Nonaktif"
+              : "Penonaktifan Pasien"}
           </p>
           <p className="text-xs text-ink-2 mt-0.5">
-            Pasien yang dinonaktifkan tidak akan muncul di daftar pencarian aktif.
+            {patient.aktif === false
+              ? "Pasien ini sedang nonaktif. Aktifkan kembali untuk mencatat kunjungan baru."
+              : "Pasien yang dinonaktifkan tidak akan muncul di daftar pencarian aktif."}
           </p>
         </div>
 
-        <DeactivatePatientButton
+        <PatientStatusButton
           patientId={patient.id}
           patientNama={patient.nama}
+          aktif={patient.aktif ?? true}
         />
       </div>
     </div>

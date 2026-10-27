@@ -55,22 +55,11 @@ export function ObatDetailHeader({
 
       {/* Banner Peringatan jika Obat Nonaktif */}
       {!medicine.aktif && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-sunken border border-line rounded-lg text-xs sm:text-sm">
-          <div className="flex items-center gap-2.5 text-ink">
-            <AlertCircle size={18} className="text-ink-2 shrink-0" aria-hidden />
-            <span>
-              Obat ini sedang <strong>nonaktif</strong>. Obat tidak akan muncul di pilihan resep kunjungan. Riwayat dan stok tetap tersimpan.
-            </span>
-          </div>
-          <Button
-            type="button"
-            variant="primary"
-            className="min-h-10 h-10 px-4 text-xs sm:text-sm"
-            disabled={isPending}
-            onClick={() => handleToggleActive(true)}
-          >
-            {isPending ? "Mengaktifkan..." : "Aktifkan kembali"}
-          </Button>
+        <div className="flex items-center gap-2.5 p-4 bg-sunken border border-line rounded-lg text-xs sm:text-sm text-ink">
+          <AlertCircle size={18} className="text-ink-2 shrink-0" aria-hidden />
+          <span>
+            Obat ini sedang <strong>nonaktif</strong>. Obat tidak akan muncul di pilihan resep kunjungan. Riwayat dan stok tetap tersimpan.
+          </span>
         </div>
       )}
 
