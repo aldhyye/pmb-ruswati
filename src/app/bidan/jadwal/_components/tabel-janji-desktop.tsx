@@ -1,19 +1,20 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { denganKembali } from "@/lib/navigasi";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import type { JanjiItem } from "@/lib/queries/jadwal";
 import { JenisBadge } from "@/components/patient/JenisBadge";
 import { StatusBookingBadge } from "./status-booking-badge";
+import { MenuAksiJanji } from "./menu-aksi-janji";
 
 interface TabelJanjiDesktopProps {
   items: JanjiItem[];
   tanggal: string;
   onKonfirmasi: (id: string) => void;
   onSelesai: (id: string) => void;
-  onTolak: (item: JanjiItem) => void;
-  onBatal: (item: JanjiItem) => void;
+  onOpenDialog: (type: "tolak" | "batal", item: JanjiItem) => void;
 }
 
 export function TabelJanjiDesktop({
@@ -21,19 +22,17 @@ export function TabelJanjiDesktop({
   tanggal,
   onKonfirmasi,
   onSelesai,
-  onTolak,
-  onBatal,
+  onOpenDialog,
 }: TabelJanjiDesktopProps) {
   return (
     <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-left text-xs table-fixed">
         <colgroup>
+          <col className="w-48" />
+          <col className="w-28" />
+          <col />
+          <col className="w-36" />
           <col className="w-44" />
-          <col className="w-28" />
-          <col className="w-52" />
-          <col className="w-28" />
-          <col className="w-24" />
-          <col className="w-60" />
         </colgroup>
         <thead className="bg-sunken border-b border-line text-ink-2 font-semibold">
           <tr>
@@ -41,7 +40,6 @@ export function TabelJanjiDesktop({
             <th className="py-3 px-4">Jenis</th>
             <th className="py-3 px-4">Keluhan</th>
             <th className="py-3 px-4">Status</th>
-            <th className="py-3 px-4">Diajukan</th>
             <th className="py-3 px-4 text-right">Aksi</th>
           </tr>
         </thead>
@@ -68,86 +66,88 @@ export function TabelJanjiDesktop({
 
             return (
               <tr key={item.id} className="hover:bg-sunken/40 transition-colors">
-                <td className="py-3 px-4">
+                {/* Kolom Pasien */}
+                <td className="py-3 px-4 min-w-0">
                   <Link
                     href={detailHref}
+                    title={item.patient.nama}
                     className="font-semibold text-ink hover:text-teal-700 truncate block"
                   >
                     {item.patient.nama}
                   </Link>
                   <span className="text-[11px] text-ink-2 tabular-nums">
-                    {formatNomorRm(item.patient.rmSeq)}
+                    RM {formatNomorRm(item.patient.rmSeq)}
                   </span>
                 </td>
-                <td className="py-3 px-4">
+
+                {/* Kolom Jenis */}
+                <td className="py-3 px-4 min-w-0">
                   {item.jenis ? (
                     <JenisBadge jenis={item.jenis} />
                   ) : (
                     <span className="text-ink-2">-</span>
                   )}
                 </td>
-                <td className="py-3 px-4">
-                  <p className="line-clamp-2 text-ink">
+
+                {/* Kolom Keluhan: satu baris dipotong ellipsis, teks lengkap di title */}
+                <td className="py-3 px-4 min-w-0">
+                  <div
+                    className="truncate text-ink"
+                    title={item.keluhan || "-"}
+                  >
                     {item.keluhan || "-"}
-                  </p>
+                  </div>
                   {item.alasanTolak && (
-                    <p className="text-[11px] text-danger mt-0.5 truncate">
+                    <div
+                      className="text-[11px] text-danger mt-0.5 truncate"
+                      title={`Alasan: ${item.alasanTolak}`}
+                    >
                       Alasan: {item.alasanTolak}
-                    </p>
+                    </div>
                   )}
                 </td>
-                <td className="py-3 px-4">
+
+                {/* Kolom Status: Badge + Jam diajukan di bawah */}
+                <td className="py-3 px-4 min-w-0">
                   <StatusBookingBadge status={item.status} />
+                  <span className="block text-[11px] text-ink-2 tabular-nums mt-0.5 whitespace-nowrap">
+                    {jamDibuat} WIB
+                  </span>
                 </td>
-                <td className="py-3 px-4 text-ink-2 tabular-nums whitespace-nowrap">
-                  {jamDibuat} WIB
-                </td>
-                <td className="py-3 px-4 text-right whitespace-nowrap">
-                  {item.status === "MENUNGGU" && (
-                    <div className="flex items-center justify-end gap-1.5">
+
+                {/* Kolom Aksi: 1 Tombol Utama + 1 Menu ⋯ */}
+                <td className="py-3 px-4 text-right min-w-0 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1.5">
+                    {item.status === "MENUNGGU" && (
                       <button
                         type="button"
                         onClick={() => onKonfirmasi(item.id)}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors"
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors cursor-pointer"
                       >
                         Konfirmasi
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onTolak(item)}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-danger border border-danger/40 hover:bg-danger-bg rounded-lg min-h-10 transition-colors"
-                      >
-                        Tolak
-                      </button>
-                    </div>
-                  )}
-                  {item.status === "DIKONFIRMASI" && (
-                    <div className="flex items-center justify-end gap-1.5">
+                    )}
+
+                    {item.status === "DIKONFIRMASI" && (
                       <Link
                         href={catatHref}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors inline-flex items-center justify-center whitespace-nowrap"
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors inline-flex items-center justify-center whitespace-nowrap"
                       >
                         Catat kunjungan
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => onSelesai(item.id)}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-ink-2 border border-line hover:bg-sunken rounded-lg min-h-10 transition-colors"
-                      >
-                        Selesai
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onBatal(item)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-danger border border-danger/30 hover:bg-danger-bg rounded-lg min-h-10 transition-colors"
-                      >
-                        Batalkan
-                      </button>
-                    </div>
-                  )}
-                  {item.status !== "MENUNGGU" && item.status !== "DIKONFIRMASI" && (
-                    <span className="text-ink-2/40">-</span>
-                  )}
+                    )}
+
+                    {item.status !== "MENUNGGU" && item.status !== "DIKONFIRMASI" && (
+                      <span className="text-ink-2/40 px-2">-</span>
+                    )}
+
+                    <MenuAksiJanji
+                      item={item}
+                      currentTanggal={tanggal}
+                      onSelesai={onSelesai}
+                      onOpenDialog={onOpenDialog}
+                    />
+                  </div>
                 </td>
               </tr>
             );

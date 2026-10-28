@@ -4,12 +4,12 @@ import React, { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CalendarDays,
-  Clock,
-  CheckCircle2,
+  AlertTriangle,
   ArrowRight,
 } from "lucide-react";
 import type { JadwalJanjiResult, JanjiItem } from "@/lib/queries/jadwal";
-import { KartuJanjiItem } from "./kartu-janji-item";
+import { TabelJanjiDesktop } from "./tabel-janji-desktop";
+import { DaftarJanjiMobile } from "./daftar-janji-mobile";
 import { DialogAlasanJanji } from "./dialog-alasan-janji";
 import { Pagination } from "@/components/list/Pagination";
 import {
@@ -18,23 +18,6 @@ import {
   tolakBookingAction,
   batalBookingAction,
 } from "../actions";
-
-const STATUS_CHIPS = [
-  { value: "semua", label: "Semua" },
-  { value: "menunggu", label: "Menunggu" },
-  { value: "dikonfirmasi", label: "Dikonfirmasi" },
-  { value: "selesai", label: "Selesai" },
-  { value: "ditolak", label: "Ditolak" },
-  { value: "batal", label: "Batal" },
-];
-
-const JENIS_CHIPS = [
-  { value: "semua", label: "Semua Jenis" },
-  { value: "anc", label: "ANC" },
-  { value: "imunisasi", label: "Imunisasi" },
-  { value: "kb", label: "KB" },
-  { value: "umum", label: "Umum" },
-];
 
 interface TabJanjiProps {
   data: JadwalJanjiResult;
@@ -101,141 +84,142 @@ export function TabJanji({
   };
 
   return (
-    <div className="space-y-4">
-      {/* 1. Ringkasan Satu Baris: Kuota, Menunggu, Terisi, Layanan */}
-      <div className="bg-card border border-line rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-medium">
-          <span className="text-ink">
-            Total Hari Ini:{" "}
-            <strong className="text-teal-800 font-bold">{data.total}</strong> janji
-          </span>
-          <span className="text-ink-2">|</span>
-          <span className="flex items-center gap-1 text-warning">
-            <Clock size={13} aria-hidden />
-            Menunggu: <strong>{ringkasan.menunggu}</strong>
-          </span>
-          <span className="text-ink-2">|</span>
-          <span className="flex items-center gap-1 text-teal-700">
-            <CheckCircle2 size={13} aria-hidden />
-            Terisi:{" "}
-            <strong>
-              {ringkasan.terisi}/{ringkasan.kuotaHarian}
-            </strong>
-          </span>
-        </div>
-
-        {/* Agregat Jenis Pelayanan */}
-        <div className="flex items-center gap-2 text-ink-2 text-[11px]">
-          <span>ANC: {ringkasan.anc}</span>
-          <span>•</span>
-          <span>Imunisasi: {ringkasan.imunisasi}</span>
-          <span>•</span>
-          <span>KB: {ringkasan.kb}</span>
-          <span>•</span>
-          <span>Umum: {ringkasan.umum}</span>
-        </div>
-      </div>
-
-      {/* 2. Chip Filter Status & Jenis */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter status janji">
-          {STATUS_CHIPS.map((chip) => {
-            const isActive = currentStatus === chip.value;
-            return (
-              <button
-                key={chip.value}
-                type="button"
-                onClick={() => updateFilter("status", chip.value)}
-                className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
-                  isActive
-                    ? "bg-teal-700 text-white font-semibold"
-                    : "bg-paper border border-line text-ink hover:bg-sunken"
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-1.5" role="group" aria-label="Filter jenis layanan">
-          {JENIS_CHIPS.map((chip) => {
-            const isActive = currentJenis === chip.value;
-            return (
-              <button
-                key={chip.value}
-                type="button"
-                onClick={() => updateFilter("jenis", chip.value)}
-                className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition-colors min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
-                  isActive
-                    ? "bg-teal-50 border border-teal-300 text-teal-800 font-semibold"
-                    : "bg-paper border border-line/60 text-ink-2 hover:bg-sunken"
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 3. Daftar Kartu Janji Temu */}
-      {data.items.length === 0 ? (
-        <div className="bg-card border border-line rounded-2xl p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mx-auto">
-            <CalendarDays size={24} aria-hidden />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-ink">
-              Tidak ada janji di hari ini
-            </h3>
-            <p className="text-xs text-ink-2 mt-1 max-w-sm mx-auto">
-              Belum ada permohonan atau jadwal kunjungan pasien pada tanggal yang dipilih.
-            </p>
-          </div>
-
-          {hariTerdekat && (
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const params = new URLSearchParams(searchParams.toString());
-                  params.set("tanggal", hariTerdekat.tanggal);
-                  params.delete("page");
-                  router.push(`/bidan/jadwal?${params.toString()}`);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors min-h-11 cursor-pointer"
-              >
-                <span>Lihat janji terdekat ({hariTerdekat.label})</span>
-                <ArrowRight size={14} aria-hidden />
-              </button>
-            </div>
+    <div className="space-y-3.5">
+      {/* 1. Baris Ringkasan Satu Baris & Filter Kompak */}
+      <div className="bg-card border border-line rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 text-xs">
+        {/* Ringkasan Satu Baris */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-2">
+          {ringkasan.isTutup ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-danger bg-danger/10 px-2 py-0.5 rounded">
+              <AlertTriangle size={13} aria-hidden />
+              <span>Tutup: {ringkasan.alasanTutup || "Klinik tutup"}</span>
+            </span>
+          ) : ringkasan.isLiburMingguan ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+              <span>Libur Praktik: Bukan hari operasional</span>
+            </span>
+          ) : (
+            <span className="font-medium text-ink">
+              Terisi{" "}
+              <strong className="text-teal-800 font-bold">
+                {ringkasan.terisi}
+              </strong>{" "}
+              dari {ringkasan.kuotaHarian}
+            </span>
           )}
+
+          <span>·</span>
+          <span className="text-ink">
+            <strong>{ringkasan.menunggu}</strong> menunggu
+          </span>
+          <span>·</span>
+          <span>ANC {ringkasan.anc}</span>
+          <span>·</span>
+          <span>Imunisasi {ringkasan.imunisasi}</span>
+          <span>·</span>
+          <span>KB {ringkasan.kb}</span>
+          <span>·</span>
+          <span>Umum {ringkasan.umum}</span>
         </div>
-      ) : (
-        <div className="space-y-2.5">
-          {data.items.map((item) => (
-            <KartuJanjiItem
-              key={item.id}
-              item={item}
-              currentTanggal={tanggal}
+
+        {/* Filter Dropdown Kompak */}
+        <div className="flex items-center gap-2 shrink-0">
+          <select
+            value={currentStatus}
+            onChange={(e) => updateFilter("status", e.target.value)}
+            aria-label="Filter status janji"
+            className="h-9 px-2 text-xs bg-paper border border-line rounded-lg text-ink font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+          >
+            <option value="semua">Semua Status</option>
+            <option value="menunggu">Menunggu</option>
+            <option value="dikonfirmasi">Dikonfirmasi</option>
+            <option value="selesai">Selesai</option>
+            <option value="ditolak">Ditolak</option>
+            <option value="batal">Batal</option>
+          </select>
+
+          <select
+            value={currentJenis}
+            onChange={(e) => updateFilter("jenis", e.target.value)}
+            aria-label="Filter jenis layanan"
+            className="h-9 px-2 text-xs bg-paper border border-line rounded-lg text-ink font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+          >
+            <option value="semua">Semua Jenis</option>
+            <option value="anc">ANC</option>
+            <option value="imunisasi">Imunisasi</option>
+            <option value="kb">KB</option>
+            <option value="umum">Umum</option>
+          </select>
+        </div>
+      </div>
+
+      {/* 2. Kontainer DataPanel: Dimensi Tabel Tetap */}
+      <div className="bg-card border border-line rounded-xl overflow-hidden min-h-75 shadow-none">
+        {data.items.length === 0 ? (
+          <div className="p-8 sm:p-12 text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mx-auto">
+              <CalendarDays size={24} aria-hidden />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-ink">
+                Tidak ada janji di hari ini
+              </h3>
+              <p className="text-xs text-ink-2 mt-1 max-w-sm mx-auto">
+                Belum ada permohonan atau jadwal kunjungan pasien pada tanggal yang dipilih.
+              </p>
+            </div>
+
+            {hariTerdekat && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const params = new URLSearchParams(searchParams.toString());
+                    params.set("tanggal", hariTerdekat.tanggal);
+                    params.delete("page");
+                    router.push(`/bidan/jadwal?${params.toString()}`);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors min-h-11 cursor-pointer"
+                >
+                  <span>Lihat janji terdekat ({hariTerdekat.label})</span>
+                  <ArrowRight size={14} aria-hidden />
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div>
+            <TabelJanjiDesktop
+              items={data.items}
+              tanggal={tanggal}
               onKonfirmasi={handleKonfirmasi}
-              onTandaiSelesai={handleSelesai}
+              onSelesai={handleSelesai}
               onOpenDialog={(type, it) =>
                 setDialogState({ isOpen: true, type, item: it })
               }
             />
-          ))}
 
-          {data.totalPages > 1 && (
-            <div className="pt-3">
-              <Pagination
-                halaman={data.page}
-                totalHalaman={data.totalPages}
-                paramName="page"
-              />
-            </div>
-          )}
+            <DaftarJanjiMobile
+              items={data.items}
+              tanggal={tanggal}
+              onKonfirmasi={handleKonfirmasi}
+              onSelesai={handleSelesai}
+              onOpenDialog={(type, it) =>
+                setDialogState({ isOpen: true, type, item: it })
+              }
+            />
+          </div>
+        )}
+      </div>
+
+      {/* 3. Paginasi */}
+      {data.totalPages > 1 && (
+        <div className="pt-1">
+          <Pagination
+            halaman={data.page}
+            totalHalaman={data.totalPages}
+            paramName="page"
+          />
         </div>
       )}
 

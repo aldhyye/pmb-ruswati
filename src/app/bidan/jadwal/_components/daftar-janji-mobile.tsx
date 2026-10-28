@@ -1,19 +1,20 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { denganKembali } from "@/lib/navigasi";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import type { JanjiItem } from "@/lib/queries/jadwal";
 import { JenisBadge } from "@/components/patient/JenisBadge";
 import { StatusBookingBadge } from "./status-booking-badge";
+import { MenuAksiJanji } from "./menu-aksi-janji";
 
 interface DaftarJanjiMobileProps {
   items: JanjiItem[];
   tanggal: string;
   onKonfirmasi: (id: string) => void;
   onSelesai: (id: string) => void;
-  onTolak: (item: JanjiItem) => void;
-  onBatal: (item: JanjiItem) => void;
+  onOpenDialog: (type: "tolak" | "batal", item: JanjiItem) => void;
 }
 
 export function DaftarJanjiMobile({
@@ -21,8 +22,7 @@ export function DaftarJanjiMobile({
   tanggal,
   onKonfirmasi,
   onSelesai,
-  onTolak,
-  onBatal,
+  onOpenDialog,
 }: DaftarJanjiMobileProps) {
   return (
     <div className="divide-y divide-line md:hidden">
@@ -47,8 +47,8 @@ export function DaftarJanjiMobile({
         }).format(new Date(item.createdAt));
 
         return (
-          <div key={item.id} className="p-4 space-y-2">
-            {/* Tingkat 1: Pasien di kiri, Status di kanan */}
+          <div key={item.id} className="p-4 space-y-2.5">
+            {/* Bagian Atas: Pasien, RM, Jenis, dan Status */}
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <Link
@@ -57,76 +57,59 @@ export function DaftarJanjiMobile({
                 >
                   {item.patient.nama}
                 </Link>
-                <div className="flex items-center gap-2 text-xs text-ink-2 tabular-nums mt-0.5 flex-wrap">
-                  <span>{formatNomorRm(item.patient.rmSeq)}</span>
-                  <span>•</span>
-                  {item.jenis ? (
-                    <JenisBadge jenis={item.jenis} />
-                  ) : (
-                    <span>-</span>
-                  )}
+                <div className="flex items-center gap-1.5 text-xs text-ink-2 tabular-nums mt-0.5 flex-wrap">
+                  <span>RM {formatNomorRm(item.patient.rmSeq)}</span>
                   <span>•</span>
                   <span>{jamDibuat} WIB</span>
                 </div>
               </div>
-              <div className="shrink-0">
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {item.jenis && <JenisBadge jenis={item.jenis} />}
                 <StatusBookingBadge status={item.status} />
               </div>
             </div>
 
-            {/* Tingkat 2: Keluhan dan Aksi */}
+            {/* Bagian Tengah: Keluhan & Alasan */}
             {item.keluhan && (
-              <p className="text-xs text-ink line-clamp-2">{item.keluhan}</p>
+              <p className="text-xs text-ink-2 bg-paper/70 p-2.5 rounded-lg border border-line/60 line-clamp-2">
+                &ldquo;{item.keluhan}&rdquo;
+              </p>
             )}
             {item.alasanTolak && (
-              <p className="text-[11px] text-danger">Alasan: {item.alasanTolak}</p>
+              <p className="text-xs text-danger bg-danger/5 px-2.5 py-1 rounded border border-danger/20">
+                Alasan: {item.alasanTolak}
+              </p>
             )}
 
-            {item.status === "MENUNGGU" && (
-              <div className="flex items-center gap-2 pt-1">
+            {/* Bagian Bawah: Tombol Aksi Utama + Menu ⋯ */}
+            <div className="flex items-center justify-end gap-2 pt-1 border-t border-line/40">
+              {item.status === "MENUNGGU" && (
                 <button
                   type="button"
                   onClick={() => onKonfirmasi(item.id)}
-                  className="flex-1 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-12"
+                  className="flex-1 py-2 px-3 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-11 transition-colors text-center cursor-pointer"
                 >
                   Konfirmasi
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onTolak(item)}
-                  className="flex-1 py-2 text-xs font-semibold text-danger border border-danger/40 hover:bg-danger-bg rounded-lg min-h-12"
-                >
-                  Tolak
-                </button>
-              </div>
-            )}
+              )}
 
-            {item.status === "DIKONFIRMASI" && (
-              <div className="flex flex-col gap-2 pt-1">
+              {item.status === "DIKONFIRMASI" && (
                 <Link
                   href={catatHref}
-                  className="w-full py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-12 flex items-center justify-center transition-colors"
+                  className="flex-1 py-2 px-3 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-11 transition-colors text-center inline-flex items-center justify-center cursor-pointer"
                 >
                   Catat kunjungan
                 </Link>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelesai(item.id)}
-                    className="flex-1 py-2 text-xs font-semibold text-ink-2 border border-line hover:bg-sunken rounded-lg min-h-12"
-                  >
-                    Selesai
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onBatal(item)}
-                    className="flex-1 py-2 text-xs font-medium text-danger border border-danger/30 hover:bg-danger-bg rounded-lg min-h-12"
-                  >
-                    Batalkan
-                  </button>
-                </div>
-              </div>
-            )}
+              )}
+
+              <MenuAksiJanji
+                item={item}
+                currentTanggal={tanggal}
+                onSelesai={onSelesai}
+                onOpenDialog={onOpenDialog}
+              />
+            </div>
           </div>
         );
       })}

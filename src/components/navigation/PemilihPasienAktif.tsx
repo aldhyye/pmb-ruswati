@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, ChevronDown, Check, UserPlus, Settings, X } from "lucide-react";
+import { Users, ChevronDown, Check, Settings, X } from "lucide-react";
 import { gantiPasienAktifAction } from "@/app/pasien/actions";
 
 export interface PasienRingkas {
@@ -62,10 +62,10 @@ export function PemilihPasienAktif({
           |
         </span>
         <Link
-          href="/pasien/keluarga?tambah=1"
+          href="/pasien/keluarga"
           className="text-teal-700 hover:text-teal-800 font-semibold underline underline-offset-2 py-1 px-1 min-h-11 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
         >
-          + Tambah anggota
+          Kelola anggota keluarga
         </Link>
       </div>
     );
@@ -165,15 +165,7 @@ export function PemilihPasienAktif({
               })}
             </div>
 
-            <div className="pt-1.5 border-t border-line/60 space-y-0.5">
-              <Link
-                href="/pasien/keluarga?tambah=1"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-teal-800 hover:bg-teal-50 font-medium transition-colors min-h-11"
-              >
-                <UserPlus size={15} aria-hidden />
-                <span>Tambah Anggota Baru</span>
-              </Link>
+            <div className="pt-1.5 border-t border-line/60">
               <Link
                 href="/pasien/keluarga"
                 onClick={() => setIsOpen(false)}

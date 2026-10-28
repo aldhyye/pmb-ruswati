@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck2, Phone, Calendar } from "lucide-react";
@@ -33,56 +34,60 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Filter Rentang Tanggal Kontrol */}
-      <div className="bg-card border border-line rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xs font-semibold text-ink">
-            Rentang Tanggal Kontrol Berikutnya
-          </h2>
-          <p className="text-[11px] text-ink-2 mt-0.5">
-            Menampilkan jadwal kontrol KB (tanggal kembali) & imunisasi (tanggal berikutnya).
-          </p>
+    <div className="space-y-3.5">
+      {/* Baris Navigasi Periode Ringkas (~48px) */}
+      <div className="bg-card border border-line rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-h-12 text-xs">
+        <div className="flex items-center gap-1.5 font-medium text-ink">
+          <span>Periode Kontrol:</span>
+          <span className="text-[11px] text-ink-2 hidden sm:inline">
+            (KB & Imunisasi)
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
             <DateField
               value={startDate}
               onChange={(e) => handleDateChange("dari", e.target.value)}
-              aria-label="Tanggal mulai kontrol"
-              className="text-xs min-h-12 w-auto"
+              aria-label="Tanggal awal kontrol"
+              className="text-xs min-h-10 w-full sm:w-auto"
             />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-ink-2">s.d.</span>
+          <span className="text-xs text-ink-2 shrink-0">s.d.</span>
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
             <DateField
               value={endDate}
               onChange={(e) => handleDateChange("sampai", e.target.value)}
               aria-label="Tanggal akhir kontrol"
-              className="text-xs min-h-12 w-auto"
+              className="text-xs min-h-10 w-full sm:w-auto"
             />
           </div>
         </div>
       </div>
 
-      {/* Tabel Data Kontrol Terjadwal */}
-      <div className="bg-card border border-line rounded-xl overflow-hidden">
+      {/* Kontainer Data: Dimensi Tetap */}
+      <div className="bg-card border border-line rounded-xl overflow-hidden min-h-75 shadow-none">
         {data.items.length === 0 ? (
-          <div className="p-10 text-center flex flex-col items-center justify-center">
-            <CalendarCheck2 size={32} className="text-ink-2/40 mb-2" aria-hidden />
-            <p className="text-xs sm:text-sm font-medium text-ink">
-              Tidak ada jadwal kontrol pada rentang tanggal ini
-            </p>
-            <p className="text-[11px] text-ink-2 mt-0.5">
+          <div className="p-8 sm:p-12 text-center flex flex-col items-center justify-center space-y-2">
+            <CalendarCheck2 size={32} className="text-ink-2/40 mb-1" aria-hidden />
+            <h3 className="text-sm sm:text-base font-semibold text-ink">
+              Tidak ada jadwal kontrol pada rentang ini
+            </h3>
+            <p className="text-xs text-ink-2 max-w-sm">
               Semua pasien KB dan imunisasi sudah berkunjung atau belum ada tanggal kontrol berikutnya.
             </p>
           </div>
         ) : (
           <div>
-            {/* Desktop Table View */}
+            {/* Desktop Table: Layout Fixed */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-xs table-fixed">
+                <colgroup>
+                  <col className="w-56" />
+                  <col className="w-36" />
+                  <col className="w-44" />
+                  <col />
+                </colgroup>
                 <thead className="bg-sunken border-b border-line text-ink-2 font-semibold">
                   <tr>
                     <th className="py-3 px-4">Pasien</th>
@@ -99,29 +104,32 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
                     );
 
                     return (
-                      <tr key={`${item.recordId}-${item.jenis}`} className="hover:bg-sunken/40 transition-colors">
-                        <td className="py-3 px-4">
+                      <tr
+                        key={`${item.recordId}-${item.jenis}`}
+                        className="hover:bg-sunken/40 transition-colors"
+                      >
+                        <td className="py-3 px-4 min-w-0">
                           <Link
                             href={detailHref}
-                            className="font-semibold text-ink hover:text-teal-700 block"
+                            className="font-semibold text-ink hover:text-teal-700 truncate block"
                           >
                             {item.patientNama}
                           </Link>
                           <span className="text-[11px] text-ink-2 tabular-nums">
-                            {formatNomorRm(item.patientRmSeq)}
+                            RM {formatNomorRm(item.patientRmSeq)}
                           </span>
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-4 min-w-0">
                           {item.jenis === "KB" ? (
                             <Badge variant="neutral">Kontrol KB</Badge>
                           ) : (
                             <Badge variant="neutral">Imunisasi</Badge>
                           )}
                         </td>
-                        <td className="py-3 px-4 font-medium text-ink tabular-nums">
+                        <td className="py-3 px-4 font-medium text-ink tabular-nums min-w-0">
                           {formatTanggal(item.tanggalKontrol)}
                         </td>
-                        <td className="py-3 px-4 text-ink-2 tabular-nums">
+                        <td className="py-3 px-4 text-ink-2 tabular-nums min-w-0">
                           {item.patientTelepon ? (
                             <a
                               href={`tel:${item.patientTelepon}`}
@@ -141,7 +149,7 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
               </table>
             </div>
 
-            {/* Mobile View: Kartu Ramping */}
+            {/* Mobile View: Kartu Bertumpuk Ramping */}
             <div className="divide-y divide-line md:hidden">
               {data.items.map((item) => {
                 const detailHref = denganKembali(
@@ -150,20 +158,23 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
                 );
 
                 return (
-                  <div key={`${item.recordId}-${item.jenis}`} className="p-4 space-y-2">
+                  <div
+                    key={`${item.recordId}-${item.jenis}`}
+                    className="p-4 space-y-2"
+                  >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <Link
                           href={detailHref}
-                          className="font-semibold text-sm text-ink hover:text-teal-700 block"
+                          className="font-semibold text-sm text-ink hover:text-teal-700 truncate block"
                         >
                           {item.patientNama}
                         </Link>
                         <span className="text-xs text-ink-2 tabular-nums">
-                          {formatNomorRm(item.patientRmSeq)}
+                          RM {formatNomorRm(item.patientRmSeq)}
                         </span>
                       </div>
-                      <div>
+                      <div className="shrink-0">
                         {item.jenis === "KB" ? (
                           <Badge variant="neutral">KB</Badge>
                         ) : (
@@ -196,11 +207,13 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
       </div>
 
       {data.totalPages > 1 && (
-        <Pagination
-          halaman={data.page}
-          totalHalaman={data.totalPages}
-          paramName="page"
-        />
+        <div className="pt-1">
+          <Pagination
+            halaman={data.page}
+            totalHalaman={data.totalPages}
+            paramName="page"
+          />
+        </div>
       )}
     </div>
   );

@@ -6,11 +6,7 @@ import {
   type JadwalJanjiResult,
   type KontrolTerjadwalResult,
 } from "@/lib/queries/jadwal";
-import {
-  getRingkasanMingguJadwal,
-  getHariTerdekatAdaJanji,
-  type RingkasanMingguResult,
-} from "@/lib/queries/jadwal-minggu";
+import { getHariTerdekatAdaJanji } from "@/lib/queries/jadwal-minggu";
 import {
   getTodayJakartaYmd,
   parsePureUtcDate,
@@ -18,7 +14,7 @@ import {
 } from "@/lib/pregnancy";
 import { TabJanji } from "./_components/tab-janji";
 import { TabKontrol } from "./_components/tab-kontrol";
-import { StripMingguJadwal } from "./_components/strip-minggu-jadwal";
+import { NavigasiTanggalJadwal } from "./_components/navigasi-tanggal-jadwal";
 import { BackLink } from "@/components/navigation/back-link";
 import { validasiTanggalJadwal } from "@/lib/waktu-wib";
 
@@ -60,25 +56,18 @@ export default async function JadwalPage({ searchParams }: PageProps) {
 
   let janjiData: JadwalJanjiResult | null = null;
   let kontrolData: KontrolTerjadwalResult | null = null;
-  let ringkasanMinggu: RingkasanMingguResult | null = null;
   let hariTerdekat: { tanggal: string; label: string } | null = null;
 
   if (tab === "janji") {
-    const [jd, rm] = await Promise.all([
-      getJadwalJanji({
-        tanggal,
-        status,
-        jenis,
-        page,
-        limit: 10,
-      }),
-      getRingkasanMingguJadwal(tanggal),
-    ]);
+    janjiData = await getJadwalJanji({
+      tanggal,
+      status,
+      jenis,
+      page,
+      limit: 10,
+    });
 
-    janjiData = jd;
-    ringkasanMinggu = rm;
-
-    if (jd.items.length === 0) {
+    if (janjiData.items.length === 0) {
       hariTerdekat = await getHariTerdekatAdaJanji(tanggal);
     }
   } else {
@@ -93,7 +82,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
   const kembaliSuffix = kembali ? `&kembali=${encodeURIComponent(kembali)}` : "";
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5">
       <BackLink requireKembali fallback="/bidan" />
 
       <div>
@@ -129,21 +118,19 @@ export default async function JadwalPage({ searchParams }: PageProps) {
         </Link>
       </div>
 
-      {tab === "janji" && ringkasanMinggu && (
-        <StripMingguJadwal
-          ringkasanMinggu={ringkasanMinggu}
-          selectedTanggal={tanggal}
-        />
-      )}
-
-      {tab === "janji" && janjiData && (
-        <TabJanji
-          data={janjiData}
-          tanggal={tanggal}
-          currentStatus={status}
-          currentJenis={jenis}
-          hariTerdekat={hariTerdekat}
-        />
+      {tab === "janji" && (
+        <>
+          <NavigasiTanggalJadwal tanggal={tanggal} />
+          {janjiData && (
+            <TabJanji
+              data={janjiData}
+              tanggal={tanggal}
+              currentStatus={status}
+              currentJenis={jenis}
+              hariTerdekat={hariTerdekat}
+            />
+          )}
+        </>
       )}
 
       {tab === "kontrol" && kontrolData && (

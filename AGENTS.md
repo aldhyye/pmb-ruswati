@@ -166,19 +166,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Aturan Pemilih Anggota Keluarga Portal, Jadwal Praktik Bidan, Filter Laporan, dan Identitas Praktik
 
 1. **Pemilih Anggota Keluarga di Portal Pasien**:
+   - **Satu tujuan = satu pintu masuk per layar**: Dilarang menyediakan lebih dari satu tautan/tombol menuju halaman tujuan yang sama pada layar atau menu yang sama. Penambahan anggota keluarga HANYA berada di dalam halaman "Kelola anggota keluarga" (`/pasien/keluarga`). Header dan navbar portal tidak boleh memuat tautan "Tambah anggota" yang menduplikasi menu kelola.
    - Area ketuk pemilih keluarga dan aksi terkait minimal 44px (WCAG).
-   - Menu pemilih keluarga menampilkan nama dan ringkasan usia/kategori umur ("<Kategori> • <Usia>", mis. "Dewasa • 28 thn"), dengan tanda centang pada anggota yang aktif.
-   - Akun dengan hanya 1 pasien aktif menampilkan nama biasa tanpa menu dropdown, disertai tautan kecil "+ Tambah anggota". Pasien nonaktif tidak pernah muncul di daftar pemilih.
+   - Menu pemilih keluarga menampilkan daftar anggota (nama dan ringkasan usia/kategori umur, mis. "Dewasa • 28 thn"), dengan tanda centang pada anggota yang aktif, serta SATU tautan "Kelola Anggota Keluarga" di bagian bawah menu.
+   - Akun dengan hanya 1 pasien aktif menampilkan nama biasa tanpa menu dropdown, disertai SATU tautan "Kelola anggota keluarga" menuju `/pasien/keluarga`. Pasien nonaktif tidak pernah muncul di daftar pemilih.
    - Berganti pasien aktif divalidasi ketat di sisi server (`gantiPasienAktifAction`: wajib milik `user.id` yang login dan `aktif: true`).
    - Setelah berganti anggota, pengguna tetap berada di bagian yang sama (Beranda tetap Beranda, Riwayat tetap Riwayat), namun ID detail spesifik (seperti `/pasien/riwayat/[id]` atau `/pasien/janji/[id]`) WAJIB direset ke root section terkait (`/pasien/riwayat`, `/pasien/janji`) dan seluruh cache path portal direvalidasi (`revalidatePath("/", "layout")`).
-   - Tampilan di HP berupa bottom sheet/modal lebar penuh yang bertumpu di atas navigasi bawah (bottom-16/18) tanpa menutupi tab bawah, serta dapat ditutup via tombol silang, ketuk di luar (backdrop), dan tombol `Escape`.
+   - Tampilan di HP berupa modal / bottom sheet lebar penuh yang bertumpu di atas navigasi bawah (bottom-18) tanpa menutupi tab bawah, serta dapat ditutup via tombol silang, ketuk di luar (backdrop), dan tombol `Escape`.
 
 2. **Tampilan Jadwal Praktik Bidan**:
-   - Bagian atas menampilkan strip minggu (Senin sampai Minggu, ISO 8601 berbasis zona Asia/Jakarta) dengan tombol navigasi minggu sebelumnya/berikutnya, tombol "Hari Ini", dan pemilih tanggal lompat terstandarisasi `<DateField>`.
-   - Tiap kartu hari pada strip menampilkan nama hari pendek, tanggal, kuota terisi (`terisi/kuota`), dan penanda status tutup (`ClinicClosure`) atau libur mingguan yang jelas. Hari terpilih ditonjolkan. Di HP strip dapat digeser horizontal (`overflow-x-auto`).
-   - Hari terpilih menampilkan ringkasan satu baris (total janji, menunggu konfirmasi, kuota terisi, agregat layanan), diikuti chip filter status dan chip filter jenis layanan.
-   - Kartu janji menampilkan identitas pasien, nomor RM, nomor telepon, badge layanan, badge status (ikon + kata), keluhan pasien, dan SATU tombol aksi utama menurut status (MENUNGGU -> "Konfirmasi", DIKONFIRMASI -> "Mulai Kunjungan"). Aksi sekunder (Tolak Booking, Batalkan Janji, Lihat Profil Pasien) diletakkan di dalam popover menu "Lainnya" (`MoreVertical`) agar tidak berjejer banyak tombol.
-   - Keadaan kosong ("Tidak ada janji di hari ini") menampilkan tautan langsung menuju tanggal terdekat yang memiliki janji temu aktif.
+   - **Satu baris navigasi tanggal ringkas (~48px)**: Dilarang menggunakan strip minggu ganda yang redundan. Navigasi tanggal disatukan dalam satu baris ringkas: `[‹] [Nama Hari, Tanggal Bulan Tahun] [Hari ini (hanya jika bukan hari ini)] [›] [DateField lompat tanggal]`. Panah berpindah per hari. Tidak ada penanda tanggal ganda.
+   - **Baris ringkasan kompak satu baris**: Menampilkan teks ringkas: "Terisi X dari Y · Z menunggu · ANC A · Imunisasi B · KB C · Umum D". Jika klinik tutup atau libur, penanda jelas dan alasannya ditampilkan di baris yang sama.
+   - **Filter Status dan Jenis kompak**: Disajikan sejajar atau di bawah ringkasan berupa dropdown kecil (`<select>`) tanpa label yang memakan tempat.
+   - **Tabel janji desktop (`>= 768px`) terstandarisasi**: Menggunakan `table-fixed` dengan lebar kolom eksplisit dan `min-w-0` agar tidak bertabrakan:
+     - `Pasien` (nama dengan title lengkap, truncate, nomor RM kecil)
+     - `Jenis` (badge)
+     - `Keluhan` (satu baris dipotong ellipsis, teks lengkap di title)
+     - `Status` (badge status, jam diajukan teks kecil di bawah)
+     - `Aksi` (lebar tetap): SATU tombol utama menurut status (Menunggu -> "Konfirmasi", Dikonfirmasi -> "Catat kunjungan") + SATU tombol popover menu "⋯" (Selesai, Tolak, Batalkan, Lihat Profil). Dilarang menampilkan 3 tombol berjejer. Popover aksi dirender via `createPortal` ke `document.body` dengan deteksi tabrakan viewport.
+   - **Tata letak mobile (`< 768px`)**: Diubah menjadi kartu bertumpuk rapi (header: pasien + jenis + status, body: keluhan, footer: tombol aksi utama + menu ⋯), bukan tabel yang terpotong.
+   - **Tab Kontrol Terjadwal**: Memakai pola baris periode tanggal yang ringkas (~48px) dan layout tabel tetap yang konsisten.
+   - Keadaan kosong ("Tidak ada janji di hari ini") menampilkan tombol langsung menuju tanggal terdekat yang memiliki janji temu aktif.
 
 3. **Penyederhanaan Filter Laporan Bidan**:
    - Filter laporan disajikan dalam satu baris ringkas: `[FilterPeriodePopover]` `[Filter khusus laporan 1-2]` `[Reset]`. Dilarang membuat panel filter besar yang membebani layar.
