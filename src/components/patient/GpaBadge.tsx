@@ -24,7 +24,7 @@ export function GpaBadge({ gpa, className = "" }: GpaBadgeProps) {
     <>
       <span className={`inline-flex items-center gap-1.5 align-middle ${className}`}>
         <span
-          className="inline-flex items-center font-bold text-xs text-teal-800 bg-teal-50 border border-teal-700/30 px-2 py-0.5 rounded-sm tabular-nums"
+          className="inline-flex items-center font-semibold text-xs text-teal-800 bg-teal-50 border border-teal-700/30 px-2 py-0.5 rounded-sm tabular-nums"
           aria-label={`Status kehamilan: ${gpa.formatted}`}
         >
           {gpa.formatted}
@@ -51,15 +51,15 @@ export function GpaBadge({ gpa, className = "" }: GpaBadgeProps) {
         <div className="space-y-4 text-xs sm:text-sm text-ink">
           <div className="p-3 bg-sunken rounded-md space-y-2.5 border border-line">
             <p>
-              <strong className="text-teal-800 font-bold tabular-nums">G (Gravida):</strong>{" "}
+              <strong className="text-teal-800 font-semibold tabular-nums">G (Gravida):</strong>{" "}
               Jumlah total kehamilan yang dialami pasien, termasuk kehamilan yang sedang berlangsung saat ini.
             </p>
             <p>
-              <strong className="text-teal-800 font-bold tabular-nums">P (Para / Paritas):</strong>{" "}
+              <strong className="text-teal-800 font-semibold tabular-nums">P (Para / Paritas):</strong>{" "}
               Jumlah persalinan terdahulu (baik lahir hidup maupun lahir mati). Kehamilan kembar dihitung sebagai satu persalinan.
             </p>
             <p>
-              <strong className="text-teal-800 font-bold tabular-nums">A (Abortus):</strong>{" "}
+              <strong className="text-teal-800 font-semibold tabular-nums">A (Abortus):</strong>{" "}
               Jumlah kehamilan yang berakhir dengan keguguran (usia gestasi di bawah 20 minggu).
             </p>
           </div>

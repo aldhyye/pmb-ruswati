@@ -33,7 +33,7 @@ export function ProfilKontakForm({ patient, email }: ProfilKontakFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <span className="text-xs text-ink-2">Nomor Rekam Medis (No. RM)</span>
-            <p className="text-base font-bold text-teal-800 tabular-nums mt-0.5">
+            <p className="text-base font-semibold text-teal-800 tabular-nums mt-0.5">
               {formatNomorRm(patient.rmSeq)}
             </p>
           </div>

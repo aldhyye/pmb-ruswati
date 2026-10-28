@@ -24,7 +24,7 @@ export function LogoutButton({ id, className, variant = "sidebar" }: LogoutButto
         aria-label="Keluar akun"
         className={
           className ||
-          "flex items-center gap-1.5 px-3 min-h-12 text-xs font-medium text-danger hover:bg-danger-bg rounded-md border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          "flex items-center gap-1.5 px-3 min-h-11 text-sm font-medium text-danger hover:bg-danger-bg rounded-md border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         }
       >
         <LogOut size={14} aria-hidden />

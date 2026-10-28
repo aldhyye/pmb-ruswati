@@ -85,10 +85,10 @@ export function TimelineItem({ record, patientId }: TimelineItemProps) {
           </Badge>
 
           <div className="min-w-24 sm:min-w-28">
-            <p className="text-xs sm:text-sm font-bold text-ink tabular-nums leading-tight">
+            <p className="text-xs sm:text-sm font-semibold text-ink tabular-nums leading-tight">
               {formatTanggal(record.tanggal)}
             </p>
-            <p className="text-[11px] text-ink-2 font-normal leading-tight mt-0.5">
+            <p className="text-xs text-ink-2 font-normal leading-tight mt-0.5">
               {namaHari}
             </p>
           </div>

@@ -36,19 +36,19 @@ export function TimelineSummaryKb({ kb, isOpen }: TimelineSummaryKbProps) {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Tekanan Darah</span>
+          <span className="text-ink-2 block text-xs">Tekanan Darah</span>
           <span className="font-semibold text-ink tabular-nums">
             {kb.sistolik && kb.diastolik ? `${kb.sistolik}/${kb.diastolik} mmHg` : "—"}
           </span>
         </div>
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Berat Badan</span>
+          <span className="text-ink-2 block text-xs">Berat Badan</span>
           <span className="font-semibold text-ink tabular-nums">
             {kb.beratBadanKg ? `${String(kb.beratBadanKg).replace(".", ",")} kg` : "—"}
           </span>
         </div>
         <div className="bg-sunken/40 rounded p-2 col-span-2 sm:col-span-1">
-          <span className="text-ink-2 block text-[11px]">Status Akseptor</span>
+          <span className="text-ink-2 block text-xs">Status Akseptor</span>
           <span className="font-semibold text-teal-700">{statusLabel || "—"}</span>
         </div>
       </div>

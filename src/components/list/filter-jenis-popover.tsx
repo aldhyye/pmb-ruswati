@@ -76,7 +76,7 @@ export function FilterJenisPopover({
 
                   {opt.count !== undefined && (
                     <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full tabular-nums font-semibold ${
+                      className={`text-xs px-2 py-0.5 rounded-full tabular-nums font-semibold ${
                         isSelected
                           ? "bg-teal-700 text-white"
                           : "bg-sunken text-ink-2"

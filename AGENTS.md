@@ -203,3 +203,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 
 
+## Aturan Responsif, Target Sentuh, dan Ukuran Teks
+
+1. **Ukuran dalam rem, bukan px**: Ukuran teks WAJIB memakai skala Tailwind (`text-xs` = 12px adalah batas terkecil) atau nilai rem. DILARANG `text-[Npx]` dan dimensi px tetap, agar seluruh tampilan ikut skala "Ukuran teks: Besar". Teks di bawah 12px dilarang. Hanya bobot 400/500/600 yang dipaketkan: DILARANG `font-bold`/`font-extrabold` (tebal palsu); pakai `font-semibold`.
+2. **Ukuran teks Normal / Besar**: Preferensi disimpan per perangkat di cookie `pmb_ukuran_teks` (bukan data pasien). Root layout membaca cookie di server dan memasang `data-ukuran-teks` pada `<html>` (tanpa kedip). Skala Besar = `font-size: 120%` di `globals.css`, sehingga teks, jarak, dan target sentuh membesar proporsional; breakpoint tidak berubah. Logika baca/tulis ada di `src/lib/ukuran-teks.ts` (murni, aman terhadap nilai rusak) dan `src/lib/ukuran-teks-klien.ts` (try/catch). Satu komponen pemilih: `UkuranTeksPilihan` (portal pasien: halaman Profil; panel bidan: sidebar desktop dan menu "Lainnya" di HP). Default tetap Normal.
+3. **Target sentuh**: minimal 44px (komponen bawaan 48px). Lantai global untuk layar sentuh ada di `globals.css` (`@media (pointer: coarse)`, layer base). Dilarang `min-h-8/9/10` dan tombol ikon di bawah 44px; kotak centang/radio 20px dan label diketuk penuh. Isian di layar sentuh berfont 16px (mencegah zoom otomatis iOS). Placeholder wajib berkontras >= 4.5:1.
+4. **Bar bawah bidan di HP**: maksimal 5 target (4 tujuan utama + "Lainnya"). Tujuan baru masuk ke `NAV_LAINNYA` di `bidan-nav-items.ts`, bukan menambah item bar. Menu "Lainnya" berada di atas bar (bar tetap terlihat), tertutup lewat ketuk luar, Escape, atau pindah halaman.
+5. **Tinggi header HP satu token**: header menempel HP memakai `--tinggi-header-mobile` (3.5rem) dan daftar tab menempel memakai token yang sama sebagai offset `top`. Tumpukan sticky atas di HP (Normal) <= 112px.
+6. **Satu `<h1>` per halaman dan satu gaya judul**: bidan `text-xl sm:text-2xl font-semibold text-ink leading-tight`; portal dan halaman publik `text-2xl font-semibold text-ink leading-tight`. Brand pada header bukan `<h1>`.
+7. **Toast dalam alur dokumen**: `Toast` tidak boleh `fixed`; tampil di kepala halaman.
+8. **Dialog**: dialog kustom wajib `role="dialog"`, `aria-modal`, `aria-labelledby`, dan `max-h-[90dvh] overflow-y-auto` agar tombol tetap terjangkau saat keyboard HP terbuka. Tanpa bayangan, radius 16px (`rounded-lg`).
+9. **Galat, kosong, memuat seragam**: semua `error.tsx` memakai `PanelGalat` (`src/components/ui/PanelGalat.tsx`); keadaan kosong memakai `EmptyState`; memuat memakai `Skeleton`. Setiap area utama (`/bidan`, `/pasien`, akar) punya `error.tsx`; akar punya `not-found.tsx`.
+10. **Uji penjaga**: `responsif-guard.test.ts` (tanpa px teks, tanpa font-bold, tanpa min-h < 44px, Toast tidak fixed, satu h1, token CSS), `ukuran-teks.test.ts`, `ukuran-teks-pilihan.test.tsx`, `bidan-nav-mobile.test.tsx` wajib lulus.

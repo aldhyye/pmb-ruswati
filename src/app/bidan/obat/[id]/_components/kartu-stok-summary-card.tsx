@@ -39,11 +39,11 @@ export function KartuStokSummaryCard({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-card border border-line rounded-lg p-3.5 space-y-1">
           <p className="text-xs text-ink-2 font-medium">Saldo Awal</p>
-          <p className="text-lg sm:text-xl font-bold text-ink tabular-nums">
+          <p className="text-lg sm:text-xl font-semibold text-ink tabular-nums">
             {summary.saldoAwal}{" "}
             <span className="text-xs font-normal text-ink-2">{satuan}</span>
           </p>
-          <p className="text-[11px] text-ink-2">Sebelum awal periode</p>
+          <p className="text-xs text-ink-2">Sebelum awal periode</p>
         </div>
 
         <div className="bg-card border border-line rounded-lg p-3.5 space-y-1">
@@ -51,11 +51,11 @@ export function KartuStokSummaryCard({
             <p className="text-xs text-ink-2 font-medium">Total Masuk</p>
             <ArrowDownLeft size={14} className="text-success" aria-hidden />
           </div>
-          <p className="text-lg sm:text-xl font-bold text-success tabular-nums">
+          <p className="text-lg sm:text-xl font-semibold text-success tabular-nums">
             +{summary.totalMasuk}{" "}
             <span className="text-xs font-normal text-ink-2">{satuan}</span>
           </p>
-          <p className="text-[11px] text-ink-2">Dalam periode terpilih</p>
+          <p className="text-xs text-ink-2">Dalam periode terpilih</p>
         </div>
 
         <div className="bg-card border border-line rounded-lg p-3.5 space-y-1">
@@ -63,11 +63,11 @@ export function KartuStokSummaryCard({
             <p className="text-xs text-ink-2 font-medium">Total Keluar</p>
             <ArrowUpRight size={14} className="text-danger" aria-hidden />
           </div>
-          <p className="text-lg sm:text-xl font-bold text-danger tabular-nums">
+          <p className="text-lg sm:text-xl font-semibold text-danger tabular-nums">
             -{summary.totalKeluar}{" "}
             <span className="text-xs font-normal text-ink-2">{satuan}</span>
           </p>
-          <p className="text-[11px] text-ink-2">Dalam periode terpilih</p>
+          <p className="text-xs text-ink-2">Dalam periode terpilih</p>
         </div>
 
         <div className="bg-card border border-line rounded-lg p-3.5 space-y-1">
@@ -75,11 +75,11 @@ export function KartuStokSummaryCard({
             <p className="text-xs text-ink-2 font-medium">Saldo Akhir</p>
             <Scale size={14} className="text-teal-700" aria-hidden />
           </div>
-          <p className="text-lg sm:text-xl font-bold text-teal-700 tabular-nums">
+          <p className="text-lg sm:text-xl font-semibold text-teal-700 tabular-nums">
             {summary.saldoAkhir}{" "}
             <span className="text-xs font-normal text-ink-2">{satuan}</span>
           </p>
-          <p className="text-[11px] text-ink-2">Pada akhir periode</p>
+          <p className="text-xs text-ink-2">Pada akhir periode</p>
         </div>
       </div>
     </div>

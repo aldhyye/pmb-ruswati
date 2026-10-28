@@ -68,35 +68,35 @@ export function VisitDetailUmum({
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
           <div className="p-3 bg-sunken/40 rounded-lg">
-            <span className="text-ink-2 block mb-0.5 text-[11px]">Tekanan Darah</span>
+            <span className="text-ink-2 block mb-0.5 text-xs">Tekanan Darah</span>
             <span className="font-semibold text-ink text-sm tabular-nums">
               {umum?.sistolik && umum?.diastolik ? `${umum.sistolik}/${umum.diastolik} mmHg` : "-"}
             </span>
           </div>
 
           <div className="p-3 bg-sunken/40 rounded-lg">
-            <span className="text-ink-2 block mb-0.5 text-[11px]">Suhu Tubuh</span>
+            <span className="text-ink-2 block mb-0.5 text-xs">Suhu Tubuh</span>
             <span className="font-semibold text-ink text-sm tabular-nums">
               {umum?.suhuC ? `${String(umum.suhuC).replace(".", ",")} °C` : "-"}
             </span>
           </div>
 
           <div className="p-3 bg-sunken/40 rounded-lg">
-            <span className="text-ink-2 block mb-0.5 text-[11px]">Denyut Nadi</span>
+            <span className="text-ink-2 block mb-0.5 text-xs">Denyut Nadi</span>
             <span className="font-semibold text-ink text-sm tabular-nums">
               {umum?.nadi ? `${umum.nadi} x/menit` : "-"}
             </span>
           </div>
 
           <div className="p-3 bg-sunken/40 rounded-lg">
-            <span className="text-ink-2 block mb-0.5 text-[11px]">Laju Napas</span>
+            <span className="text-ink-2 block mb-0.5 text-xs">Laju Napas</span>
             <span className="font-semibold text-ink text-sm tabular-nums">
               {umum?.napas ? `${umum.napas} x/menit` : "-"}
             </span>
           </div>
 
           <div className="p-3 bg-sunken/40 rounded-lg col-span-2 sm:col-span-1">
-            <span className="text-ink-2 block mb-0.5 text-[11px]">Berat Badan</span>
+            <span className="text-ink-2 block mb-0.5 text-xs">Berat Badan</span>
             <span className="font-semibold text-ink text-sm tabular-nums">
               {umum?.beratBadanKg ? `${String(umum.beratBadanKg).replace(".", ",")} kg` : "-"}
             </span>
@@ -121,18 +121,18 @@ export function VisitDetailUmum({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-ink">{m.namaObat}</span>
                     {(!m.medicineId || m.jumlahKeluar === 0) && (
-                      <span className="text-[10px] text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
+                      <span className="text-xs text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
                         tidak mengurangi stok
                       </span>
                     )}
                     {m.medicineId && m.jumlahKeluar && m.jumlahKeluar > 0 && (
-                      <span className="text-[11px] text-teal-800 font-medium bg-teal-50 px-1.5 py-0.5 rounded">
+                      <span className="text-xs text-teal-800 font-medium bg-teal-50 px-1.5 py-0.5 rounded">
                         Stok -{m.jumlahKeluar} {m.medicine?.satuan || ""}
                       </span>
                     )}
                   </div>
                   {m.aturanPakai && (
-                    <span className="text-ink-2 text-[11px] block mt-0.5">
+                    <span className="text-ink-2 text-xs block mt-0.5">
                       Aturan: {m.aturanPakai}
                     </span>
                   )}

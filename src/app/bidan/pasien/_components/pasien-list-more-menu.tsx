@@ -82,7 +82,7 @@ export function PasienListMoreMenu() {
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label="Menu aksi lainnya daftar pasien"
-        className="inline-flex items-center gap-1.5 min-h-10 px-3 text-xs sm:text-sm font-medium rounded-lg border border-line bg-card text-ink hover:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs sm:text-sm font-medium rounded-lg border border-line bg-card text-ink hover:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
       >
         <MoreVertical size={16} aria-hidden />
         <span className="hidden sm:inline">Lainnya</span>

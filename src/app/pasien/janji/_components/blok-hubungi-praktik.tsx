@@ -30,7 +30,7 @@ export function BlokHubungiPraktik({ noWhatsapp }: BlokHubungiPraktikProps) {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 min-h-10 px-3.5 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-teal-600/30 hover:bg-teal-50 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="inline-flex items-center gap-2 min-h-11 px-3.5 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-teal-600/30 hover:bg-teal-50 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <Phone size={14} aria-hidden />
           <span>Hubungi Praktik via WhatsApp</span>

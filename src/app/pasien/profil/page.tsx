@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogOut, Users, ArrowRight } from "lucide-react";
 import { requirePasienTertaut } from "@/lib/auth";
+import { UkuranTeksPilihan } from "@/components/ui/UkuranTeksPilihan";
 import { ProfilKontakForm } from "./_components/profil-kontak-form";
 import { FormUbahPassword } from "./_components/form-ubah-password";
 import { keluarPasienAction } from "./actions";
@@ -17,7 +18,7 @@ export default async function ProfilPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Profil Pasien
         </h1>
         <p className="text-sm text-ink-2 mt-1">
@@ -45,6 +46,21 @@ export default async function ProfilPage() {
         </div>
         <ArrowRight size={18} className="text-teal-700 shrink-0" aria-hidden />
       </Link>
+
+      {/* Pengaturan Tampilan: ukuran teks (disimpan di perangkat ini) */}
+      <section
+        aria-labelledby="judul-tampilan"
+        className="bg-card border border-line rounded-xl p-5 space-y-3"
+      >
+        <h2 id="judul-tampilan" className="text-base font-semibold text-ink">
+          Tampilan
+        </h2>
+        <UkuranTeksPilihan />
+        <p className="text-sm text-ink-2">
+          Pilih &quot;Besar&quot; bila tulisan terasa kecil. Pilihan ini hanya berlaku di
+          perangkat ini.
+        </p>
+      </section>
 
       {/* Formulir Ubah Kontak */}
       <ProfilKontakForm patient={patient} email={user.email ?? ""} />

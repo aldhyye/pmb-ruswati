@@ -48,7 +48,7 @@ export function ObatConflictAlert({
             <Button
               type="button"
               variant="primary"
-              className="min-h-10 h-10 px-4 text-xs sm:text-sm"
+              className="min-h-11 h-10 px-4 text-xs sm:text-sm"
               disabled={isReactivating}
               onClick={handleReactivate}
             >

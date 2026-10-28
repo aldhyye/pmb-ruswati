@@ -27,7 +27,7 @@ export function AncHistoryEntryList({
             <span className="text-ink font-medium wrap-break-word">
               {formatRiwayatRingkas(h)}
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-2 border border-line shrink-0">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-sunken text-ink-2 border border-line shrink-0">
               Tersimpan
             </span>
           </div>
@@ -53,7 +53,7 @@ export function AncHistoryEntryList({
             <span className="text-ink font-medium wrap-break-word">
               {formatRiwayatRingkas(h)}
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-medium border border-teal-700/20 shrink-0">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-medium border border-teal-700/20 shrink-0">
               Draf baru
             </span>
           </div>

@@ -22,7 +22,7 @@ export function OnboardingView({ userEmail }: OnboardingViewProps) {
   return (
     <div className="space-y-6">
       <div className="text-center sm:text-left">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Lengkapi Akun Anda
         </h1>
         <p className="text-sm text-ink-2 mt-1">

@@ -60,7 +60,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs text-danger leading-tight"
+            className="text-sm text-danger leading-snug"
           >
             {error}
           </p>

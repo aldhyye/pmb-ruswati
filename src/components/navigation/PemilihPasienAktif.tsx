@@ -114,7 +114,7 @@ export function PemilihPasienAktif({
             <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-line/60">
               <span
                 id="judul-pemilih-keluarga"
-                className="text-[11px] font-semibold text-ink-2 uppercase tracking-wider"
+                className="text-xs font-semibold text-ink-2 uppercase tracking-wider"
               >
                 Pilih Anggota Keluarga
               </span>
@@ -149,7 +149,7 @@ export function PemilihPasienAktif({
                           {pat.nama}
                         </span>
                         {pat.infoRingkas && (
-                          <span className="text-[11px] text-ink-2 mt-0.5">
+                          <span className="text-xs text-ink-2 mt-0.5">
                             {pat.infoRingkas}
                           </span>
                         )}

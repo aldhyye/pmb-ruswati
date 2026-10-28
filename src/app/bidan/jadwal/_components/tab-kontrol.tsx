@@ -39,7 +39,7 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
       <div className="bg-card border border-line rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-h-12 text-xs">
         <div className="flex items-center gap-1.5 font-medium text-ink">
           <span>Periode Kontrol:</span>
-          <span className="text-[11px] text-ink-2 hidden sm:inline">
+          <span className="text-xs text-ink-2 hidden sm:inline">
             (KB & Imunisasi)
           </span>
         </div>
@@ -50,7 +50,7 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
               value={startDate}
               onChange={(e) => handleDateChange("dari", e.target.value)}
               aria-label="Tanggal awal kontrol"
-              className="text-xs min-h-10 w-full sm:w-auto"
+              className="text-xs min-h-11 w-full sm:w-auto"
             />
           </div>
           <span className="text-xs text-ink-2 shrink-0">s.d.</span>
@@ -59,7 +59,7 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
               value={endDate}
               onChange={(e) => handleDateChange("sampai", e.target.value)}
               aria-label="Tanggal akhir kontrol"
-              className="text-xs min-h-10 w-full sm:w-auto"
+              className="text-xs min-h-11 w-full sm:w-auto"
             />
           </div>
         </div>
@@ -115,7 +115,7 @@ export function TabKontrol({ data, startDate, endDate }: TabKontrolProps) {
                           >
                             {item.patientNama}
                           </Link>
-                          <span className="text-[11px] text-ink-2 tabular-nums">
+                          <span className="text-xs text-ink-2 tabular-nums">
                             RM {formatNomorRm(item.patientRmSeq)}
                           </span>
                         </td>

@@ -165,7 +165,7 @@ export function FormKuotaHari({ initialSetting }: FormKuotaHariProps) {
               {state.fieldErrors.maksHariBooking[0]}
             </p>
           )}
-          <p className="text-[11px] text-ink-2 mt-1">
+          <p className="text-xs text-ink-2 mt-1">
             Pasien dapat mendaftar mulai besok (H+1) hingga H+{initialSetting.maksHariBooking}.
           </p>
         </div>
@@ -193,7 +193,7 @@ export function FormKuotaHari({ initialSetting }: FormKuotaHariProps) {
               {state.fieldErrors.noWhatsapp[0]}
             </p>
           )}
-          <p className="text-[11px] text-ink-2 mt-1">
+          <p className="text-xs text-ink-2 mt-1">
             Format 9–14 digit. Otomatis dinormalisasi ke format 62xxxxxxxxxx.
           </p>
         </div>
@@ -222,7 +222,7 @@ export function FormKuotaHari({ initialSetting }: FormKuotaHariProps) {
               {state.fieldErrors.alamatPraktik[0]}
             </p>
           )}
-          <p className="text-[11px] text-ink-2 mt-1">
+          <p className="text-xs text-ink-2 mt-1">
             Maksimal 200 karakter.
           </p>
         </div>

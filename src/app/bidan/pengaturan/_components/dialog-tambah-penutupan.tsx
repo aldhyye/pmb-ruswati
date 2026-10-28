@@ -58,10 +58,15 @@ export function DialogTambahPenutupan({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[1px]">
-      <div className="bg-card border border-line rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-lg">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-dialog-bidan"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40"
+    >
+      <div className="bg-card border border-line rounded-lg max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-ink">
+          <h3 id="judul-dialog-bidan" className="text-base font-semibold text-ink">
             Tambah Tanggal Tutup Praktik
           </h3>
           <p className="text-xs text-ink-2 mt-0.5">

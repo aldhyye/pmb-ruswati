@@ -34,7 +34,7 @@ export function DetailRiwayatView({ record }: DetailRiwayatViewProps) {
             {formatTanggal(tanggal)}
           </span>
         </div>
-        <h1 className="text-xl font-bold text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Detail Pemeriksaan {jenis}
         </h1>
         {keluhan && (

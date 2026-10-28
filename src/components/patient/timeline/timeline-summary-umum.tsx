@@ -40,25 +40,25 @@ export function TimelineSummaryUmum({
       {umum && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div className="bg-sunken/40 rounded p-2">
-            <span className="text-ink-2 block text-[11px]">Tekanan Darah</span>
+            <span className="text-ink-2 block text-xs">Tekanan Darah</span>
             <span className="font-semibold text-ink tabular-nums">
               {umum.sistolik && umum.diastolik ? `${umum.sistolik}/${umum.diastolik} mmHg` : "—"}
             </span>
           </div>
           <div className="bg-sunken/40 rounded p-2">
-            <span className="text-ink-2 block text-[11px]">Suhu Tubuh</span>
+            <span className="text-ink-2 block text-xs">Suhu Tubuh</span>
             <span className="font-semibold text-ink tabular-nums">
               {umum.suhuC ? `${String(umum.suhuC).replace(".", ",")} °C` : "—"}
             </span>
           </div>
           <div className="bg-sunken/40 rounded p-2">
-            <span className="text-ink-2 block text-[11px]">Nadi / Napas</span>
+            <span className="text-ink-2 block text-xs">Nadi / Napas</span>
             <span className="font-semibold text-ink tabular-nums">
               {umum.nadi ? `${umum.nadi}x` : "—"} / {umum.napas ? `${umum.napas}x` : "—"}
             </span>
           </div>
           <div className="bg-sunken/40 rounded p-2">
-            <span className="text-ink-2 block text-[11px]">Berat Badan</span>
+            <span className="text-ink-2 block text-xs">Berat Badan</span>
             <span className="font-semibold text-ink tabular-nums">
               {umum.beratBadanKg ? `${String(umum.beratBadanKg).replace(".", ",")} kg` : "—"}
             </span>
@@ -81,12 +81,12 @@ export function TimelineSummaryUmum({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="font-medium text-ink">{m.namaObat}</span>
                   {(!m.medicineId || m.jumlahKeluar === 0) && (
-                    <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line">
+                    <span className="text-xs text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line">
                       tidak mengurangi stok
                     </span>
                   )}
                   {m.medicineId && m.jumlahKeluar && m.jumlahKeluar > 0 && (
-                    <span className="text-[10px] text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded font-medium">
+                    <span className="text-xs text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded font-medium">
                       Stok -{m.jumlahKeluar} {m.satuanStok || ""}
                     </span>
                   )}

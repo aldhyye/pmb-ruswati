@@ -68,7 +68,7 @@ export function SheetObatPickerSection({
             type="button"
             onClick={() => onQueryChange("")}
             aria-label="Bersihkan pencarian"
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-ink-2 min-h-10 min-w-10 flex items-center justify-center"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-ink-2 min-h-11 min-w-10 flex items-center justify-center"
           >
             <X size={16} aria-hidden />
           </button>
@@ -85,8 +85,8 @@ export function SheetObatPickerSection({
           >
             <div>
               <span className="font-semibold text-ink">Catat sebagai obat lain: </span>
-              <span className="font-bold text-teal-700">&quot;{query}&quot;</span>
-              <p className="text-ink-2 text-[11px] mt-0.5">Tidak mengurangi stok inventaris</p>
+              <span className="font-semibold text-teal-700">&quot;{query}&quot;</span>
+              <p className="text-ink-2 text-xs mt-0.5">Tidak mengurangi stok inventaris</p>
             </div>
           </button>
         )}
@@ -94,7 +94,7 @@ export function SheetObatPickerSection({
         {isQueryEmpty ? (
           <>
             {frequentMedicines.length > 0 && (
-              <div className="p-2 bg-sunken/40 text-[11px] font-semibold text-ink-2 uppercase tracking-wider">
+              <div className="p-2 bg-sunken/40 text-xs font-semibold text-ink-2 uppercase tracking-wider">
                 Sering Digunakan
               </div>
             )}
@@ -108,7 +108,7 @@ export function SheetObatPickerSection({
                 onSelect={onSelectMedicine}
               />
             ))}
-            <div className="p-2 bg-sunken/40 text-[11px] font-semibold text-ink-2 uppercase tracking-wider">
+            <div className="p-2 bg-sunken/40 text-xs font-semibold text-ink-2 uppercase tracking-wider">
               Semua Obat (A-Z)
             </div>
             {allAlphabetical.map((item) => (

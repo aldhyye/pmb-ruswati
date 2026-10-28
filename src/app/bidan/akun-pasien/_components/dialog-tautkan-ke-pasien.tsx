@@ -129,7 +129,7 @@ export function DialogTautkanKePasien({
                 <div key={ep.id} className="flex items-center gap-1.5 text-ink">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-700 shrink-0" />
                   <span className="font-medium">{ep.nama}</span>
-                  <span className="text-[11px] font-mono text-ink-2">
+                  <span className="text-xs font-mono text-ink-2">
                     ({formatNomorRm(ep.rmSeq)})
                   </span>
                 </div>
@@ -201,12 +201,12 @@ export function DialogTautkanKePasien({
                         />
                         <div>
                           <span>{p.nama}</span>
-                          <span className="ml-2 text-[11px] text-teal-700 font-mono bg-teal-50 px-1.5 py-0.5 rounded-sm">
+                          <span className="ml-2 text-xs text-teal-700 font-mono bg-teal-50 px-1.5 py-0.5 rounded-sm">
                             {formatNomorRm(p.rmSeq)}
                           </span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-ink-2 font-normal tabular-nums">
+                      <span className="text-xs text-ink-2 font-normal tabular-nums">
                         Lahir: {formatTanggal(p.tanggalLahir)}
                       </span>
                     </label>

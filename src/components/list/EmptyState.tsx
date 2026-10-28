@@ -50,7 +50,7 @@ export function EmptyState({
       <button
         type="button"
         onClick={handleReset}
-        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 mt-1"
+        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 mt-1"
       >
         <RotateCcw size={14} aria-hidden />
         <span>Atur ulang filter</span>

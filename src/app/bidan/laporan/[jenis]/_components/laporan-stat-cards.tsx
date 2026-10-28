@@ -36,11 +36,11 @@ export function LaporanStatCards({ cards }: LaporanStatCardsProps) {
           >
             <p className="text-xs text-ink-2 font-medium">{c.label}</p>
             <div className="mt-2">
-              <p className={`text-xl sm:text-2xl font-bold tabular-nums ${textClass}`}>
+              <p className={`text-xl sm:text-2xl font-semibold tabular-nums ${textClass}`}>
                 {c.value}
               </p>
               {c.detail && (
-                <p className="text-[11px] text-ink-2 mt-0.5 truncate" title={c.detail}>
+                <p className="text-xs text-ink-2 mt-0.5 truncate" title={c.detail}>
                   {c.detail}
                 </p>
               )}

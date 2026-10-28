@@ -71,7 +71,7 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
         ref={tabListRef}
         role="tablist"
         aria-orientation="horizontal"
-        className="sticky top-12.25 sm:static z-20 bg-card -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1 border-b border-line overflow-x-auto scrollbar-none py-0.5"
+        className="sticky top-(--tinggi-header-mobile) sm:static z-20 bg-card -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1 border-b border-line overflow-x-auto scrollbar-none py-0.5"
       >
         {items.map((tab, idx) => {
           const isSelected = tab.id === activeId;
@@ -89,7 +89,7 @@ export function Tabs({ items, defaultTabId, className = "" }: TabsProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => handleSelectTab(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`inline-flex items-center gap-2 min-h-12 px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-t-sm cursor-pointer select-none ${
+              className={`inline-flex items-center gap-2 min-h-11 px-4 py-1 text-sm font-semibold border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-t-sm cursor-pointer select-none ${
                 isSelected
                   ? "border-teal-700 text-teal-700"
                   : "border-transparent text-ink-2 hover:text-ink hover:border-line"

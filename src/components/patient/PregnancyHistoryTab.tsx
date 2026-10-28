@@ -154,7 +154,7 @@ export function PregnancyHistoryTab({
                 <tbody className="divide-y divide-line">
                   {histories.map((h) => (
                     <tr key={h.id} className="hover:bg-sunken/40 transition-colors">
-                      <td className="px-4 py-3.5 font-bold text-ink tabular-nums">
+                      <td className="px-4 py-3.5 font-semibold text-ink tabular-nums">
                         {h.tahun}
                       </td>
                       <td className="px-4 py-3.5">
@@ -202,7 +202,7 @@ export function PregnancyHistoryTab({
                 <div key={h.id} className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-ink text-base tabular-nums">
+                      <span className="font-semibold text-ink text-base tabular-nums">
                         {h.tahun}
                       </span>
                       {renderBadgeHasil(h.hasil)}

@@ -89,7 +89,7 @@ export function FilterPeriodeDesktop({
                 key={sc.id}
                 type="button"
                 onClick={() => onSelectShortcut(sc.id)}
-                className={`w-full h-10 min-h-10 px-2.5 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer text-left ${
+                className={`w-full h-10 min-h-11 px-2.5 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer text-left ${
                   isSelected
                     ? "bg-teal-50 text-teal-800 font-semibold"
                     : "text-ink font-medium hover:bg-sunken"
@@ -115,7 +115,7 @@ export function FilterPeriodeDesktop({
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-ink">Rentang tanggal</span>
             {isCustomActive && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
                 <Check size={11} aria-hidden />
                 Aktif
               </span>
@@ -131,7 +131,7 @@ export function FilterPeriodeDesktop({
                 setLocalDari(e.target.value);
                 setErrorMsg("");
               }}
-              className="min-h-10 text-sm"
+              className="min-h-11 text-sm"
             />
 
             <DateField
@@ -142,14 +142,14 @@ export function FilterPeriodeDesktop({
                 setLocalSampai(e.target.value);
                 setErrorMsg("");
               }}
-              className="min-h-10 text-sm"
+              className="min-h-11 text-sm"
             />
           </div>
 
           {/* Satu baris pesan error */}
           <div className="min-h-4 mt-1">
             {errorMsg ? (
-              <p className="text-[11px] text-danger font-medium leading-tight truncate">
+              <p className="text-xs text-danger font-medium leading-tight truncate">
                 {errorMsg}
               </p>
             ) : null}

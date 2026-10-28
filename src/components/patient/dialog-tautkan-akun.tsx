@@ -117,7 +117,7 @@ export function DialogTautkanAkun({
               <span>Cari</span>
             </button>
           </div>
-          <p className="text-[11px] text-ink-2">
+          <p className="text-xs text-ink-2">
             Hanya akun dengan peran Pasien yang belum tertaut yang akan ditampilkan.
           </p>
         </form>
@@ -155,7 +155,7 @@ export function DialogTautkanAkun({
                         />
                         <span>{acc.email}</span>
                       </div>
-                      <span className="text-[11px] text-ink-2 font-normal tabular-nums">
+                      <span className="text-xs text-ink-2 font-normal tabular-nums">
                         Daftar: {formatTanggal(acc.createdAt)}
                       </span>
                     </label>

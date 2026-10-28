@@ -125,7 +125,7 @@ export function Step1PilihJenis({
                   {item.deskripsi}
                 </span>
                 {isDisabled && item.alasanTidakLayak && (
-                  <span className="text-[11px] font-medium text-warning mt-1 block">
+                  <span className="text-xs font-medium text-warning mt-1 block">
                     {item.alasanTidakLayak}
                   </span>
                 )}

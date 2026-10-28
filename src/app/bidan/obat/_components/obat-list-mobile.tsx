@@ -61,7 +61,7 @@ export function ObatListMobile({
                 {item.stokTersedia} {item.satuan}
               </span>
               {item.stokKedaluwarsa > 0 && (
-                <span className="ml-1.5 text-[11px] font-medium text-danger bg-danger-bg px-1.5 py-0.5 rounded-sm">
+                <span className="ml-1.5 text-xs font-medium text-danger bg-danger-bg px-1.5 py-0.5 rounded-sm">
                   +{item.stokKedaluwarsa} kedaluwarsa
                 </span>
               )}

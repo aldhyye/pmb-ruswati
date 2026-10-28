@@ -36,7 +36,8 @@ const typeStyles: Record<ToastType, { bg: string; icon: React.ReactNode; text: s
 
 /**
  * Toast: notifikasi status aksesibel (role="status").
- * Menempel di pojok kanan bawah desktop atau mengambang di atas pada mobile.
+ * Tampil di kepala halaman, DI DALAM alur dokumen (bukan fixed), sehingga tidak
+ * menutupi header menempel, tombol aksi, maupun isi halaman.
  */
 export function Toast({
   message,
@@ -65,7 +66,7 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed top-4 right-4 z-50 max-w-sm w-[calc(100vw-2rem)] sm:w-auto flex items-center justify-between gap-3 px-4 py-3 rounded-md border shadow-none transition-all animate-in fade-in slide-in-from-top-2 ${current.bg} ${current.border} ${className}`}
+      className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-md border ${current.bg} ${current.border} ${className}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <span className={`shrink-0 ${current.text}`}>{current.icon}</span>
@@ -81,7 +82,7 @@ export function Toast({
           onClose?.();
         }}
         aria-label="Tutup pemberitahuan"
-        className={`shrink-0 p-1 rounded-sm hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${current.text}`}
+        className={`shrink-0 -my-2 -mr-2 flex min-h-11 min-w-11 items-center justify-center rounded-sm hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${current.text}`}
       >
         <X size={16} aria-hidden />
       </button>

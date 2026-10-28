@@ -75,7 +75,7 @@ export function TabelJanjiDesktop({
                   >
                     {item.patient.nama}
                   </Link>
-                  <span className="text-[11px] text-ink-2 tabular-nums">
+                  <span className="text-xs text-ink-2 tabular-nums">
                     RM {formatNomorRm(item.patient.rmSeq)}
                   </span>
                 </td>
@@ -99,7 +99,7 @@ export function TabelJanjiDesktop({
                   </div>
                   {item.alasanTolak && (
                     <div
-                      className="text-[11px] text-danger mt-0.5 truncate"
+                      className="text-xs text-danger mt-0.5 truncate"
                       title={`Alasan: ${item.alasanTolak}`}
                     >
                       Alasan: {item.alasanTolak}
@@ -110,7 +110,7 @@ export function TabelJanjiDesktop({
                 {/* Kolom Status: Badge + Jam diajukan di bawah */}
                 <td className="py-3 px-4 min-w-0">
                   <StatusBookingBadge status={item.status} />
-                  <span className="block text-[11px] text-ink-2 tabular-nums mt-0.5 whitespace-nowrap">
+                  <span className="block text-xs text-ink-2 tabular-nums mt-0.5 whitespace-nowrap">
                     {jamDibuat} WIB
                   </span>
                 </td>
@@ -122,7 +122,7 @@ export function TabelJanjiDesktop({
                       <button
                         type="button"
                         onClick={() => onKonfirmasi(item.id)}
-                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-11 transition-colors cursor-pointer"
                       >
                         Konfirmasi
                       </button>
@@ -131,7 +131,7 @@ export function TabelJanjiDesktop({
                     {item.status === "DIKONFIRMASI" && (
                       <Link
                         href={catatHref}
-                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-10 transition-colors inline-flex items-center justify-center whitespace-nowrap"
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-11 transition-colors inline-flex items-center justify-center whitespace-nowrap"
                       >
                         Catat kunjungan
                       </Link>

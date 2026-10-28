@@ -65,7 +65,7 @@ export function DaftarJanjiPasien({
               Ditolak
             </Badge>
             {alasan && (
-              <span className="text-[11px] text-danger max-w-50 text-right">
+              <span className="text-xs text-danger max-w-50 text-right">
                 Alasan: {alasan}
               </span>
             )}
@@ -131,7 +131,7 @@ export function DaftarJanjiPasien({
                     <div className="flex items-center gap-2">
                       <p className="text-xs text-ink-2">Tanggal Rencana Kunjungan</p>
                       {janji.jenis && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+                        <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
                           {janji.jenis}
                         </span>
                       )}
@@ -155,7 +155,7 @@ export function DaftarJanjiPasien({
                     <button
                       type="button"
                       onClick={() => setSelectedToCancel(janji)}
-                      className="px-3 py-1.5 text-xs font-medium text-danger border border-danger/30 hover:bg-danger-bg rounded-lg transition-colors min-h-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                      className="px-3 py-1.5 text-xs font-medium text-danger border border-danger/30 hover:bg-danger-bg rounded-lg transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                     >
                       Batalkan Janji
                     </button>

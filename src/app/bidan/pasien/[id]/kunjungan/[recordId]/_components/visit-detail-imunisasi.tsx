@@ -51,7 +51,7 @@ export function VisitDetailImunisasi({
                 className="p-3 flex items-center justify-between bg-card"
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-[10px] tabular-nums">
+                  <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-semibold text-xs tabular-nums">
                     {index + 1}
                   </span>
                   <span className="font-semibold text-ink">{dose.jenisVaksin}</span>

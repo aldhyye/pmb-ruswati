@@ -85,12 +85,12 @@ export function DataPanelMobileSheet({
         id="mobile-filter-btn"
         onClick={handleOpen}
         aria-label={`Buka filter (${activeCount} aktif)`}
-        className="inline-flex sm:hidden items-center justify-center gap-1.5 h-10 px-3 rounded-lg border border-line bg-card text-xs font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0 min-h-10"
+        className="inline-flex sm:hidden items-center justify-center gap-1.5 h-10 px-3 rounded-lg border border-line bg-card text-xs font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0 min-h-11"
       >
         <SlidersHorizontal size={15} aria-hidden />
         <span className="sr-only sm:not-sr-only">Filter</span>
         {activeCount > 0 && (
-          <span className="w-5 h-5 flex items-center justify-center rounded-full bg-teal-700 text-white text-[11px] font-bold tabular-nums">
+          <span className="w-5 h-5 flex items-center justify-center rounded-full bg-teal-700 text-white text-xs font-semibold tabular-nums">
             {activeCount}
           </span>
         )}
@@ -130,7 +130,7 @@ export function DataPanelMobileSheet({
                       <span>{opt.label}</span>
                     </div>
                     {opt.count !== undefined && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-sunken text-ink-2 font-semibold">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-sunken text-ink-2 font-semibold">
                         {opt.count}
                       </span>
                     )}
@@ -176,13 +176,13 @@ export function DataPanelMobileSheet({
                   label="Dari Tanggal"
                   value={tempDari}
                   onChange={(e) => setTempDari(e.target.value)}
-                  className="min-h-10 text-sm"
+                  className="min-h-11 text-sm"
                 />
                 <DateField
                   label="Sampai Tanggal"
                   value={tempSampai}
                   onChange={(e) => setTempSampai(e.target.value)}
-                  className="min-h-10 text-sm"
+                  className="min-h-11 text-sm"
                 />
               </div>
             </div>

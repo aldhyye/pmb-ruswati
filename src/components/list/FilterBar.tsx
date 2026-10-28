@@ -46,7 +46,7 @@ export function FilterBar({
           <SlidersHorizontal size={15} aria-hidden />
           <span>Filter</span>
           {activeCount > 0 && (
-            <span className="w-5 h-5 flex items-center justify-center rounded-full bg-teal-700 text-white text-[11px] font-bold tabular-nums">
+            <span className="w-5 h-5 flex items-center justify-center rounded-full bg-teal-700 text-white text-xs font-semibold tabular-nums">
               {activeCount}
             </span>
           )}
@@ -107,7 +107,7 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-9"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger-bg rounded-lg border border-transparent hover:border-danger/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger min-h-11"
               >
                 <RotateCcw size={13} aria-hidden />
                 <span>Atur ulang filter</span>

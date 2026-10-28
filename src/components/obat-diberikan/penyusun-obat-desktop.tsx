@@ -82,7 +82,7 @@ export const PenyusunObatDesktop = React.forwardRef<
       <div>
         <label
           htmlFor="pemilih-obat-desktop"
-          className="block text-[13px] font-medium text-ink-2 mb-1"
+          className="block text-[0.8125rem] font-medium text-ink-2 mb-1"
         >
           Obat
         </label>
@@ -106,7 +106,7 @@ export const PenyusunObatDesktop = React.forwardRef<
           <div className="w-24 shrink-0">
             <label
               htmlFor="input-jumlah-obat"
-              className="block text-[13px] font-medium text-ink-2 mb-1"
+              className="block text-[0.8125rem] font-medium text-ink-2 mb-1"
             >
               Jumlah
             </label>
@@ -128,7 +128,7 @@ export const PenyusunObatDesktop = React.forwardRef<
           <div className="w-32 shrink-0">
             <label
               htmlFor="input-satuan-obat"
-              className="block text-[13px] font-medium text-ink-2 mb-1"
+              className="block text-[0.8125rem] font-medium text-ink-2 mb-1"
             >
               Satuan
             </label>
@@ -151,7 +151,7 @@ export const PenyusunObatDesktop = React.forwardRef<
         <div className="flex-1 min-w-0">
           <label
             htmlFor="input-aturan-pakai-obat"
-            className="block text-[13px] font-medium text-ink-2 mb-1"
+            className="block text-[0.8125rem] font-medium text-ink-2 mb-1"
           >
             Aturan pakai{" "}
             <span className="text-xs text-ink-2/70 font-normal">(opsional)</span>
@@ -176,7 +176,7 @@ export const PenyusunObatDesktop = React.forwardRef<
           <div className="w-44">
             <label
               htmlFor="input-kurangi-stok-manual"
-              className="block text-[13px] font-medium text-ink-2 mb-1"
+              className="block text-[0.8125rem] font-medium text-ink-2 mb-1"
             >
               Kurangi stok ({selectedMed.satuan})
             </label>

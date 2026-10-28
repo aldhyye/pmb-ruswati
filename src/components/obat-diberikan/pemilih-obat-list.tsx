@@ -67,7 +67,7 @@ export function PemilihObatList({
     <div role="listbox" id={listboxId} className="space-y-2">
       {frequentMedicines.length > 0 && (
         <div>
-          <div className="px-3 py-1.5 bg-sunken/60 text-[11px] font-semibold text-ink-2 flex items-center gap-1 border-b border-line/40">
+          <div className="px-3 py-1.5 bg-sunken/60 text-xs font-semibold text-ink-2 flex items-center gap-1 border-b border-line/40">
             <Sparkles size={12} className="text-teal-700" aria-hidden />
             <span>Sering Dipakai</span>
           </div>
@@ -87,9 +87,9 @@ export function PemilihObatList({
       )}
 
       <div>
-        <div className="px-3 py-1.5 bg-sunken/60 text-[11px] font-semibold text-ink-2 flex items-center justify-between border-b border-line/40">
+        <div className="px-3 py-1.5 bg-sunken/60 text-xs font-semibold text-ink-2 flex items-center justify-between border-b border-line/40">
           <span>Semua Obat</span>
-          <span className="font-normal text-[10px]">Ketik untuk mencari yang lain</span>
+          <span className="font-normal text-xs">Ketik untuk mencari yang lain</span>
         </div>
         <div className="divide-y divide-line/40">
           {allAlphabetical.map((item, idx) => {

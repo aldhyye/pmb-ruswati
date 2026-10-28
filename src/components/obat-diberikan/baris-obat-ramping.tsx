@@ -63,7 +63,7 @@ export function BarisObatRamping({
               onClick={() => onEdit(index)}
               aria-label={`Ubah ${item.namaObat}`}
               title="Ubah obat"
-              className="w-9 h-9 min-w-9 min-h-9 p-2 text-ink-2 hover:text-ink rounded-lg hover:bg-sunken flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              className="w-9 h-9 min-w-9 min-h-11 p-2 text-ink-2 hover:text-ink rounded-lg hover:bg-sunken flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
             >
               <Pencil size={15} aria-hidden />
             </button>
@@ -72,7 +72,7 @@ export function BarisObatRamping({
               onClick={() => onRemove(index)}
               aria-label={`Hapus ${item.namaObat}`}
               title="Hapus obat"
-              className="w-9 h-9 min-w-9 min-h-9 p-2 text-ink-2 hover:text-danger rounded-lg hover:bg-danger-bg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              className="w-9 h-9 min-w-9 min-h-11 p-2 text-ink-2 hover:text-danger rounded-lg hover:bg-danger-bg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             >
               <Trash2 size={15} aria-hidden />
             </button>

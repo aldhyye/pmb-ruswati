@@ -49,7 +49,7 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
                     <span className="font-semibold text-ink tabular-nums mr-1.5">
                       {formatTanggalIndo(item.createdAt)}
                     </span>
-                    <span className="text-[11px] text-ink-2 tabular-nums">
+                    <span className="text-xs text-ink-2 tabular-nums">
                       {formatJamWib(item.createdAt)}
                     </span>
                   </td>
@@ -76,11 +76,11 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
                     {formatAlasanStok(item.alasan)}
                   </td>
 
-                  <td className="px-3 py-2 text-right whitespace-nowrap font-bold tabular-nums">
+                  <td className="px-3 py-2 text-right whitespace-nowrap font-semibold tabular-nums">
                     <span className={isMasuk ? "text-success" : "text-danger"}>
                       {isMasuk ? `+${item.jumlah}` : `-${item.jumlah}`}
                     </span>{" "}
-                    <span className="font-normal text-ink-2 text-[11px]">
+                    <span className="font-normal text-ink-2 text-xs">
                       {item.medicine.satuan}
                     </span>
                   </td>
@@ -137,12 +137,12 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
                   >
                     {item.tipe}
                   </Badge>
-                  <span className="text-[11px] text-ink-2 truncate">
+                  <span className="text-xs text-ink-2 truncate">
                     {formatAlasanStok(item.alasan)}
                   </span>
                 </div>
                 <span
-                  className={`text-xs font-bold tabular-nums shrink-0 ${
+                  className={`text-xs font-semibold tabular-nums shrink-0 ${
                     isMasuk ? "text-success" : "text-danger"
                   }`}
                 >
@@ -151,7 +151,7 @@ export function PergerakanTable({ items }: PergerakanTableProps) {
               </div>
 
               {/* Tingkat 2: Tanggal + Jam di kiri, Keterangan/Pasien di kanan */}
-              <div className="flex items-center justify-between gap-2 text-[11px] text-ink-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-ink-2">
                 <span className="tabular-nums shrink-0">
                   {formatTanggalIndo(item.createdAt)} {formatJamWib(item.createdAt)}
                 </span>

@@ -86,14 +86,14 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs text-danger font-medium leading-tight"
+            className="text-sm text-danger font-medium leading-snug"
           >
             {error}
           </p>
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-ink-2 leading-tight">
+          <p id={helperId} className="text-sm text-ink-2 leading-snug">
             {helperText}
           </p>
         )}

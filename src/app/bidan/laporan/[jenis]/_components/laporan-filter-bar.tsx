@@ -108,7 +108,7 @@ export function LaporanFilterBar({
               aria-label="Filter jenis layanan"
               value={currentFilter.jenisLayanan || "semua"}
               onChange={(e) => updateParam("jenisLayanan", e.target.value)}
-              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="h-10 min-h-11 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
               <option value="semua">Semua Layanan</option>
               <option value="ANC">Kehamilan (ANC)</option>
@@ -124,7 +124,7 @@ export function LaporanFilterBar({
               aria-label="Filter metode KB"
               value={currentFilter.metode || "semua"}
               onChange={(e) => updateParam("metode", e.target.value)}
-              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="h-10 min-h-11 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
               <option value="semua">Semua Metode</option>
               <option value="Suntik 1 Bulan">Suntik 1 Bulan</option>
@@ -142,7 +142,7 @@ export function LaporanFilterBar({
               aria-label="Filter status stok"
               value={currentFilter.tipeStok || "semua"}
               onChange={(e) => updateParam("tipeStok", e.target.value)}
-              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="h-10 min-h-11 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
               <option value="semua">Semua Stok</option>
               <option value="menipis">Stok Menipis</option>
@@ -156,7 +156,7 @@ export function LaporanFilterBar({
               aria-label="Filter status pasien"
               value={currentFilter.status || "semua"}
               onChange={(e) => updateParam("status", e.target.value)}
-              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="h-10 min-h-11 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
               <option value="semua">Semua Status</option>
               <option value="aktif">Aktif</option>
@@ -170,7 +170,7 @@ export function LaporanFilterBar({
               aria-label="Filter status janji"
               value={currentFilter.status || "semua"}
               onChange={(e) => updateParam("status", e.target.value)}
-              className="h-10 min-h-10 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
+              className="h-10 min-h-11 px-2.5 bg-paper border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-700"
             >
               <option value="semua">Semua Status</option>
               <option value="menunggu">Menunggu</option>
@@ -186,7 +186,7 @@ export function LaporanFilterBar({
             <button
               type="button"
               onClick={handleReset}
-              className="h-10 min-h-10 px-2.5 text-xs text-ink-2 hover:text-ink hover:bg-sunken rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+              className="h-10 min-h-11 px-2.5 text-xs text-ink-2 hover:text-ink hover:bg-sunken rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw size={13} aria-hidden />
               <span>Reset</span>
@@ -200,7 +200,7 @@ export function LaporanFilterBar({
             href={getExportUrl("pdf")}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-danger bg-danger/10 hover:bg-danger/20 rounded-lg border border-danger/30 transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-danger bg-danger/10 hover:bg-danger/20 rounded-lg border border-danger/30 transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
           >
             <FileText size={15} aria-hidden />
             <span>Unduh PDF</span>
@@ -210,7 +210,7 @@ export function LaporanFilterBar({
             href={getExportUrl("xlsx")}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
           >
             <FileSpreadsheet size={15} aria-hidden />
             <span>Unduh Excel</span>

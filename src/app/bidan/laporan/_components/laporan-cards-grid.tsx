@@ -71,7 +71,7 @@ export function LaporanCardsGrid() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-line/60 flex items-center justify-between text-[11px] text-ink-2">
+                  <div className="pt-3 border-t border-line/60 flex items-center justify-between text-xs text-ink-2">
                     <span>Lihat & Ekspor</span>
                     <span className="font-medium text-teal-700 group-hover:underline">
                       Buka &rarr;

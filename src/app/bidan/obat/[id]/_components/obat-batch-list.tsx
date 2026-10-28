@@ -66,7 +66,7 @@ export function ObatBatchList({ batches, satuan }: ObatBatchListProps) {
 
                 <div className="flex items-center justify-between sm:justify-end gap-4">
                   <div className="text-right">
-                    <p className="text-base font-bold text-ink tabular-nums">
+                    <p className="text-base font-semibold text-ink tabular-nums">
                       {batch.jumlahSisa}{" "}
                       <span className="text-xs font-normal text-ink-2">{satuan}</span>
                     </p>

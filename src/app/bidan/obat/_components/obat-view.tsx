@@ -129,7 +129,7 @@ export function ObatView({
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href={denganKembali("/bidan/obat/pergerakan", currentUrl)}
-        className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+        className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
       >
         <ArrowUpDown size={15} aria-hidden />
         <span>Riwayat Pergerakan</span>
@@ -137,7 +137,7 @@ export function ObatView({
       <Button
         type="button"
         onClick={handleOpenAdd}
-        className="shrink-0 inline-flex items-center gap-1.5 h-10 px-4 text-xs font-semibold rounded-lg min-h-10"
+        className="shrink-0 inline-flex items-center gap-1.5 h-10 px-4 text-xs font-semibold rounded-lg min-h-11"
       >
         <Plus size={16} aria-hidden />
         <span>Tambah Obat</span>

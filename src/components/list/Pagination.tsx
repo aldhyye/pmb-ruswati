@@ -103,7 +103,7 @@ export function Pagination({
           onClick={() => navigateToPage(halaman - 1)}
           disabled={isPrevDisabled}
           aria-disabled={isPrevDisabled}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
         >
           <ChevronLeft size={15} aria-hidden />
           <span>Sebelumnya</span>
@@ -146,7 +146,7 @@ export function Pagination({
           onClick={() => navigateToPage(halaman + 1)}
           disabled={isNextDisabled}
           aria-disabled={isNextDisabled}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink hover:bg-sunken disabled:opacity-40 disabled:pointer-events-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
         >
           <span>Berikutnya</span>
           <ChevronRight size={15} aria-hidden />

@@ -28,7 +28,7 @@ export function UmumHeader({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
+            <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
               {formatNomorRm(patient.rmSeq)}
             </span>
             <h2 className="text-base font-semibold text-ink">{patient.nama}</h2>

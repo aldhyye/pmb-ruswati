@@ -122,7 +122,7 @@ export function VisitDetailAnc({
             <span className="font-semibold text-ink text-sm tabular-nums">
               {imt !== null ? `${String(imt).replace(".", ",")} kg/m²` : "-"}
             </span>
-            {kategori && <span className="text-[10px] text-ink-2 block mt-0.5">({kategori})</span>}
+            {kategori && <span className="text-xs text-ink-2 block mt-0.5">({kategori})</span>}
           </div>
 
           <div className="p-3 bg-sunken/40 rounded-lg">
@@ -175,18 +175,18 @@ export function VisitDetailAnc({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-ink">{m.namaObat}</span>
                     {(!m.medicineId || m.jumlahKeluar === 0) && (
-                      <span className="text-[10px] text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
+                      <span className="text-xs text-ink-2 bg-sunken px-1.5 py-0.5 rounded border border-line font-normal">
                         tidak mengurangi stok
                       </span>
                     )}
                     {m.medicineId && m.jumlahKeluar && m.jumlahKeluar > 0 && (
-                      <span className="text-[11px] text-teal-800 font-medium bg-teal-50 px-1.5 py-0.5 rounded">
+                      <span className="text-xs text-teal-800 font-medium bg-teal-50 px-1.5 py-0.5 rounded">
                         Stok -{m.jumlahKeluar} {m.medicine?.satuan || ""}
                       </span>
                     )}
                   </div>
                   {m.aturanPakai && (
-                    <span className="text-ink-2 text-[11px] block mt-0.5">
+                    <span className="text-ink-2 text-xs block mt-0.5">
                       Aturan: {m.aturanPakai}
                     </span>
                   )}

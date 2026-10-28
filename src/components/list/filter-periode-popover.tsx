@@ -165,7 +165,7 @@ export function FilterPeriodePopover({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         title={`Periode: ${displayLabel}`}
-        className={`inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 cursor-pointer ${
+        className={`inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 cursor-pointer ${
           isCustomOrNonDefault
             ? "border-teal-700 bg-teal-50 text-teal-800"
             : "border-line bg-card text-ink hover:bg-sunken"

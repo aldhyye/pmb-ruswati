@@ -46,7 +46,7 @@ export function ValueTile({
       </div>
 
       {subtext && (
-        <p className="text-[11px] text-ink-2 mt-1.5 leading-tight">
+        <p className="text-xs text-ink-2 mt-1.5 leading-tight">
           {subtext}
         </p>
       )}

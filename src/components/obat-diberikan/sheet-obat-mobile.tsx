@@ -113,7 +113,7 @@ export function SheetObatMobile({
               <button
                 type="button"
                 onClick={handleResetMedicine}
-                className="text-xs font-semibold text-danger hover:underline min-h-10 min-w-10 flex items-center justify-center"
+                className="text-xs font-semibold text-danger hover:underline min-h-11 min-w-10 flex items-center justify-center"
               >
                 Ganti
               </button>
@@ -138,7 +138,7 @@ export function SheetObatMobile({
           <div className="space-y-3 pt-1">
             <div className="flex items-start gap-3">
               <div className="w-24 shrink-0">
-                <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                <label className="block text-[0.8125rem] font-medium text-ink-2 mb-1">
                   Jumlah <span className="text-danger">*</span>
                 </label>
                 <input
@@ -153,7 +153,7 @@ export function SheetObatMobile({
               </div>
 
               <div className="flex-1 min-w-0">
-                <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                <label className="block text-[0.8125rem] font-medium text-ink-2 mb-1">
                   Satuan <span className="text-danger">*</span>
                 </label>
                 <input
@@ -170,7 +170,7 @@ export function SheetObatMobile({
 
             {/* Kolom Aturan Pakai */}
             <div>
-              <label className="block text-[13px] font-medium text-ink-2 mb-1">
+              <label className="block text-[0.8125rem] font-medium text-ink-2 mb-1">
                 Aturan pakai{" "}
                 <span className="text-xs text-ink-2/70 font-normal">(opsional)</span>
               </label>
@@ -187,7 +187,7 @@ export function SheetObatMobile({
             {selectedMed && butuhKurangiStokManual && (
               <div className="space-y-1 pt-1">
                 <div className="w-44">
-                  <label className="block text-[13px] font-medium text-ink-2 mb-1">
+                  <label className="block text-[0.8125rem] font-medium text-ink-2 mb-1">
                     Kurangi stok ({selectedMed.satuan})
                   </label>
                   <input

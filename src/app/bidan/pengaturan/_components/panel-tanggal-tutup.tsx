@@ -56,7 +56,7 @@ export function PanelTanggalTutup({
           <p className="text-xs sm:text-sm font-medium text-ink">
             Tidak ada tanggal tutup mendatang
           </p>
-          <p className="text-[11px] text-ink-2 mt-0.5">
+          <p className="text-xs text-ink-2 mt-0.5">
             Semua jadwal praktik mengikuti hari operasional mingguan.
           </p>
         </div>
@@ -84,14 +84,14 @@ export function PanelTanggalTutup({
                 <div>
                   {isTargetDelete ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-danger font-medium hidden sm:inline">
+                      <span className="text-xs text-danger font-medium hidden sm:inline">
                         Hapus tanggal tutup ini?
                       </span>
                       <button
                         type="button"
                         disabled={isDeleting}
                         onClick={() => handleDelete(item.id)}
-                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-danger hover:bg-danger/90 rounded-lg min-h-10 transition-colors"
+                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-danger hover:bg-danger/90 rounded-lg min-h-11 transition-colors"
                       >
                         {isDeleting ? "..." : "Ya, Hapus"}
                       </button>
@@ -99,7 +99,7 @@ export function PanelTanggalTutup({
                         type="button"
                         disabled={isDeleting}
                         onClick={() => setDeleteTargetId(null)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-sunken rounded-lg min-h-10"
+                        className="px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-sunken rounded-lg min-h-11"
                       >
                         Batal
                       </button>
@@ -109,7 +109,7 @@ export function PanelTanggalTutup({
                       type="button"
                       onClick={() => setDeleteTargetId(item.id)}
                       aria-label={`Hapus penutupan tanggal ${ymd}`}
-                      className="p-2 text-ink-2 hover:text-danger rounded-lg hover:bg-danger-bg transition-colors min-h-10 min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                      className="p-2 text-ink-2 hover:text-danger rounded-lg hover:bg-danger-bg transition-colors min-h-11 min-w-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                     >
                       <Trash2 size={16} aria-hidden />
                     </button>

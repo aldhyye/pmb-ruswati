@@ -55,7 +55,7 @@ export function NavigasiTanggalJadwal({ tanggal }: NavigasiTanggalJadwalProps) {
           type="button"
           onClick={handlePrevDay}
           aria-label="Hari sebelumnya"
-          className="p-1.5 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-10 min-w-10 flex items-center justify-center transition-colors border border-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+          className="p-1.5 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-11 min-w-10 flex items-center justify-center transition-colors border border-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
         >
           <ChevronLeft size={18} aria-hidden />
         </button>
@@ -68,7 +68,7 @@ export function NavigasiTanggalJadwal({ tanggal }: NavigasiTanggalJadwalProps) {
           <button
             type="button"
             onClick={() => navigateDate(todayYmd)}
-            className="px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors min-h-10 flex items-center justify-center cursor-pointer"
+            className="px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors min-h-11 flex items-center justify-center cursor-pointer"
           >
             Hari Ini
           </button>
@@ -78,7 +78,7 @@ export function NavigasiTanggalJadwal({ tanggal }: NavigasiTanggalJadwalProps) {
           type="button"
           onClick={handleNextDay}
           aria-label="Hari berikutnya"
-          className="p-1.5 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-10 min-w-10 flex items-center justify-center transition-colors border border-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+          className="p-1.5 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-11 min-w-10 flex items-center justify-center transition-colors border border-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
         >
           <ChevronRight size={18} aria-hidden />
         </button>
@@ -90,7 +90,7 @@ export function NavigasiTanggalJadwal({ tanggal }: NavigasiTanggalJadwalProps) {
           value={tanggal}
           onChange={handleInputChange}
           aria-label="Lompat ke tanggal spesifik"
-          className="text-xs min-h-10 w-full sm:w-auto"
+          className="text-xs min-h-11 w-full sm:w-auto"
         />
       </div>
     </div>

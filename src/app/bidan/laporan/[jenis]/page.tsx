@@ -77,7 +77,7 @@ export default async function LaporanDetailPage({
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
           {def.kategori}
         </span>
-        <h1 className="text-xl sm:text-2xl font-bold text-ink mt-1.5">
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight mt-1.5">
           {def.judul}
         </h1>
         <p className="text-sm text-ink-2 mt-0.5">{def.deskripsi}</p>

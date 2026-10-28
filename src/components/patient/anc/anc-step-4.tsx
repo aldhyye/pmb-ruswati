@@ -81,7 +81,7 @@ export function AncStep4({
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Tanggal kunjungan</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.tanggalKunjungan
@@ -89,7 +89,7 @@ export function AncStep4({
                   : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Tekanan darah</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.sistolik && formValues.diastolik
@@ -97,33 +97,33 @@ export function AncStep4({
                   : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Berat & tinggi badan</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.beratBadanKg || "-"} kg / {formValues.tinggiBadanCm || "-"} cm
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">IMT</span>
               <span className="font-medium text-ink tabular-nums">
                 {liveImt !== null ? liveImt.toFixed(1).replace(".", ",") : "-"}{" "}
                 ({liveKategori || "-"})
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">LiLA</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.lilaCm ? `${formValues.lilaCm} cm` : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Keluhan</span>
               <span className="font-medium text-ink truncate max-w-48 text-right">
                 {formValues.keluhan || "-"}
               </span>
             </div>
             {liveRisikoKek && (
-              <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60 col-span-full">
+              <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60 col-span-full">
                 <span className="text-danger font-semibold">Diagnosis: Risiko KEK</span>
                 <span className="text-danger font-semibold">Ya (LiLA &lt; 23,5 cm)</span>
               </div>
@@ -146,31 +146,31 @@ export function AncStep4({
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">HPHT</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.hpht ? formatTanggal(formValues.hpht) : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Tinggi fundus (TFU)</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.tinggiFundusCm ? `${formValues.tinggiFundusCm} cm` : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">DJJ</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.djj ? `${formValues.djj} dpm` : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Status imunisasi Td</span>
               <span className="font-medium text-ink tabular-nums">
                 {formValues.statusTd ? formatStatusTd(formValues.statusTd) : "-"}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Status obstetri (G P A)</span>
               <span className="font-medium text-ink tabular-nums">
                 {isFirstAnc && riwayatPilihan === "PERTAMA"
@@ -178,7 +178,7 @@ export function AncStep4({
                   : gpaResult.formatted}
               </span>
             </div>
-            <div className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60">
+            <div className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60">
               <span className="text-ink-2">Riwayat lampau</span>
               <span className="font-medium text-ink tabular-nums">
                 {isFirstAnc && riwayatPilihan === "PERTAMA"
@@ -210,12 +210,12 @@ export function AncStep4({
               {medicines.map((med, idx) => (
                 <div
                   key={idx}
-                  className="h-9 min-h-9 flex items-center justify-between text-xs border-b border-line/60"
+                  className="h-9 min-h-11 flex items-center justify-between text-xs border-b border-line/60"
                 >
                   <span className="font-semibold text-ink truncate mr-2">
                     {med.namaObat}{" "}
                     {!med.medicineId && (
-                      <span className="text-[11px] font-normal text-ink-2">
+                      <span className="text-xs font-normal text-ink-2">
                         (obat lain)
                       </span>
                     )}

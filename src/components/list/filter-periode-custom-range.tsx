@@ -71,7 +71,7 @@ export function FilterPeriodeCustomRange({
             setLocalDari(e.target.value);
             setErrorMsg("");
           }}
-          className="min-h-10 text-sm"
+          className="min-h-11 text-sm"
         />
 
         <DateField
@@ -82,13 +82,13 @@ export function FilterPeriodeCustomRange({
             setLocalSampai(e.target.value);
             setErrorMsg("");
           }}
-          className="min-h-10 text-sm"
+          className="min-h-11 text-sm"
         />
       </div>
 
       {/* Pesan Error */}
       {errorMsg ? (
-        <p className="text-[11px] text-danger font-medium leading-tight">
+        <p className="text-xs text-danger font-medium leading-tight">
           {errorMsg}
         </p>
       ) : null}

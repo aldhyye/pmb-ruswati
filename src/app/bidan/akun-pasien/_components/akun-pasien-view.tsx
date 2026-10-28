@@ -58,7 +58,7 @@ export function AkunPasienView({ data }: AkunPasienViewProps) {
                         <button
                           type="button"
                           onClick={() => setSelectedAkun(item)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer min-h-10"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer min-h-11"
                         >
                           <UserCheck size={14} aria-hidden />
                           <span>Tautkan ke pasien</span>

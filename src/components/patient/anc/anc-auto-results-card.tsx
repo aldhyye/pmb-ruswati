@@ -46,7 +46,7 @@ export function AncAutoResultsCard({ debouncedResults }: AncAutoResultsCardProps
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
           Hasil Otomatis
         </h3>
-        <span className="text-[11px] text-ink-2">Dihitung otomatis</span>
+        <span className="text-xs text-ink-2">Dihitung otomatis</span>
       </div>
 
       <div className="space-y-2.5 text-xs">
@@ -75,7 +75,7 @@ export function AncAutoResultsCard({ debouncedResults }: AncAutoResultsCardProps
           <div className="flex items-center justify-between border-t border-line/60 pt-2">
             <div>
               <span className="text-ink-2">Indeks Massa Tubuh (IMT)</span>
-              <p className="text-[10px] text-ink-2">Kategori saat kunjungan</p>
+              <p className="text-xs text-ink-2">Kategori saat kunjungan</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-ink tabular-nums">

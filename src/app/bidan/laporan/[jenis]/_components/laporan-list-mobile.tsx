@@ -49,7 +49,7 @@ export function LaporanListMobile({
 
                 return (
                   <div key={col.id} className="space-y-0.5">
-                    <p className="text-[10px] text-ink-2 uppercase tracking-wider">
+                    <p className="text-xs text-ink-2 uppercase tracking-wider">
                       {col.header}
                     </p>
                     <p className="text-ink font-medium wrap-break-word">

@@ -5,6 +5,7 @@ import { BidanContentWrapper } from "@/components/navigation/BidanContentWrapper
 import { LogoutButton } from "@/components/navigation/LogoutButton";
 import { keluarAction } from "./actions";
 import { UserCheck } from "lucide-react";
+import { UkuranTeksPilihan } from "@/components/ui/UkuranTeksPilihan";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +34,10 @@ export default async function BidanLayout({
       </a>
 
       {/* Header Mobile (di atas) */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-card border-b border-line">
-        <h1 className="text-base font-semibold text-ink truncate">
+      <header className="lg:hidden sticky top-0 z-30 flex h-(--tinggi-header-mobile) items-center justify-between px-4 bg-card border-b border-line">
+        <p className="text-base font-semibold text-ink truncate">
           PMB Ruswati
-        </h1>
+        </p>
         <form action={keluarAction}>
           <LogoutButton variant="mobile" />
         </form>
@@ -66,7 +67,7 @@ export default async function BidanLayout({
               <UserCheck size={16} className="text-teal-700" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold text-teal-700 uppercase tracking-wide">
+              <p className="text-xs font-semibold text-teal-700 uppercase tracking-wide">
                 Bidan
               </p>
               <p className="text-xs font-medium text-ink truncate" title={user.email}>
@@ -74,6 +75,8 @@ export default async function BidanLayout({
               </p>
             </div>
           </div>
+
+          <UkuranTeksPilihan ringkas />
 
           <form action={keluarAction}>
             <LogoutButton id="bidan-sidebar-keluar" variant="sidebar" />

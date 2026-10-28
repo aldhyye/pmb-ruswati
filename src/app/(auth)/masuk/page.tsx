@@ -110,7 +110,7 @@ export default function MasukPage() {
             <div className="flex justify-end">
               <Link
                 href="/lupa-sandi"
-                className="text-xs text-teal-700 hover:text-teal-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+                className="text-sm text-teal-700 hover:text-teal-800 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
               >
                 Lupa kata sandi?
               </Link>

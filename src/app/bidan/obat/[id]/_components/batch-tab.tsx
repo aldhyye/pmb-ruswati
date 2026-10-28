@@ -65,7 +65,7 @@ export function BatchTab({
   };
 
   const actionToggle = (
-    <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-ink min-h-10">
+    <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-ink min-h-11">
       <input
         type="checkbox"
         checked={habis}
@@ -123,7 +123,7 @@ export function BatchTab({
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 text-right whitespace-nowrap font-bold tabular-nums">
+                      <td className="px-4 py-3 text-right whitespace-nowrap font-semibold tabular-nums">
                         <span className="text-sm text-ink">{batch.jumlahSisa}</span>{" "}
                         <span className="text-xs font-normal text-ink-2">{satuan}</span>
                         <span className="text-xs text-ink-2 font-normal ml-2">
@@ -177,7 +177,7 @@ export function BatchTab({
                     <span className="text-xs font-semibold text-ink uppercase tracking-wide">
                       Batch #{nomorUrut}
                     </span>
-                    <span className="text-sm font-bold text-ink tabular-nums">
+                    <span className="text-sm font-semibold text-ink tabular-nums">
                       {batch.jumlahSisa}{" "}
                       <span className="text-xs font-normal text-ink-2">{satuan}</span>
                     </span>

@@ -62,7 +62,7 @@ export function PemilihObatItem({
         <div className="text-sm truncate leading-snug">
           {parts.map((part, idx) =>
             part.match ? (
-              <span key={idx} className="font-bold text-ink">
+              <span key={idx} className="font-semibold text-ink">
                 {part.text}
               </span>
             ) : (
@@ -82,17 +82,17 @@ export function PemilihObatItem({
       {/* Badge status */}
       <div className="shrink-0 flex items-center gap-1.5">
         {isHabis && (
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-sunken text-ink-2 border border-line">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sunken text-ink-2 border border-line">
             Habis
           </span>
         )}
         {isMenipis && (
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning border border-warning/25">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning border border-warning/25">
             Menipis
           </span>
         )}
         {isHampir && (
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning border border-warning/25">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning border border-warning/25">
             Hampir ED
           </span>
         )}

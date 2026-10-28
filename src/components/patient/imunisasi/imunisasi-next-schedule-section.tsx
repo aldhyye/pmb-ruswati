@@ -66,7 +66,7 @@ export function ImunisasiNextScheduleSection({
                           shouldDirty: true,
                         });
                       }}
-                      className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10 flex items-center justify-center"
+                      className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line bg-card hover:bg-sunken hover:border-teal-700 text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11 flex items-center justify-center"
                     >
                       {m} bln
                     </button>

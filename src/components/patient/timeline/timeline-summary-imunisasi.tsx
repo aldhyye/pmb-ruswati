@@ -46,25 +46,25 @@ export function TimelineSummaryImunisasi({ imunisasi, isOpen }: TimelineSummaryI
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Berat Badan</span>
+          <span className="text-ink-2 block text-xs">Berat Badan</span>
           <span className="font-semibold text-ink tabular-nums">
             {imunisasi.beratBadanKg ? `${formatDec(imunisasi.beratBadanKg)} kg` : "—"}
           </span>
         </div>
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Panjang/Tinggi</span>
+          <span className="text-ink-2 block text-xs">Panjang/Tinggi</span>
           <span className="font-semibold text-ink tabular-nums">
             {imunisasi.tinggiBadanCm ? `${formatDec(imunisasi.tinggiBadanCm)} cm` : "—"}
           </span>
         </div>
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Lingkar Kepala</span>
+          <span className="text-ink-2 block text-xs">Lingkar Kepala</span>
           <span className="font-semibold text-ink tabular-nums">
             {imunisasi.lingkarKepalaCm ? `${formatDec(imunisasi.lingkarKepalaCm)} cm` : "—"}
           </span>
         </div>
         <div className="bg-sunken/40 rounded p-2">
-          <span className="text-ink-2 block text-[11px]">Jumlah Vaksin</span>
+          <span className="text-ink-2 block text-xs">Jumlah Vaksin</span>
           <span className="font-semibold text-teal-700 tabular-nums">
             {imunisasi.doses.length} vaksin
           </span>

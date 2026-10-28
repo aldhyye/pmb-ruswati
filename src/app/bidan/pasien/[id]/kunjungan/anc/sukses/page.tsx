@@ -114,7 +114,7 @@ export default async function AncSuccessPage({
               <Baby size={16} className="text-teal-700" aria-hidden />
               <span>Usia Kehamilan Saat Kunjungan</span>
             </div>
-            <span className="text-sm font-bold text-teal-700 tabular-nums">
+            <span className="text-sm font-semibold text-teal-700 tabular-nums">
               {anc.usiaKehamilanMinggu} minggu
             </span>
           </div>
@@ -124,7 +124,7 @@ export default async function AncSuccessPage({
               <Calendar size={16} className="text-teal-700" aria-hidden />
               <span>Hari Perkiraan Lahir (HPL)</span>
             </div>
-            <span className="text-sm font-bold text-ink tabular-nums">
+            <span className="text-sm font-semibold text-ink tabular-nums">
               {formatTanggal(anc.hpl)}
             </span>
           </div>
@@ -173,13 +173,13 @@ export default async function AncSuccessPage({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-ink">{m.namaObat}</span>
                       {(!isStock || m.jumlahKeluar === 0) && (
-                        <span className="text-[10px] text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
+                        <span className="text-xs text-ink-2 bg-card px-1.5 py-0.5 rounded border border-line font-normal">
                           tidak mengurangi stok
                         </span>
                       )}
                     </div>
                     {isStock && m.jumlahKeluar && m.jumlahKeluar > 0 && (
-                      <p className="text-[11px] text-teal-800 font-medium">
+                      <p className="text-xs text-teal-800 font-medium">
                         Stok berkurang:{" "}
                         <span className="font-semibold tabular-nums">
                           {m.jumlahKeluar} {m.medicine?.satuan || ""}
@@ -192,7 +192,7 @@ export default async function AncSuccessPage({
                       </p>
                     )}
                     {m.aturanPakai && (
-                      <p className="text-[11px] text-ink-2">Aturan: {m.aturanPakai}</p>
+                      <p className="text-xs text-ink-2">Aturan: {m.aturanPakai}</p>
                     )}
                   </div>
                   <span className="text-teal-800 font-semibold tabular-nums shrink-0 bg-teal-50 px-2 py-0.5 rounded text-xs">

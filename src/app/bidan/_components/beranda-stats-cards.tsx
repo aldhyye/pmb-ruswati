@@ -19,12 +19,12 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
             <span className="text-xs font-medium text-ink-2 block">
               Kunjungan hari ini
             </span>
-            <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums mt-1">
+            <p className="text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
               {stats.kunjunganHariIniTotal}
             </p>
           </div>
           <p
-            className="text-[11px] text-ink-2 tabular-nums mt-2 truncate"
+            className="text-xs text-ink-2 tabular-nums mt-2 truncate"
             title={breakdownText}
           >
             {breakdownText}
@@ -37,11 +37,11 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
             <span className="text-xs font-medium text-ink-2 block">
               Pasien baru bulan ini
             </span>
-            <p className="text-2xl sm:text-3xl font-bold text-ink tabular-nums mt-1">
+            <p className="text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
               {stats.pasienBaruBulanIniTotal}
             </p>
           </div>
-          <p className="text-[11px] text-ink-2 mt-2">
+          <p className="text-xs text-ink-2 mt-2">
             Pendaftaran rekam medis
           </p>
         </div>
@@ -53,14 +53,14 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
               Stok perlu perhatian
             </span>
             <p
-              className={`text-2xl sm:text-3xl font-bold tabular-nums mt-1 ${
+              className={`text-2xl sm:text-3xl font-semibold tabular-nums mt-1 ${
                 stats.stokPerluPerhatianTotal > 0 ? "text-danger" : "text-ink"
               }`}
             >
               {stats.stokPerluPerhatianTotal}
             </p>
           </div>
-          <p className="text-[11px] text-ink-2 mt-2">
+          <p className="text-xs text-ink-2 mt-2">
             Menipis, habis, atau exp
           </p>
         </div>
@@ -75,13 +75,13 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
               Kunjungan hari ini
             </span>
             <span
-              className="text-[11px] text-ink-2 tabular-nums block mt-0.5 truncate"
+              className="text-xs text-ink-2 tabular-nums block mt-0.5 truncate"
               title={breakdownText}
             >
               {breakdownText}
             </span>
           </div>
-          <span className="text-xl font-bold text-ink tabular-nums shrink-0">
+          <span className="text-xl font-semibold text-ink tabular-nums shrink-0">
             {stats.kunjunganHariIniTotal}
           </span>
         </div>
@@ -92,11 +92,11 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
             <span className="text-xs font-medium text-ink block">
               Pasien baru bulan ini
             </span>
-            <span className="text-[11px] text-ink-2 block mt-0.5">
+            <span className="text-xs text-ink-2 block mt-0.5">
               Pendaftaran rekam medis
             </span>
           </div>
-          <span className="text-xl font-bold text-ink tabular-nums shrink-0">
+          <span className="text-xl font-semibold text-ink tabular-nums shrink-0">
             {stats.pasienBaruBulanIniTotal}
           </span>
         </div>
@@ -107,12 +107,12 @@ export function BerandaStatsCards({ stats }: BerandaStatsCardsProps) {
             <span className="text-xs font-medium text-ink block">
               Stok perlu perhatian
             </span>
-            <span className="text-[11px] text-ink-2 block mt-0.5">
+            <span className="text-xs text-ink-2 block mt-0.5">
               Menipis, habis, atau exp
             </span>
           </div>
           <span
-            className={`text-xl font-bold tabular-nums shrink-0 ${
+            className={`text-xl font-semibold tabular-nums shrink-0 ${
               stats.stokPerluPerhatianTotal > 0 ? "text-danger" : "text-ink"
             }`}
           >

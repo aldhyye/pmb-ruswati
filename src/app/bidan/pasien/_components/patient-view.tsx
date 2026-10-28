@@ -91,7 +91,7 @@ export function PatientView({
       <Link
         id="tambah-pasien-btn"
         href="/bidan/pasien/baru"
-        className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+        className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
       >
         <UserPlus size={16} aria-hidden />
         <span>Tambah pasien</span>

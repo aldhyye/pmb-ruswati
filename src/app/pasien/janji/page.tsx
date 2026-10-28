@@ -76,7 +76,7 @@ export default async function JanjiPage({ searchParams }: JanjiPageProps) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Janji Temu
         </h1>
         <p className="text-sm text-ink-2 mt-1">

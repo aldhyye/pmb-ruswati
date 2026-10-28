@@ -88,7 +88,7 @@ export default async function VisitDetailPage({ params }: PageProps) {
       <div className="bg-card border border-line rounded-xl p-5 sm:p-6 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
+            <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
               {formatNomorRm(record.patient.rmSeq)}
             </span>
             <span className="text-xs font-medium text-ink-2">Pasien:</span>
@@ -100,7 +100,7 @@ export default async function VisitDetailPage({ params }: PageProps) {
           </Badge>
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-semibold text-ink">
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
           Detail Rekam Medis Kunjungan
         </h1>
         <p className="text-xs text-ink-2 tabular-nums">

@@ -62,7 +62,7 @@ export function PatientHeader({
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
+                  <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-sm tabular-nums">
                     {formatNomorRm(rmSeq)}
                   </span>
                   {!aktif && (
@@ -165,7 +165,7 @@ export function PatientHeader({
               <CalendarPlus size={18} aria-hidden />
               <span>Kunjungan baru</span>
             </button>
-            <p className="text-[11px] text-center text-ink-2">
+            <p className="text-xs text-center text-ink-2">
               Pasien nonaktif. Aktifkan kembali untuk mencatat kunjungan.
             </p>
           </div>

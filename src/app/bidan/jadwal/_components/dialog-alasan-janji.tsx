@@ -54,10 +54,15 @@ export function DialogAlasanJanji({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[1px]">
-      <div className="bg-card border border-line rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-lg">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-dialog-bidan"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40"
+    >
+      <div className="bg-card border border-line rounded-lg max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-ink">{title}</h3>
+          <h3 id="judul-dialog-bidan" className="text-base font-semibold text-ink">{title}</h3>
           <p className="text-xs text-ink-2 mt-0.5">{description}</p>
         </div>
 
@@ -89,7 +94,7 @@ export function DialogAlasanJanji({
               required
               className="w-full px-3 py-2 text-xs bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 resize-none min-h-20"
             />
-            <p className="text-[11px] text-ink-2 mt-1 tabular-nums text-right">
+            <p className="text-xs text-ink-2 mt-1 tabular-nums text-right">
               {alasan.trim().length}/200 karakter
             </p>
           </div>

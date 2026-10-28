@@ -181,7 +181,7 @@ export function AncHistorySection({
                   onClick={() =>
                     setShowSubsequentHistoryList((prev) => !prev)
                   }
-                  className="text-xs font-semibold text-teal-700 hover:underline min-h-8 cursor-pointer"
+                  className="text-xs font-semibold text-teal-700 hover:underline min-h-11 cursor-pointer"
                 >
                   {showSubsequentHistoryList
                     ? "Sembunyikan riwayat"

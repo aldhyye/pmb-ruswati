@@ -46,7 +46,7 @@ export default async function PasienPage({ searchParams }: PasienPageProps) {
   if (isNonaktif) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Portal Pasien
         </h1>
         <StatusNonaktifAlert />

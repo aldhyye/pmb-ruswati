@@ -86,7 +86,7 @@ export default async function JadwalPage({ searchParams }: PageProps) {
       <BackLink requireKembali fallback="/bidan" />
 
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-ink">
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
           Jadwal Praktik
         </h1>
         <p className="text-xs sm:text-sm text-ink-2 mt-0.5">

@@ -89,7 +89,7 @@ export function KartuStokTab({ medicineId, satuan, data }: KartuStokTabProps) {
         aria-label="Filter tipe mutasi"
         value={data.tipeAktif}
         onChange={(e) => updateParam("tipe", e.target.value)}
-        className="h-10 px-2.5 rounded-lg border border-line bg-card text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+        className="h-10 px-2.5 rounded-lg border border-line bg-card text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
       >
         <option value="SEMUA">Semua Tipe</option>
         <option value="MASUK">Masuk</option>
@@ -100,7 +100,7 @@ export function KartuStokTab({ medicineId, satuan, data }: KartuStokTabProps) {
         aria-label="Filter alasan mutasi"
         value={data.alasanAktif}
         onChange={(e) => updateParam("alasan", e.target.value)}
-        className="h-10 px-2.5 rounded-lg border border-line bg-card text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+        className="h-10 px-2.5 rounded-lg border border-line bg-card text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
       >
         <option value="SEMUA">Semua Alasan</option>
         <option value="STOK_AWAL">Stok Awal</option>
@@ -116,7 +116,7 @@ export function KartuStokTab({ medicineId, satuan, data }: KartuStokTabProps) {
     <a
       href={csvDownloadUrl}
       download
-      className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-10"
+      className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
     >
       <Download size={15} aria-hidden />
       <span>Unduh CSV</span>

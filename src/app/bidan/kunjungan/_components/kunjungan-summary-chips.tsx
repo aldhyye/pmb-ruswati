@@ -80,7 +80,7 @@ export function KunjunganSummaryChips({
             type="button"
             onClick={() => handleSelectJenis(chip.key)}
             aria-pressed={isActive}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9.5 rounded-full text-xs font-medium border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11.5 rounded-full text-xs font-medium border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
               isActive
                 ? "bg-teal-700 text-white border-teal-700"
                 : "bg-card text-ink hover:bg-sunken border-line"
@@ -89,7 +89,7 @@ export function KunjunganSummaryChips({
             <Icon size={14} aria-hidden />
             <span>{chip.label}</span>
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums leading-none ${
+              className={`px-1.5 py-0.5 rounded-full text-xs font-semibold tabular-nums leading-none ${
                 isActive
                   ? "bg-white/20 text-white"
                   : "bg-sunken text-ink-2"

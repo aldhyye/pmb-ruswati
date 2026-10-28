@@ -74,7 +74,7 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
                     {item.judul}
                   </Link>
                   {item.subjudul && (
-                    <p className="text-[11px] text-ink-2 tabular-nums">
+                    <p className="text-xs text-ink-2 tabular-nums">
                       {item.subjudul}
                     </p>
                   )}
@@ -84,7 +84,7 @@ export function BerandaStokPanel({ items }: BerandaStokPanelProps) {
                         <Link
                           key={dt.tanggalYmd}
                           href={dt.href}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-sunken text-teal-800 hover:bg-teal-50 hover:text-teal-900 border border-line transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-sunken text-teal-800 hover:bg-teal-50 hover:text-teal-900 border border-line transition-colors"
                         >
                           <span className="font-semibold">{dt.jumlah} janji</span>
                           <span>({dt.tanggalLabel.split(",")[0]})</span>

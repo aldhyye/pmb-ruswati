@@ -134,7 +134,7 @@ export function ObatMovementHistory({
 
                 <div className="text-right sm:self-center shrink-0">
                   <span
-                    className={`text-base font-bold tabular-nums ${
+                    className={`text-base font-semibold tabular-nums ${
                       isMasuk ? "text-success" : "text-danger"
                     }`}
                   >

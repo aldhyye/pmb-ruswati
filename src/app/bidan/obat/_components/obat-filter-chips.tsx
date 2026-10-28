@@ -43,7 +43,7 @@ export function ObatFilterChips() {
             key={opt.value}
             type="button"
             onClick={() => handleSelectFilter(opt.value)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-sm border whitespace-nowrap transition-colors min-h-9 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-sm border whitespace-nowrap transition-colors min-h-11 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
               active
                 ? "bg-teal-700 text-white border-teal-700"
                 : "bg-card text-ink-2 hover:text-ink hover:bg-sunken border-line"

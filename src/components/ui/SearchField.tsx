@@ -108,7 +108,7 @@ export function SearchField({
           type="button"
           onClick={handleClear}
           aria-label="Hapus kata kunci pencarian"
-          className="absolute right-2 flex items-center justify-center w-8 h-8 rounded-sm text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="absolute right-0.5 flex items-center justify-center w-11 h-11 rounded-sm text-ink-2 hover:text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <X size={16} aria-hidden />
         </button>

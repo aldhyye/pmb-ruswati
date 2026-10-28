@@ -99,7 +99,7 @@ export function MenuAksiJanji({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={`Menu aksi lainnya untuk ${item.patient.nama}`}
-        className="p-2 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-10 min-w-10 flex items-center justify-center transition-colors border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+        className="p-2 text-ink-2 hover:text-ink hover:bg-sunken rounded-lg min-h-11 min-w-10 flex items-center justify-center transition-colors border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
       >
         <MoreHorizontal size={16} aria-hidden />
       </button>
@@ -126,7 +126,7 @@ export function MenuAksiJanji({
                   setIsOpen(false);
                   onSelesai(item.id);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-teal-800 hover:bg-teal-50 font-medium transition-colors min-h-10 text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-teal-800 hover:bg-teal-50 font-medium transition-colors min-h-11 text-left cursor-pointer"
               >
                 <FileCheck2 size={14} className="text-teal-700 shrink-0" aria-hidden />
                 <span>Tandai Selesai</span>
@@ -140,7 +140,7 @@ export function MenuAksiJanji({
                   setIsOpen(false);
                   onOpenDialog("tolak", item);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-danger hover:bg-danger/10 font-medium transition-colors min-h-10 text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-danger hover:bg-danger/10 font-medium transition-colors min-h-11 text-left cursor-pointer"
               >
                 <XCircle size={14} className="text-danger shrink-0" aria-hidden />
                 <span>Tolak Booking</span>
@@ -154,7 +154,7 @@ export function MenuAksiJanji({
                   setIsOpen(false);
                   onOpenDialog("batal", item);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-ink-2 hover:bg-sunken font-medium transition-colors min-h-10 text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-ink-2 hover:bg-sunken font-medium transition-colors min-h-11 text-left cursor-pointer"
               >
                 <Ban size={14} className="text-ink-2 shrink-0" aria-hidden />
                 <span>Batalkan Janji</span>
@@ -164,7 +164,7 @@ export function MenuAksiJanji({
             <Link
               href={patientDetailUrl}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-ink hover:bg-sunken font-medium transition-colors min-h-10"
+              className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-ink hover:bg-sunken font-medium transition-colors min-h-11"
             >
               <User size={14} className="text-teal-700 shrink-0" aria-hidden />
               <span>Lihat Profil Pasien</span>

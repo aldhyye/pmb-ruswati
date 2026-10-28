@@ -37,7 +37,7 @@ export default async function PengaturanPage({ searchParams }: PageProps) {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-ink">
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-tight">
           Pengaturan Praktik
         </h1>
         <p className="text-xs sm:text-sm text-ink-2 mt-0.5">

@@ -1,0 +1,70 @@
+import { describe, it, expect } from "vitest";
+import fs from "fs";
+import path from "path";
+
+const SRC = path.resolve(__dirname, "../../");
+
+function semuaBerkas(dir: string, ekstensi: string[], hasil: string[] = []): string[] {
+  for (const nama of fs.readdirSync(dir)) {
+    const p = path.join(dir, nama);
+    if (fs.statSync(p).isDirectory()) {
+      if (nama === "generated" || nama === "__tests__") continue;
+      semuaBerkas(p, ekstensi, hasil);
+    } else if (ekstensi.some((e) => nama.endsWith(e))) {
+      hasil.push(p);
+    }
+  }
+  return hasil;
+}
+
+const tsx = semuaBerkas(SRC, [".tsx"]);
+const rel = (p: string) => path.relative(SRC, p);
+
+describe("Penjaga responsif dan ukuran teks (Prompt 8)", () => {
+  it("ukuran teks tidak boleh memakai px tetap (agar ikut skala Besar dan tidak di bawah 12px)", () => {
+    const pelanggar = tsx.filter((f) => /text-\[\d+(\.\d+)?px\]/.test(fs.readFileSync(f, "utf-8")));
+    expect(pelanggar.map(rel)).toEqual([]);
+  });
+
+  it("tidak memakai font-bold (hanya bobot 400/500/600 yang dipaketkan; 700 menjadi tebal palsu)", () => {
+    const pelanggar = tsx.filter((f) => /\bfont-(bold|extrabold|black)\b/.test(fs.readFileSync(f, "utf-8")));
+    expect(pelanggar.map(rel)).toEqual([]);
+  });
+
+  it("tidak ada min-h di bawah 44px (min-h-8/9/10) pada komponen", () => {
+    const pelanggar = tsx.filter((f) => /\bmin-h-(8|9|10)\b/.test(fs.readFileSync(f, "utf-8")));
+    expect(pelanggar.map(rel)).toEqual([]);
+  });
+
+  it("Toast berada dalam alur dokumen (tidak fixed) agar tidak menutupi isi", () => {
+    const toast = fs.readFileSync(path.join(SRC, "components/ui/Toast.tsx"), "utf-8");
+    expect(/\bfixed (top|bottom|inset|right|left)/.test(toast)).toBe(false);
+  });
+
+  it("hanya boleh ada satu <h1> di layout bidan (brand HP bukan h1)", () => {
+    const layout = fs.readFileSync(path.join(SRC, "app/bidan/layout.tsx"), "utf-8");
+    expect(layout.includes("<h1")).toBe(false);
+  });
+
+  it("globals.css memuat skala Besar, lantai target sentuh, dan placeholder berkontras", () => {
+    const css = fs.readFileSync(path.join(SRC, "app/globals.css"), "utf-8");
+    expect(css).toContain('html[data-ukuran-teks="besar"]');
+    expect(css).toContain("(pointer: coarse)");
+    expect(css).toContain("::placeholder");
+    expect(css).toContain("--tinggi-header-mobile");
+  });
+
+  it("root layout membaca cookie ukuran teks di server (tanpa kedip saat muat)", () => {
+    const layout = fs.readFileSync(path.join(SRC, "app/layout.tsx"), "utf-8");
+    expect(layout).toContain("data-ukuran-teks");
+    expect(layout).toContain("KUNCI_UKURAN_TEKS");
+  });
+
+  it("setiap error boundary memakai PanelGalat bersama (satu implementasi)", () => {
+    const boundary = semuaBerkas(SRC, ["error.tsx"]);
+    expect(boundary.length).toBeGreaterThanOrEqual(6);
+    for (const f of boundary) {
+      expect(fs.readFileSync(f, "utf-8"), rel(f)).toContain("PanelGalat");
+    }
+  });
+});

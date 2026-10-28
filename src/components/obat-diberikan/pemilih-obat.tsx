@@ -173,7 +173,7 @@ export function PemilihObat({
             if (isOpen) handleClose();
             else handleOpen();
           }}
-          className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-ink-2 hover:text-ink min-h-10 min-w-10 flex items-center justify-center rounded-md"
+          className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-ink-2 hover:text-ink min-h-11 min-w-10 flex items-center justify-center rounded-md"
         >
           <ChevronDown
             size={16}

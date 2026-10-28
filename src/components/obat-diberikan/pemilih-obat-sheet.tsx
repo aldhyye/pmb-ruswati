@@ -89,7 +89,7 @@ export function PemilihObatSheet({
                 type="button"
                 onClick={() => onQueryChange("")}
                 aria-label="Bersihkan pencarian"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-ink-2 hover:text-ink min-h-10 min-w-10 flex items-center justify-center rounded-md"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-ink-2 hover:text-ink min-h-11 min-w-10 flex items-center justify-center rounded-md"
               >
                 <X size={16} aria-hidden />
               </button>

@@ -64,7 +64,7 @@ export function KbStatusMetodeSection({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
+            <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded tabular-nums">
               {formatNomorRm(patient.rmSeq)}
             </span>
             <h2 className="text-base font-semibold text-ink">{patient.nama}</h2>
@@ -142,7 +142,7 @@ export function KbStatusMetodeSection({
                 key={opt.value}
                 type="button"
                 onClick={() => handleStatusClick(opt.value)}
-                className={`py-2 px-3 text-xs rounded-lg transition-colors min-h-10 font-medium flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                className={`py-2 px-3 text-xs rounded-lg transition-colors min-h-11 font-medium flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
                   active
                     ? "bg-card text-teal-800 font-semibold border border-line shadow-none"
                     : "text-ink-2 hover:text-ink hover:bg-card/50"
@@ -182,7 +182,7 @@ export function KbStatusMetodeSection({
                 disabled={isDisabled}
                 title={isDisabled ? "Hanya IUD dan implan yang bisa dicabut." : undefined}
                 onClick={() => !isDisabled && handleMetodeClick(m.value)}
-                className={`px-3.5 py-2 text-xs rounded-lg border transition-colors min-h-10 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                className={`px-3.5 py-2 text-xs rounded-lg border transition-colors min-h-11 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
                   isDisabled
                     ? "opacity-40 cursor-not-allowed bg-sunken border-line text-ink-2"
                     : active

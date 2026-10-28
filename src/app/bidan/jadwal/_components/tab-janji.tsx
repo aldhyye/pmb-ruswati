@@ -101,7 +101,7 @@ export function TabJanji({
           ) : (
             <span className="font-medium text-ink">
               Terisi{" "}
-              <strong className="text-teal-800 font-bold">
+              <strong className="text-teal-800 font-semibold">
                 {ringkasan.terisi}
               </strong>{" "}
               dari {ringkasan.kuotaHarian}

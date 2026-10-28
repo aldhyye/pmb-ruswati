@@ -45,7 +45,7 @@ export function DaftarKeluargaView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-ink leading-tight flex items-center gap-2">
             <Users size={22} className="text-teal-700" aria-hidden />
             Anggota Keluarga
           </h1>
@@ -100,7 +100,7 @@ export function DaftarKeluargaView({
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-base font-bold text-ink">
+                    <span className="text-base font-semibold text-ink">
                       {pat.nama}
                     </span>
                     {isActive ? (
@@ -134,7 +134,7 @@ export function DaftarKeluargaView({
                     <input type="hidden" name="patientId" value={pat.id} />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-teal-800 bg-white border border-teal-700/30 hover:bg-teal-50 rounded-xl transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-teal-800 bg-white border border-teal-700/30 hover:bg-teal-50 rounded-xl transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
                     >
                       <UserCheck size={14} aria-hidden />
                       <span>Gunakan Profil Ini</span>

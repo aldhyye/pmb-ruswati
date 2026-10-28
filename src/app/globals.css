@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* Tinggi header mobile (HP): dipakai header menempel dan offset daftar tab agar tumpukan sticky <= 112px */
+  --tinggi-header-mobile: 3.5rem;
   --font-ibm-plex-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -72,3 +74,86 @@ body {
   box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-teal-700);
 }
 
+
+/* ========== Ukuran teks (Normal / Besar) ========== */
+/* Seluruh teks, jarak, dan target sentuh memakai rem, jadi ikut membesar secara proporsional.
+   Breakpoint media query tidak berubah (selalu dihitung dari ukuran bawaan peramban). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-wrap: break-word;
+}
+
+html[data-ukuran-teks="besar"] {
+  font-size: 120%;
+}
+
+/* ========== Utilitas ========== */
+/* Sembunyikan batang gulir pada daftar tab yang dapat digeser */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ========== Isian formulir ========== */
+/* Teks petunjuk (placeholder) harus terbaca: kontras >= 4.5:1 di atas putih */
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in srgb, var(--color-ink-2) 90%, white);
+  opacity: 1;
+}
+
+/* Kotak centang dan radio cukup besar untuk diketuk */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* ========== Layar sentuh (HP/tablet) ========== */
+@media (pointer: coarse) {
+  /* Isian 16px mencegah peramban iOS memperbesar halaman saat fokus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Lantai target sentuh 44px. Ada di layer base: kelas utilitas eksplisit
+   (min-h-12 dsb.) tetap menang, sehingga komponen yang sudah 48px tidak berubah. */
+@layer base {
+  @media (pointer: coarse) {
+    button,
+    summary,
+    select,
+    a[href],
+    [role="tab"],
+    [role="option"],
+    [role="menuitem"],
+    label:has(> input[type="checkbox"]),
+    label:has(> input[type="radio"]) {
+      min-height: 2.75rem;
+    }
+
+    button:has(> svg:only-child),
+    a[href]:has(> svg:only-child) {
+      min-width: 2.75rem;
+    }
+  }
+}
+
+/* ========== Gerak ========== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

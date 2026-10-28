@@ -183,7 +183,7 @@ export function PatientGrowthTab({
 
                     <div className="grid grid-cols-3 gap-2 text-xs py-1.5 px-2.5 bg-sunken/60 rounded-lg">
                       <div>
-                        <span className="block text-[10px] text-ink-2">BB</span>
+                        <span className="block text-xs text-ink-2">BB</span>
                         <span className="font-semibold text-ink tabular-nums">
                           {item.beratBadanKg
                             ? `${formatDecimalId(item.beratBadanKg)} kg`
@@ -191,7 +191,7 @@ export function PatientGrowthTab({
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-ink-2">
+                        <span className="block text-xs text-ink-2">
                           PB / TB
                         </span>
                         <span className="font-semibold text-ink tabular-nums">
@@ -201,7 +201,7 @@ export function PatientGrowthTab({
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-ink-2">LK</span>
+                        <span className="block text-xs text-ink-2">LK</span>
                         <span className="font-semibold text-ink tabular-nums">
                           {item.lingkarKepalaCm
                             ? `${formatDecimalId(item.lingkarKepalaCm)} cm`

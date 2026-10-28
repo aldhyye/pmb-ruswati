@@ -33,7 +33,7 @@ export function DashboardPasienView({
     <div className="space-y-6">
       {/* Sapaan Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="text-2xl font-semibold text-ink leading-tight">
           Halo, {namaPasien}
         </h1>
         <p className="text-sm text-ink-2 mt-0.5">

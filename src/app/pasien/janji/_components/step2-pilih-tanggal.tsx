@@ -65,17 +65,17 @@ export function Step2PilihTanggal({
       {/* Ringkasan Pilihan Langkah 1 */}
       <div className="p-3.5 bg-teal-50 border border-teal-200/60 rounded-xl flex items-center justify-between gap-3">
         <div>
-          <span className="text-[11px] font-semibold text-teal-800 uppercase tracking-wider block">
+          <span className="text-xs font-semibold text-teal-800 uppercase tracking-wider block">
             Pemeriksaan Dipilih
           </span>
-          <span className="text-sm font-bold text-ink block mt-0.5">
+          <span className="text-sm font-semibold text-ink block mt-0.5">
             {LABEL_JENIS[jenis]}
           </span>
         </div>
         <button
           type="button"
           onClick={onUbahJenis}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-line rounded-lg hover:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer min-h-10"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-line rounded-lg hover:bg-sunken transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer min-h-11"
         >
           <Edit2 size={13} aria-hidden />
           <span>Ubah</span>
@@ -109,9 +109,9 @@ export function Step2PilihTanggal({
                 }`}
               >
                 <span className="text-xs font-medium">{hari}</span>
-                <span className="text-sm font-bold tabular-nums">{tgl}</span>
+                <span className="text-sm font-semibold tabular-nums">{tgl}</span>
                 <span
-                  className={`text-[10px] mt-0.5 px-1.5 py-0.5 rounded-sm ${
+                  className={`text-xs mt-0.5 px-1.5 py-0.5 rounded-sm ${
                     disabled
                       ? "bg-line/40 text-ink-2"
                       : isSelected

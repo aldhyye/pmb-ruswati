@@ -55,7 +55,7 @@ export function PasienNav({
 
   if (mode === "mobile-top") {
     return (
-      <header className="lg:hidden sticky top-0 z-30 bg-card border-b border-line px-4 py-3 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-30 bg-card border-b border-line px-4 h-(--tinggi-header-mobile) flex items-center justify-between">
         <Link
           href="/pasien"
           className="text-base font-semibold text-teal-800 tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
@@ -105,7 +105,7 @@ export function PasienNav({
               }`}
             >
               <Icon size={20} aria-hidden />
-              <span className="text-[11px] leading-tight mt-1">
+              <span className="text-xs leading-tight mt-1">
                 {item.label}
               </span>
             </Link>
@@ -121,7 +121,7 @@ export function PasienNav({
       <div className="max-w-180 mx-auto px-6 h-16 flex items-center justify-between gap-6">
         <Link
           href="/pasien"
-          className="text-lg font-bold text-teal-800 tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
+          className="text-lg font-semibold text-teal-800 tracking-tight shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-sm"
         >
           PMB Ruswati
         </Link>
@@ -136,7 +136,7 @@ export function PasienNav({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm rounded-md transition-colors min-h-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm rounded-md transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${
                   active
                     ? "bg-teal-50 text-teal-700 font-semibold"
                     : "text-ink-2 hover:text-ink hover:bg-sunken font-medium"

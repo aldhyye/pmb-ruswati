@@ -34,7 +34,7 @@ export function PanelErrorFallback({
           if (onRetry) onRetry();
           else window.location.reload();
         }}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-9"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-card hover:bg-sunken text-xs font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-11"
       >
         <RotateCcw size={13} aria-hidden />
         <span>Coba lagi</span>
