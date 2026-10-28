@@ -1,12 +1,16 @@
 "use client";
 
-import { useActionState, useState, Suspense } from "react";
+import React, { useActionState, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { masukAction, type ActionState } from "./actions";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
+import {
+  TurnstileWidget,
+  getTurnstileSiteKey,
+} from "@/components/ui/TurnstileWidget";
 
 const initialState: ActionState = {};
 
@@ -30,8 +34,23 @@ function PesanSuksesBanner() {
 }
 
 export default function MasukPage() {
-  const [state, action, isPending] = useActionState(masukAction, initialState);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+
+  const [state, action, isPending] = useActionState(
+    async (prev: ActionState, formData: FormData) => {
+      try {
+        return await masukAction(prev, formData);
+      } finally {
+        setResetKey((k) => k + 1);
+      }
+    },
+    initialState,
+  );
+
+  const wajibCaptcha = Boolean(getTurnstileSiteKey());
+  const tombolNonaktif = isPending || (wajibCaptcha && !captchaToken);
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
@@ -116,12 +135,18 @@ export default function MasukPage() {
               </Link>
             </div>
 
+            <TurnstileWidget
+              token={captchaToken}
+              onTokenChange={setCaptchaToken}
+              resetKey={resetKey}
+            />
+
             <Button
               id="masuk-submit"
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isPending}
+              disabled={tombolNonaktif}
               aria-busy={isPending}
             >
               {isPending ? "Memproses…" : "Masuk"}

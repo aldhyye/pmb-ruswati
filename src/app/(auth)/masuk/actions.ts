@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { masukSchema } from "@/lib/validation/auth";
+import { PESAN_GALAT_AUTH, petaGalatAuthSupabase } from "@/lib/auth-galat";
 
 export type ActionState = {
   errors?: string[];
@@ -31,16 +32,26 @@ export async function masukAction(
     return { fieldErrors };
   }
 
+  const rawCaptcha = formData.get("captchaToken");
+  const captchaToken =
+    typeof rawCaptcha === "string" && rawCaptcha.trim() !== ""
+      ? rawCaptcha.trim()
+      : undefined;
+
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && !captchaToken) {
+    return { errors: [PESAN_GALAT_AUTH.CAPTCHA_GAGAL] };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
   });
 
   if (error) {
-    // Pesan generik – jangan ungkap detail email/sandi tidak cocok secara terpisah
     return {
-      errors: ["Email atau kata sandi salah. Silakan coba lagi."],
+      errors: [petaGalatAuthSupabase(error)],
     };
   }
 
@@ -50,7 +61,7 @@ export async function masukAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { errors: ["Gagal mendapatkan sesi. Silakan coba lagi."] };
+    return { errors: [PESAN_GALAT_AUTH.UMUM] };
   }
 
   // Ambil peran dari database – jangan percaya klaim klien

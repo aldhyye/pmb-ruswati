@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { aturUlangSandiSchema } from "@/lib/validation/auth";
+import { petaGalatAuthSupabase } from "@/lib/auth-galat";
 
 export interface AturUlangActionState {
   errors?: string[];
@@ -47,7 +48,7 @@ export async function aturUlangSandiAction(
 
   if (error) {
     return {
-      errors: [`Gagal memperbarui kata sandi: ${error.message}`],
+      errors: [petaGalatAuthSupabase(error)],
     };
   }
 

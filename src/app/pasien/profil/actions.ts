@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requirePasienTertaut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
+import { petaGalatAuthSupabase } from "@/lib/auth-galat";
 
 const phoneRegex = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 
@@ -117,7 +118,7 @@ export async function ubahPasswordPasienAction(
 
   if (error) {
     return {
-      errors: [error.message || "Gagal mengubah kata sandi."],
+      errors: [petaGalatAuthSupabase(error)],
     };
   }
 

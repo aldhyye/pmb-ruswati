@@ -1,10 +1,14 @@
 "use client";
 
-import { useActionState, useState, useEffect } from "react";
+import React, { useActionState, useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
+import {
+  TurnstileWidget,
+  getTurnstileSiteKey,
+} from "@/components/ui/TurnstileWidget";
 import {
   kirimResetPasswordAction,
   type LupaSandiActionState,
@@ -15,12 +19,23 @@ interface FormLupaSandiProps {
 }
 
 export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [countdown, setCountdown] = useState(0);
+
   const [state, formAction, isPending] = useActionState<
     LupaSandiActionState,
     FormData
-  >(kirimResetPasswordAction, {});
-
-  const [countdown, setCountdown] = useState(0);
+  >(
+    async (prev: LupaSandiActionState, formData: FormData) => {
+      try {
+        return await kirimResetPasswordAction(prev, formData);
+      } finally {
+        setResetKey((k) => k + 1);
+      }
+    },
+    {},
+  );
 
   const handleFormAction = (formData: FormData) => {
     setCountdown(60);
@@ -36,6 +51,9 @@ export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
   }, [countdown]);
 
   const isExpiredSession = initialPesan === "sesi_habis";
+  const wajibCaptcha = Boolean(getTurnstileSiteKey());
+  const tombolNonaktif =
+    isPending || countdown > 0 || (wajibCaptcha && !captchaToken);
 
   return (
     <div className="space-y-4">
@@ -92,11 +110,17 @@ export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
           error={state.fieldErrors?.email?.[0]}
         />
 
+        <TurnstileWidget
+          token={captchaToken}
+          onTokenChange={setCaptchaToken}
+          resetKey={resetKey}
+        />
+
         <Button
           type="submit"
           variant="primary"
           fullWidth
-          disabled={isPending || countdown > 0}
+          disabled={tombolNonaktif}
           className="min-h-12"
         >
           {isPending

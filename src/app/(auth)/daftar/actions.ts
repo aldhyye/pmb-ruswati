@@ -3,8 +3,16 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { daftarSchema } from "@/lib/validation/auth";
+import {
+  adalahGalatEmailSudahTerdaftar,
+  PESAN_GALAT_AUTH,
+  PESAN_KONFIRMASI_DAFTAR,
+  petaGalatAuthSupabase,
+} from "@/lib/auth-galat";
 
 export type ActionState = {
+  success?: boolean;
+  message?: string;
   errors?: string[];
   fieldErrors?: Record<string, string[]>;
 };
@@ -31,8 +39,18 @@ export async function daftarAction(
     return { fieldErrors };
   }
 
+  const rawCaptcha = formData.get("captchaToken");
+  const captchaToken =
+    typeof rawCaptcha === "string" && rawCaptcha.trim() !== ""
+      ? rawCaptcha.trim()
+      : undefined;
+
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && !captchaToken) {
+    return { errors: [PESAN_GALAT_AUTH.CAPTCHA_GAGAL] };
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -40,21 +58,31 @@ export async function daftarAction(
         // nama disimpan di user_metadata; pemicu DB akan membuat profil PASIEN
         nama: parsed.data.nama,
       },
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
 
   if (error) {
-    // Periksa kode error Supabase
-    if (error.code === "user_already_exists" || error.message?.includes("already registered")) {
+    // Jangan bocorkan keberadaan akun bila email sudah terdaftar
+    if (adalahGalatEmailSudahTerdaftar(error)) {
       return {
-        errors: ["Email sudah terdaftar. Silakan masuk atau gunakan email lain."],
+        success: true,
+        message: PESAN_KONFIRMASI_DAFTAR,
       };
     }
     return {
-      errors: [`Gagal mendaftar: ${error.message}`],
+      errors: [petaGalatAuthSupabase(error)],
     };
   }
 
-  // Pendaftaran berhasil – arahkan ke /pasien (peran PASIEN otomatis dari pemicu DB)
+  // Bila konfirmasi email aktif di Supabase (session === null), tampilkan pesan konfirmasi yang seragam
+  if (data && "session" in data && data.session === null) {
+    return {
+      success: true,
+      message: PESAN_KONFIRMASI_DAFTAR,
+    };
+  }
+
+  // Pendaftaran berhasil dengan sesi langsung – arahkan ke /pasien (peran PASIEN otomatis dari pemicu DB)
   redirect("/pasien");
 }

@@ -20,6 +20,7 @@ Salin `.env.example` menjadi `.env` dan isi nilainya sesuai proyek Supabase Anda
 - `DIRECT_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (opsional di lokal; kunci publik Cloudflare Turnstile untuk perlindungan CAPTCHA tak terlihat pada halaman masuk, daftar, dan lupa sandi)
 
 ## Cara Menjalankan Lokal
 

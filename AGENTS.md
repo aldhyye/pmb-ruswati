@@ -214,3 +214,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 7. **Dialog**: dialog kustom wajib `role="dialog"`, `aria-modal`, `aria-labelledby`, dan `max-h-[90dvh] overflow-y-auto` agar tombol tetap terjangkau saat keyboard HP terbuka. Tanpa bayangan, radius 16px (`rounded-lg`).
 8. **Galat, kosong, memuat seragam**: semua `error.tsx` memakai `PanelGalat` (`src/components/ui/PanelGalat.tsx`); keadaan kosong memakai `EmptyState`; memuat memakai `Skeleton`. Setiap area utama (`/bidan`, `/pasien`, akar) punya `error.tsx`; akar punya `not-found.tsx`.
 9. **Uji penjaga**: `responsif-guard.test.ts` (tanpa px teks, tanpa font-bold, tanpa min-h < 44px, Toast tidak fixed, satu h1, token CSS, tanpa sisa fitur Ukuran Teks, tanpa bar bawah bidan) dan `bidan-header-mobile.test.tsx` wajib lulus.
+
+## Pengerasan Autentikasi, Peran, dan CAPTCHA (Cloudflare Turnstile)
+
+1. **Pesan galat autentikasi seragam**: Seluruh aksi autentikasi (`masuk`, `daftar`, `lupa-sandi`, `atur-ulang-sandi`, dan ubah sandi profil) WAJIB memetakan galat Supabase melalui `petaGalatAuthSupabase` di `src/lib/auth-galat.ts` ke pesan Bahasa Indonesia yang tetap:
+   - Kredensial salah atau akun tidak ada: `"Email atau kata sandi salah."` (tanpa membedakan keduanya).
+   - Terlalu banyak percobaan (rate limit / 429): `"Terlalu banyak percobaan. Coba lagi beberapa menit lagi."`
+   - CAPTCHA gagal/kedaluwarsa: `"Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi."`
+   - Email belum dikonfirmasi: `"Email Anda belum dikonfirmasi. Periksa kotak masuk email Anda untuk menyelesaikan konfirmasi."`
+   - Galat lain: `"Terjadi kendala. Coba lagi sebentar."`
+   - DILARANG menampilkan teks galat mentah (`error.message`) dari Supabase ke UI atau mencatatnya bersama alamat email. Pendaftaran dengan email yang sudah terdaftar harus mengembalikan pesan netral yang sama seperti pendaftaran baru (`"Periksa email Anda untuk konfirmasi."`) agar tidak membocorkan keberadaan akun.
+2. **Peran tidak pernah dari klien**: Aplikasi DILARANG mengirim, menerima, atau memercayai `role` dari input klien maupun `user_metadata` (`options.data`). Peran pengguna selalu dibaca dari tabel `profiles` di server melalui Prisma (`requireBidan()`, `requirePasien()`, `requirePasienTertaut()`), dan browser tidak pernah mengakses tabel via PostgREST (`supabase.from(...)`).
+3. **Cloudflare Turnstile (hanya Site Key publik di aplikasi)**: Halaman `/masuk`, `/daftar`, dan `/lupa-sandi` menggunakan komponen `<TurnstileWidget>` (`appearance="interaction-only"`). Hanya `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (publik) yang boleh ada di kode, `.env`, atau Vercel; **Secret Key Turnstile HANYA dipasang di dashboard Supabase Auth dan DILARANG ditaruh di repo atau variabel lingkungan aplikasi**. Bila `NEXT_PUBLIC_TURNSTILE_SITE_KEY` kosong (mis. di lokal), widget tidak dirender dan formulir tetap berjalan tanpa `captchaToken`. Bila diisi, tombol kirim nonaktif sampai token tersedia, token dikirim via `options.captchaToken`, dan widget wajib di-reset setelah setiap percobaan.
+

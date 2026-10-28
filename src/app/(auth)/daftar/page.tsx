@@ -1,17 +1,36 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import React, { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { daftarAction, type ActionState } from "./actions";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
+import {
+  TurnstileWidget,
+  getTurnstileSiteKey,
+} from "@/components/ui/TurnstileWidget";
 
 const initialState: ActionState = {};
 
 export default function DaftarPage() {
-  const [state, action, isPending] = useActionState(daftarAction, initialState);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+
+  const [state, action, isPending] = useActionState(
+    async (prev: ActionState, formData: FormData) => {
+      try {
+        return await daftarAction(prev, formData);
+      } finally {
+        setResetKey((k) => k + 1);
+      }
+    },
+    initialState,
+  );
+
+  const wajibCaptcha = Boolean(getTurnstileSiteKey());
+  const tombolNonaktif = isPending || (wajibCaptcha && !captchaToken);
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
@@ -31,6 +50,17 @@ export default function DaftarPage() {
           <h2 className="text-base font-semibold text-ink mb-6">
             Buat akun pasien
           </h2>
+
+          {/* Pesan sukses konfirmasi email */}
+          {state.success && state.message && (
+            <div
+              role="status"
+              className="mb-5 rounded-lg border border-success/30 bg-success-bg p-3.5 text-sm text-success flex items-start gap-2.5"
+            >
+              <CheckCircle2 size={18} className="shrink-0 mt-0.5" aria-hidden />
+              <span>{state.message}</span>
+            </div>
+          )}
 
           {/* Ringkasan error global */}
           {state.errors && state.errors.length > 0 && (
@@ -97,12 +127,18 @@ export default function DaftarPage() {
               Akun baru otomatis terdaftar sebagai pasien.
             </p>
 
+            <TurnstileWidget
+              token={captchaToken}
+              onTokenChange={setCaptchaToken}
+              resetKey={resetKey}
+            />
+
             <Button
               id="daftar-submit"
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isPending}
+              disabled={tombolNonaktif}
               aria-busy={isPending}
             >
               {isPending ? "Mendaftar…" : "Daftar"}

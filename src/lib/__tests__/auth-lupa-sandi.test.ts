@@ -109,7 +109,7 @@ describe("11b. Validasi & Alur Lupa Kata Sandi", () => {
 
       const res = await kirimResetPasswordAction({}, formData);
       expect(res.success).toBeUndefined();
-      expect(res.errors?.[0]).toContain("Terlalu banyak permintaan pemulihan kata sandi");
+      expect(res.errors?.[0]).toBe("Terlalu banyak percobaan. Coba lagi beberapa menit lagi.");
     });
   });
 

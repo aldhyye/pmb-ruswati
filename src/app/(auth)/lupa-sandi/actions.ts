@@ -3,6 +3,12 @@
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { lupaSandiSchema } from "@/lib/validation/auth";
+import {
+  adalahGalatCaptcha,
+  adalahGalatRateLimit,
+  PESAN_GALAT_AUTH,
+  petaGalatAuthSupabase,
+} from "@/lib/auth-galat";
 
 export interface LupaSandiActionState {
   success?: boolean;
@@ -26,6 +32,16 @@ export async function kirimResetPasswordAction(
     };
   }
 
+  const rawCaptcha = formData.get("captchaToken");
+  const captchaToken =
+    typeof rawCaptcha === "string" && rawCaptcha.trim() !== ""
+      ? rawCaptcha.trim()
+      : undefined;
+
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && !captchaToken) {
+    return { errors: [PESAN_GALAT_AUTH.CAPTCHA_GAGAL] };
+  }
+
   const { email } = parsed.data;
   const headerList = await headers();
   const host =
@@ -41,23 +57,16 @@ export async function kirimResetPasswordAction(
     const supabase = await createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
+      ...(captchaToken ? { captchaToken } : {}),
     });
 
     if (error) {
-      const msg = error.message?.toLowerCase() || "";
-      if (
-        error.status === 429 ||
-        msg.includes("rate limit") ||
-        msg.includes("too many requests") ||
-        msg.includes("over_email_send_rate_limit")
-      ) {
+      if (adalahGalatCaptcha(error) || adalahGalatRateLimit(error)) {
         return {
-          errors: [
-            "Terlalu banyak permintaan pemulihan kata sandi. Mohon tunggu beberapa saat sebelum mencoba lagi.",
-          ],
+          errors: [petaGalatAuthSupabase(error)],
         };
       }
-      // Error lain sengaja diabaikan untuk mengembalikan pesan netral
+      // Error lain (mis. email tidak ditemukan) sengaja diabaikan untuk mengembalikan pesan netral
     }
 
     return {
@@ -67,9 +76,7 @@ export async function kirimResetPasswordAction(
     };
   } catch {
     return {
-      errors: [
-        "Terjadi kendala saat mengirim email pemulihan. Periksa koneksi internet Anda lalu coba lagi.",
-      ],
+      errors: [PESAN_GALAT_AUTH.UMUM],
     };
   }
 }
