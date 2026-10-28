@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SIM PMB Ruswati
 
-## Getting Started
+Sistem Informasi Manajemen Pelayanan Kesehatan untuk **Praktik Mandiri Bidan (PMB) Ruswati**. Aplikasi web ini melayani dua peran pengguna: **BIDAN** (pencatatan rekam medis ANC, imunisasi, KB, kunjungan umum, inventaris obat FEFO, jadwal praktik, dan laporan) serta **PASIEN** (portal janji temu, riwayat kunjungan ramah awam, dan pengelolaan anggota keluarga).
 
-First, run the development server:
+## Stack Teknologi
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Framework**: Next.js 16.4.2 (App Router, `src/`), React 19, TypeScript (`strict`)
+- **Styling & Tipografi**: Tailwind CSS 4, `@fontsource/ibm-plex-sans`, ikon `lucide-react`
+- **Database & ORM**: PostgreSQL (Supabase), Prisma ORM 7.10.1 (`@prisma/adapter-pg`, client di `src/generated/prisma`)
+- **Autentikasi**: Supabase Auth melalui `@supabase/ssr`
+- **Validasi & Formulir**: Zod 4 + React Hook Form
+- **Ekspor Laporan**: `jspdf` + `jspdf-autotable` (PDF) dan `exceljs` (Excel `.xlsx`)
+- **Pengujian**: Vitest + React Testing Library
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variabel Lingkungan
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Salin `.env.example` menjadi `.env` dan isi nilainya sesuai proyek Supabase Anda. Daftar nama variabel lingkungan yang dibutuhkan:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL`
+- `DIRECT_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-## Learn More
+## Cara Menjalankan Lokal
 
-To learn more about Next.js, take a look at the following resources:
+1. Pasang dependensi (otomatis menjalankan `prisma generate` lewat `postinstall`):
+   ```bash
+   npm install
+   ```
+2. Salin berkas variabel lingkungan dan lengkapi nilainya:
+   ```bash
+   cp .env.example .env
+   ```
+3. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:3000` di peramban.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Perintah Pengujian, Pemeriksaan, dan Build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Lint kode**: `npm run lint`
+- **Periksa tipe TypeScript**: `npx tsc --noEmit`
+- **Jalankan seluruh uji unit & integrasi**: `npm test` (atau `npx vitest run`)
+- **Periksa batas ukuran berkas (maksimal 300 baris per berkas di `src/`)**: `npm run cek:baris`
+- **Build produksi**: `npm run build`
 
-## Deploy on Vercel
+## Catatan Keamanan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Jangan pernah melakukan commit berkas `.env`** atau kredensial apa pun ke repositori Git.
+- Hanya gunakan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; dilarang memakai atau menyimpan `service_role` / secret key di repositori.
+- Karena Prisma melewati Row Level Security (RLS), seluruh kueri dan mutasi data rekam medis wajib difilter di sisi server berdasarkan pengguna yang login (`requireBidan()`, `requirePasien()`, `requirePasienTertaut()`).
+- Dilarang mencatat (*log*) data pasien atau rekam medis ke konsol; gunakan hanya data *dummy* untuk pengujian.
