@@ -4,17 +4,7 @@ export const metadata = {
   title: "Lupa Kata Sandi | PMB Ruswati",
 };
 
-interface LupaSandiPageProps {
-  searchParams: Promise<{
-    pesan?: string;
-  }>;
-}
-
-export default async function LupaSandiPage({
-  searchParams,
-}: LupaSandiPageProps) {
-  const resolved = await searchParams;
-
+export default function LupaSandiPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12 bg-paper">
       <div className="w-full max-w-sm space-y-6">
@@ -36,7 +26,7 @@ export default async function LupaSandiPage({
             </p>
           </div>
 
-          <FormLupaSandi initialPesan={resolved.pesan} />
+          <FormLupaSandi />
         </div>
       </div>
     </main>

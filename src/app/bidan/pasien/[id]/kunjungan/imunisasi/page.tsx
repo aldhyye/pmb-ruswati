@@ -17,19 +17,40 @@ export default async function ImunisasiPage({ params }: PageProps) {
 
   const { id } = await params;
 
-  // 2. Ambil data pasien
-  const patient = await prisma.patient.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      nama: true,
-      rmSeq: true,
-      jenisKelamin: true,
-      tanggalLahir: true,
-      namaOrangTua: true,
-      aktif: true,
-    },
-  });
+  // 2. Ambil data pasien dan catatan tumbuh kembang terakhir secara paralel
+  const [patient, lastRecord] = await Promise.all([
+    prisma.patient.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        nama: true,
+        rmSeq: true,
+        jenisKelamin: true,
+        tanggalLahir: true,
+        namaOrangTua: true,
+        aktif: true,
+      },
+    }),
+    prisma.medicalRecord.findFirst({
+      where: {
+        patientId: id,
+        jenis: "IMUNISASI",
+      },
+      orderBy: {
+        tanggal: "desc",
+      },
+      select: {
+        tanggal: true,
+        imunisasi: {
+          select: {
+            beratBadanKg: true,
+            tinggiBadanCm: true,
+            lingkarKepalaCm: true,
+          },
+        },
+      },
+    }),
+  ]);
 
   if (!patient || !patient.aktif) {
     notFound();
@@ -39,20 +60,6 @@ export default async function ImunisasiPage({ params }: PageProps) {
   if (!bolehImunisasi({ tanggalLahir: patient.tanggalLahir })) {
     redirect(`/bidan/pasien/${patient.id}/kunjungan/baru`);
   }
-
-  // 4. Ambil catatan tumbuh kembang terakhir untuk teks bantuan
-  const lastRecord = await prisma.medicalRecord.findFirst({
-    where: {
-      patientId: patient.id,
-      jenis: "IMUNISASI",
-    },
-    orderBy: {
-      tanggal: "desc",
-    },
-    include: {
-      imunisasi: true,
-    },
-  });
 
   let lastGrowth: LastGrowthRecord | null = null;
   if (lastRecord && lastRecord.imunisasi) {

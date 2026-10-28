@@ -119,37 +119,41 @@ export const laporanKunjunganBulanan: LaporanDefinisi<KunjunganRow> = {
       where.jenis = filter.jenisLayanan as JenisKunjungan;
     }
 
-    const records = await prisma.medicalRecord.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      select: {
-        id: true,
-        tanggal: true,
-        jenis: true,
-        keluhan: true,
-        tindakan: true,
-        patient: {
-          select: {
-            id: true,
-            rmSeq: true,
-            nama: true,
-            tanggalLahir: true,
+    const [records, totalRows] = await Promise.all([
+      prisma.medicalRecord.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          jenis: true,
+          keluhan: true,
+          tindakan: true,
+          patient: {
+            select: {
+              id: true,
+              rmSeq: true,
+              nama: true,
+              tanggalLahir: true,
+            },
           },
         },
-      },
-    });
-
-    const totalRows = await prisma.medicalRecord.count({ where });
+      }),
+      prisma.medicalRecord.count({ where }),
+    ]);
 
     // Dapatkan tanggal kunjungan pertama per pasien untuk menentukan status Baru/Lama
     const patientIds = Array.from(new Set(records.map((r) => r.patient.id)));
-    const firstVisits = await prisma.medicalRecord.groupBy({
-      by: ["patientId"],
-      _min: { tanggal: true },
-      where: { patientId: { in: patientIds } },
-    });
+    const firstVisits =
+      patientIds.length > 0
+        ? await prisma.medicalRecord.groupBy({
+            by: ["patientId"],
+            _min: { tanggal: true },
+            where: { patientId: { in: patientIds } },
+          })
+        : [];
     const firstVisitMap = new Map<string, Date>();
     firstVisits.forEach((fv) => {
       if (fv._min.tanggal) firstVisitMap.set(fv.patientId, fv._min.tanggal);

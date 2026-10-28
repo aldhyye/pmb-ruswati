@@ -1,4 +1,8 @@
-import { Prisma, type JenisKunjungan } from "@/generated/prisma/client";
+import {
+  Prisma,
+  type JenisKunjungan,
+  type StatusBooking,
+} from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   parsePureUtcDate,
@@ -68,7 +72,7 @@ export async function getJadwalJanji(options?: {
   const statusRaw = options?.status?.toUpperCase();
   const statusFilter =
     statusRaw && statusRaw !== "SEMUA"
-      ? (statusRaw as Prisma.EnumStatusBookingFilter)
+      ? (statusRaw as StatusBooking)
       : undefined;
 
   const jenisRaw = options?.jenis?.toUpperCase();
@@ -83,66 +87,78 @@ export async function getJadwalJanji(options?: {
     ...(jenisFilter ? { jenis: jenisFilter } : {}),
   };
 
-  // 1. Ambil setting, penutupan, hitungan terisi, hitungan menunggu, data janji, dan grup per jenis
-  const [setting, closure, terisiCount, menungguCount, total, items, countsByJenis] =
-    await Promise.all([
-      getClinicSetting(),
-      prisma.clinicClosure?.findUnique
-        ? prisma.clinicClosure.findUnique({ where: { tanggal: dTanggal } })
-        : Promise.resolve(null),
-      prisma.appointment.count({
-        where: {
-          tanggal: dTanggal,
-          status: { in: ["MENUNGGU", "DIKONFIRMASI"] },
-        },
-      }),
-      prisma.appointment.count({
-        where: {
-          tanggal: dTanggal,
-          status: "MENUNGGU",
-        },
-      }),
-      prisma.appointment.count({
-        where: whereFilter,
-      }),
-      prisma.appointment.findMany({
-        where: whereFilter,
-        include: {
-          patient: {
-            select: {
-              id: true,
-              nama: true,
-              rmSeq: true,
-              telepon: true,
-            },
+  // 1. Ambil setting, penutupan, data janji halaman ini, dan agregasi status+jenis dalam satu kueri groupBy
+  const [setting, closure, items, countsByStatusJenis] = await Promise.all([
+    getClinicSetting(),
+    prisma.clinicClosure?.findUnique
+      ? prisma.clinicClosure.findUnique({
+          where: { tanggal: dTanggal },
+          select: { alasan: true },
+        })
+      : Promise.resolve(null),
+    prisma.appointment.findMany({
+      where: whereFilter,
+      select: {
+        id: true,
+        patientId: true,
+        jenis: true,
+        tanggal: true,
+        keluhan: true,
+        status: true,
+        alasanTolak: true,
+        createdAt: true,
+        patient: {
+          select: {
+            id: true,
+            nama: true,
+            rmSeq: true,
+            telepon: true,
           },
         },
-        orderBy: {
-          createdAt: "asc",
-        },
-        skip,
-        take: limit,
-      }),
-      prisma.appointment.groupBy({
-        by: ["jenis"],
-        where: {
-          tanggal: dTanggal,
-        },
-        _count: {
-          id: true,
-        },
-      }),
-    ]);
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+      skip,
+      take: limit,
+    }),
+    prisma.appointment.groupBy({
+      by: ["status", "jenis"],
+      where: {
+        tanggal: dTanggal,
+      },
+      _count: {
+        id: true,
+      },
+    }),
+  ]);
 
+  let terisiCount = 0;
+  let menungguCount = 0;
+  let total = 0;
   let anc = 0;
   let imunisasi = 0;
   let kb = 0;
   let umum = 0;
-  for (const c of countsByJenis) {
-    if (c.jenis === "ANC") anc = c._count.id;
-    else if (c.jenis === "IMUNISASI") imunisasi = c._count.id;
-    else if (c.jenis === "KB") kb = c._count.id;
-    else if (c.jenis === "UMUM") umum = c._count.id;
+
+  for (const c of countsByStatusJenis) {
+    const jml = c._count.id;
+    if (c.status === "MENUNGGU" || c.status === "DIKONFIRMASI") {
+      terisiCount += jml;
+    }
+    if (c.status === "MENUNGGU") {
+      menungguCount += jml;
+    }
+    if (c.jenis === "ANC") anc += jml;
+    else if (c.jenis === "IMUNISASI") imunisasi += jml;
+    else if (c.jenis === "KB") kb += jml;
+    else if (c.jenis === "UMUM") umum += jml;
+
+    const matchStatus = !statusFilter || c.status === statusFilter;
+    const matchJenis = !jenisFilter || c.jenis === jenisFilter;
+    if (matchStatus && matchJenis) {
+      total += jml;
+    }
   }
 
   const rawDay = dTanggal.getUTCDay();

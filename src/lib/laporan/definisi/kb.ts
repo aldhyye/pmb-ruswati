@@ -136,26 +136,36 @@ export const laporanKb: LaporanDefinisi<KbRow> = {
       where.kb = { is: { statusAkseptor: filter.status as unknown as import("@/generated/prisma/client").StatusAkseptor } };
     }
 
-    const records = await prisma.medicalRecord.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      select: {
-        id: true,
-        tanggal: true,
-        kb: true,
-        patient: {
-          select: {
-            rmSeq: true,
-            nama: true,
-            tanggalLahir: true,
+    const [records, totalRows] = await Promise.all([
+      prisma.medicalRecord.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          kb: {
+            select: {
+              metode: true,
+              statusAkseptor: true,
+              sistolik: true,
+              diastolik: true,
+              beratBadanKg: true,
+              tanggalKembali: true,
+            },
+          },
+          patient: {
+            select: {
+              rmSeq: true,
+              nama: true,
+              tanggalLahir: true,
+            },
           },
         },
-      },
-    });
-
-    const totalRows = await prisma.medicalRecord.count({ where });
+      }),
+      prisma.medicalRecord.count({ where }),
+    ]);
 
     let baruCount = 0;
     let ulangCount = 0;

@@ -122,17 +122,30 @@ export const laporanMutasiObat: LaporanDefinisi<MutasiObatRow> = {
       where.tipe = filter.tipeStok;
     }
 
-    const movements = await prisma.stockMovement.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: options?.skip,
-      take: options?.limit,
-      include: {
-        medicine: true,
-      },
-    });
-
-    const totalRows = await prisma.stockMovement.count({ where });
+    const [movements, totalRows] = await Promise.all([
+      prisma.stockMovement.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          createdAt: true,
+          tipe: true,
+          jumlah: true,
+          alasan: true,
+          kedaluwarsa: true,
+          catatan: true,
+          medicine: {
+            select: {
+              nama: true,
+              satuan: true,
+            },
+          },
+        },
+      }),
+      prisma.stockMovement.count({ where }),
+    ]);
 
     let totalMasuk = 0;
     let totalKeluar = 0;

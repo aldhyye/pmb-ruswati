@@ -43,7 +43,7 @@ export async function masukAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
     ...(captchaToken ? { options: { captchaToken } } : {}),
@@ -55,17 +55,19 @@ export async function masukAction(
     };
   }
 
-  // Validasi sesi & ambil user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Gunakan user dari hasil autentikasi server signInWithPassword (fallback ke getUser bila tidak disertakan mock)
+  const user =
+    data?.user ?? (await supabase.auth.getUser()).data.user;
 
   if (!user) {
     return { errors: [PESAN_GALAT_AUTH.UMUM] };
   }
 
   // Ambil peran dari database – jangan percaya klaim klien
-  const profile = await prisma.profile.findUnique({ where: { id: user.id } });
+  const profile = await prisma.profile.findUnique({
+    where: { id: user.id },
+    select: { role: true },
+  });
   const tujuan = profile?.role === "BIDAN" ? "/bidan" : "/pasien";
   redirect(tujuan);
 }

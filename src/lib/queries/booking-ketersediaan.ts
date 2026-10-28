@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { parsePureUtcDate, formatUtcToYmd, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { bisaBooking } from "@/lib/booking/aturan";
-import { getClinicSetting } from "@/lib/queries/pengaturan";
+import { getClinicSetting, type ClinicSettingData } from "@/lib/queries/pengaturan";
 import type { KetersediaanTanggalResult } from "@/lib/booking/types";
 
 /**
@@ -10,10 +10,11 @@ import type { KetersediaanTanggalResult } from "@/lib/booking/types";
  */
 export async function ketersediaanTanggal(
   daftarTanggal: string[],
+  settingInput?: ClinicSettingData,
 ): Promise<KetersediaanTanggalResult[]> {
   if (daftarTanggal.length === 0) return [];
 
-  const setting = await getClinicSetting();
+  const setting = settingInput ?? (await getClinicSetting());
   const dateObjs = daftarTanggal.map((t) => parsePureUtcDate(t));
   const todayJakarta = getTodayJakartaYmd();
 
@@ -21,6 +22,10 @@ export async function ketersediaanTanggal(
     prisma.clinicClosure.findMany({
       where: {
         tanggal: { in: dateObjs },
+      },
+      select: {
+        tanggal: true,
+        alasan: true,
       },
     }),
     prisma.appointment.groupBy({

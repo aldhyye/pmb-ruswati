@@ -18,31 +18,32 @@ interface JanjiPageProps {
 }
 
 export default async function JanjiPage({ searchParams }: JanjiPageProps) {
-  const { patient } = await requirePasienTertaut();
-  const params = await searchParams;
+  const [{ patient }, params] = await Promise.all([
+    requirePasienTertaut(),
+    searchParams,
+  ]);
   const halaman = Math.max(1, parseInt(params.hal || "1", 10) || 1);
   const UKURAN_HALAMAN = 5;
-
-  // 1. Ambil pengaturan klinik untuk mengetahui maksHariBooking
-  const setting = await getClinicSetting();
-  const maksHari = setting.maksHariBooking || 14;
-
-  // 2. Bentuk daftar tanggal H+1 sampai H+maksHari berdasarkan zona Asia/Jakarta
-  const todayStr = getTodayJakartaYmd();
-  const dToday = parsePureUtcDate(todayStr);
-
-  const daftarTanggal: string[] = [];
-  for (let i = 1; i <= maksHari; i++) {
-    const nextDate = new Date(dToday.getTime() + i * 24 * 60 * 60 * 1000);
-    daftarTanggal.push(formatUtcToYmd(nextDate));
-  }
-
-  // 3. Muat ketersediaan kuota dalam satu kueri agregat
-  const ketersediaan = await ketersediaanTanggal(daftarTanggal);
-
-  // 4. Muat daftar janji temu pasien (5 per halaman, terdekat dulu)
   const skip = (halaman - 1) * UKURAN_HALAMAN;
-  const [total, janjiList] = await Promise.all([
+
+  // Muat pengaturan klinik + ketersediaan kuota secara paralel dengan daftar janji pasien
+  const [{ setting, ketersediaan }, total, janjiList] = await Promise.all([
+    (async () => {
+      const s = await getClinicSetting();
+      const maksHari = s.maksHariBooking || 14;
+
+      const todayStr = getTodayJakartaYmd();
+      const dToday = parsePureUtcDate(todayStr);
+
+      const daftarTanggal: string[] = [];
+      for (let i = 1; i <= maksHari; i++) {
+        const nextDate = new Date(dToday.getTime() + i * 24 * 60 * 60 * 1000);
+        daftarTanggal.push(formatUtcToYmd(nextDate));
+      }
+
+      const ket = await ketersediaanTanggal(daftarTanggal, s);
+      return { setting: s, ketersediaan: ket };
+    })(),
     prisma.appointment.count({
       where: { patientId: patient.id },
     }),

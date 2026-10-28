@@ -176,29 +176,20 @@ export async function getMedicinesList(options: {
 export async function getMedicineDetail(id: string) {
   return prisma.medicine.findUnique({
     where: { id },
-    include: {
+    select: {
+      id: true,
+      nama: true,
+      satuan: true,
+      stok: true,
+      batasMinimum: true,
+      aktif: true,
       batches: {
-        orderBy: [{ kedaluwarsa: "asc" }, { createdAt: "desc" }],
-      },
-      movements: {
-        include: {
-          recordMedicine: {
-            include: {
-              record: {
-                select: {
-                  id: true,
-                  patientId: true,
-                  tanggal: true,
-                  jenis: true,
-                  patient: {
-                    select: { id: true, nama: true, rmSeq: true },
-                  },
-                },
-              },
-            },
-          },
+        select: {
+          id: true,
+          kedaluwarsa: true,
+          jumlahSisa: true,
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ kedaluwarsa: "asc" }, { createdAt: "desc" }],
       },
     },
   });

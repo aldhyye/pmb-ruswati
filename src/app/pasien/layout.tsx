@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { requirePasien } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { requirePasien, getDaftarPasienAkun } from "@/lib/auth";
 import { PasienNav } from "@/components/navigation/PasienNav";
 import { PasienContentWrapper } from "@/components/navigation/PasienContentWrapper";
 
@@ -24,11 +23,7 @@ export default async function PasienLayout({
 }) {
   const { user } = await requirePasien();
 
-  const rawPatients = await prisma.patient.findMany({
-    where: { userId: user.id, aktif: true },
-    select: { id: true, nama: true, tanggalLahir: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const rawPatients = await getDaftarPasienAkun(user.id);
 
   const { hitungUsia } = await import("@/lib/usia");
   const { kategoriUmur } = await import("@/lib/kategori-umur");

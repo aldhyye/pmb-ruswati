@@ -49,55 +49,69 @@ export async function getBerandaPasienData(
   const todayJakarta = getTodayJakartaYmd();
   const dToday = parsePureUtcDate(todayJakarta);
 
-  // 1. Janji berikutnya (janji aktif terdekat: MENUNGGU atau DIKONFIRMASI, tanggal >= hari ini)
-  const janji = await prisma.appointment.findFirst({
-    where: {
-      patientId,
-      tanggal: { gte: dToday },
-      status: { in: ["MENUNGGU", "DIKONFIRMASI"] },
-    },
-    orderBy: { tanggal: "asc" },
-    select: {
-      id: true,
-      tanggal: true,
-      status: true,
-      keluhan: true,
-    },
-  });
-
-  // 2. Jadwal kontrol (KB, Imunisasi mendatang, dan kehamilan berjalan)
-  const [kbRecord, imunisasiRecord, latestAnc] = await Promise.all([
-    prisma.kbRecord.findFirst({
-      where: {
-        record: { patientId },
-        tanggalKembali: { gte: dToday },
-      },
-      orderBy: { tanggalKembali: "asc" },
-      select: {
-        metode: true,
-        tanggalKembali: true,
-      },
-    }),
-    prisma.immunizationRecord.findFirst({
-      where: {
-        record: { patientId },
-        tanggalBerikutnya: { gte: dToday },
-      },
-      orderBy: { tanggalBerikutnya: "asc" },
-      select: {
-        jenisVaksin: true,
-        tanggalBerikutnya: true,
-      },
-    }),
-    prisma.ancRecord.findFirst({
-      where: { record: { patientId } },
-      orderBy: { record: { tanggal: "desc" } },
-      select: {
-        hpht: true,
-        hpl: true,
-      },
-    }),
-  ]);
+  // Jalankan kelima kueri independen secara paralel dalam satu Promise.all
+  const [janji, kbRecord, imunisasiRecord, latestAnc, records] =
+    await Promise.all([
+      prisma.appointment.findFirst({
+        where: {
+          patientId,
+          tanggal: { gte: dToday },
+          status: { in: ["MENUNGGU", "DIKONFIRMASI"] },
+        },
+        orderBy: { tanggal: "asc" },
+        select: {
+          id: true,
+          tanggal: true,
+          status: true,
+          keluhan: true,
+        },
+      }),
+      prisma.kbRecord.findFirst({
+        where: {
+          record: { patientId },
+          tanggalKembali: { gte: dToday },
+        },
+        orderBy: { tanggalKembali: "asc" },
+        select: {
+          metode: true,
+          tanggalKembali: true,
+        },
+      }),
+      prisma.immunizationRecord.findFirst({
+        where: {
+          record: { patientId },
+          tanggalBerikutnya: { gte: dToday },
+        },
+        orderBy: { tanggalBerikutnya: "asc" },
+        select: {
+          jenisVaksin: true,
+          tanggalBerikutnya: true,
+        },
+      }),
+      prisma.ancRecord.findFirst({
+        where: { record: { patientId } },
+        orderBy: { record: { tanggal: "desc" } },
+        select: {
+          hpht: true,
+          hpl: true,
+        },
+      }),
+      prisma.medicalRecord.findMany({
+        where: { patientId },
+        orderBy: { tanggal: "desc" },
+        take: 3,
+        select: {
+          id: true,
+          tanggal: true,
+          jenis: true,
+          tindakan: true,
+          anc: { select: { usiaKehamilanMinggu: true } },
+          imunisasi: { select: { jenisVaksin: true } },
+          kb: { select: { metode: true } },
+          umum: { select: { diagnosis: true } },
+        },
+      }),
+    ]);
 
   let kehamilanData: JadwalKontrolData["kehamilan"] = null;
   if (latestAnc?.hpht) {
@@ -110,23 +124,6 @@ export async function getBerandaPasienData(
       };
     }
   }
-
-  // 3. Riwayat terakhir (maksimal 3 kunjungan terakhir, tanpa field catatan internal bidan)
-  const records = await prisma.medicalRecord.findMany({
-    where: { patientId },
-    orderBy: { tanggal: "desc" },
-    take: 3,
-    select: {
-      id: true,
-      tanggal: true,
-      jenis: true,
-      tindakan: true,
-      anc: { select: { usiaKehamilanMinggu: true } },
-      imunisasi: { select: { jenisVaksin: true } },
-      kb: { select: { metode: true } },
-      umum: { select: { diagnosis: true } },
-    },
-  });
 
   const riwayatTerakhir: RiwayatSingkatItem[] = records.map((rec) => {
     let ringkasan = "-";

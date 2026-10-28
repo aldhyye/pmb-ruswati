@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
@@ -19,26 +20,43 @@ export const DEFAULT_CLINIC_SETTING: ClinicSettingData = {
   alamatPraktik: null,
 };
 
+let turnSettingPromise: Promise<ClinicSettingData> | null = null;
+
+const fetchClinicSettingCached = cache(async (): Promise<ClinicSettingData> => {
+  if (turnSettingPromise) {
+    return turnSettingPromise;
+  }
+
+  turnSettingPromise = (async () => {
+    const setting = prisma.clinicSetting?.findFirst
+      ? await prisma.clinicSetting.findFirst({
+          where: { id: 1 },
+        })
+      : null;
+    if (!setting) {
+      return DEFAULT_CLINIC_SETTING;
+    }
+    return {
+      id: setting.id,
+      kuotaHarian: setting.kuotaHarian,
+      hariBuka: setting.hariBuka,
+      maksHariBooking: setting.maksHariBooking,
+      noWhatsapp: setting.noWhatsapp ?? null,
+      alamatPraktik: setting.alamatPraktik ?? null,
+    };
+  })().finally(() => {
+    turnSettingPromise = null;
+  });
+
+  return turnSettingPromise;
+});
+
 /**
  * Mengambil pengaturan klinik dari database atau mengembalikan default jika belum ada.
+ * Dibungkus React cache() agar tidak ada kueri berulang dalam satu permintaan.
  */
 export async function getClinicSetting(): Promise<ClinicSettingData> {
-  const setting = prisma.clinicSetting?.findFirst
-    ? await prisma.clinicSetting.findFirst({
-        where: { id: 1 },
-      })
-    : null;
-  if (!setting) {
-    return DEFAULT_CLINIC_SETTING;
-  }
-  return {
-    id: setting.id,
-    kuotaHarian: setting.kuotaHarian,
-    hariBuka: setting.hariBuka,
-    maksHariBooking: setting.maksHariBooking,
-    noWhatsapp: setting.noWhatsapp ?? null,
-    alamatPraktik: setting.alamatPraktik ?? null,
-  };
+  return await fetchClinicSettingCached();
 }
 
 export interface ClinicClosureItem {

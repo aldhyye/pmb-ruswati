@@ -130,26 +130,38 @@ export const laporanAnc: LaporanDefinisi<AncRow> = {
       anc: { isNot: null },
     };
 
-    const records = await prisma.medicalRecord.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      select: {
-        id: true,
-        tanggal: true,
-        anc: true,
-        patient: {
-          select: {
-            rmSeq: true,
-            nama: true,
-            tanggalLahir: true,
+    const [records, totalRows] = await Promise.all([
+      prisma.medicalRecord.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          anc: {
+            select: {
+              usiaKehamilanMinggu: true,
+              sistolik: true,
+              diastolik: true,
+              beratBadanKg: true,
+              tinggiFundusCm: true,
+              djj: true,
+              lilaCm: true,
+              statusTd: true,
+            },
+          },
+          patient: {
+            select: {
+              rmSeq: true,
+              nama: true,
+              tanggalLahir: true,
+            },
           },
         },
-      },
-    });
-
-    const totalRows = await prisma.medicalRecord.count({ where });
+      }),
+      prisma.medicalRecord.count({ where }),
+    ]);
 
     let hipertensiCount = 0;
     let kekCount = 0;

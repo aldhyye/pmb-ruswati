@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -15,25 +16,8 @@ interface PageProps {
   params: Promise<{ id: string; recordId: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps) {
-  const { recordId } = await params;
-  const rec = await prisma.medicalRecord.findUnique({
-    where: { id: recordId },
-    select: { jenis: true },
-  });
-  return {
-    title: rec ? `Detail Kunjungan ${rec.jenis}` : "Detail Kunjungan",
-  };
-}
-
-export default async function VisitDetailPage({ params }: PageProps) {
-  // 1. Keamanan: wajib peran BIDAN di server
-  await requireBidan();
-
-  const { id, recordId } = await params;
-
-  // 2. Ambil data rekam medis
-  const record = await prisma.medicalRecord.findUnique({
+const getVisitRecordById = cache(async (recordId: string) => {
+  return prisma.medicalRecord.findUnique({
     where: { id: recordId },
     include: {
       patient: {
@@ -60,6 +44,25 @@ export default async function VisitDetailPage({ params }: PageProps) {
       },
     },
   });
+});
+
+export async function generateMetadata({ params }: PageProps) {
+  await requireBidan();
+  const { recordId } = await params;
+  const rec = await getVisitRecordById(recordId);
+  return {
+    title: rec ? `Detail Kunjungan ${rec.jenis}` : "Detail Kunjungan",
+  };
+}
+
+export default async function VisitDetailPage({ params }: PageProps) {
+  // 1. Keamanan: wajib peran BIDAN di server
+  await requireBidan();
+
+  const { id, recordId } = await params;
+
+  // 2. Ambil data rekam medis (dibagi bersama generateMetadata via cache())
+  const record = await getVisitRecordById(recordId);
 
   if (!record || record.patientId !== id) {
     notFound();

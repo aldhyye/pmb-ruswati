@@ -119,31 +119,41 @@ export const laporanImunisasi: LaporanDefinisi<ImunisasiRow> = {
       imunisasi: { isNot: null },
     };
 
-    const records = await prisma.medicalRecord.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      select: {
-        id: true,
-        tanggal: true,
-        imunisasi: {
-          include: {
-            doses: true,
+    const [records, totalRows] = await Promise.all([
+      prisma.medicalRecord.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          imunisasi: {
+            select: {
+              jenisVaksin: true,
+              beratBadanKg: true,
+              tinggiBadanCm: true,
+              lingkarKepalaCm: true,
+              doses: {
+                select: {
+                  jenisVaksin: true,
+                  dosisKe: true,
+                },
+              },
+            },
+          },
+          patient: {
+            select: {
+              rmSeq: true,
+              nama: true,
+              jenisKelamin: true,
+              tanggalLahir: true,
+            },
           },
         },
-        patient: {
-          select: {
-            rmSeq: true,
-            nama: true,
-            jenisKelamin: true,
-            tanggalLahir: true,
-          },
-        },
-      },
-    });
-
-    const totalRows = await prisma.medicalRecord.count({ where });
+      }),
+      prisma.medicalRecord.count({ where }),
+    ]);
 
     let totalDosis = 0;
 

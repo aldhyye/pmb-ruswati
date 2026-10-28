@@ -1,10 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { requirePasien } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { requirePasien, getDaftarPasienAkun } from "@/lib/auth";
 import { DaftarKeluargaView } from "./_components/daftar-keluarga-view";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Anggota Keluarga",
@@ -13,10 +10,7 @@ export const metadata = {
 export default async function KeluargaPage() {
   const { user } = await requirePasien();
 
-  const patients = await prisma.patient.findMany({
-    where: { userId: user.id, aktif: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const patients = await getDaftarPasienAkun(user.id);
 
   if (patients.length === 0) {
     redirect("/pasien");

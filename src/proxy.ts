@@ -1,24 +1,56 @@
 /**
  * Next.js 16 Proxy (pengganti middleware.ts).
  * Tugas:
- * 1. Menyegarkan sesi Supabase pada setiap permintaan.
- * 2. /bidan/* → hanya BIDAN; selain itu redirect ke /masuk.
- * 3. /pasien/* → hanya pengguna yang sudah login; selain itu redirect ke /masuk.
+ * 1. Melewati rute publik (/, /masuk, /daftar, /lupa-sandi, /auth/callback)
+ *    tanpa panggilan jaringan Auth.
+ * 2. Menyegarkan sesi Supabase lewat `supabase.auth.getClaims()` pada rute
+ *    terproteksi (/bidan/*, /pasien/*, /atur-ulang-sandi, /api/*) dan menulis
+ *    cookie hasil refresh ke request maupun response (termasuk saat redirect).
+ * 3. Melakukan redirect optimistis ke /masuk?redirect=... bila tidak ada klaim
+ *    valid pada /bidan/* atau /pasien/*.
  *
- * CATATAN KEAMANAN: Proxy hanya melakukan optimistic redirect berbasis cookie
- * sesi. Otorisasi sesungguhnya tetap dilakukan di Server Component / Server
- * Action lewat requireBidan() / requirePasienOwn() di src/lib/auth.ts.
+ * CATATAN KEAMANAN: Hasil `getClaims()` di proxy HANYA dipakai untuk penyegaran
+ * cookie sesi dan redirect optimistis. Otorisasi sesungguhnya tetap wajib memakai
+ * `getUser()` dan pembacaan `Profile.role` dari database lewat `requireBidan()`,
+ * `requirePasien()`, dan `requirePasienTertaut()` di `src/lib/auth.ts`.
  */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+
+/**
+ * Memeriksa apakah pathname adalah rute publik yang tidak memerlukan
+ * penyegaran sesi atau pemeriksaan klaim di proxy.
+ */
+export function adalahRutePublik(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/masuk" ||
+    pathname === "/daftar" ||
+    pathname === "/lupa-sandi" ||
+    pathname.startsWith("/auth/callback")
+  );
+}
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (adalahRutePublik(pathname)) {
+    return NextResponse.next({
+      request,
+    });
+  }
+
   let response = NextResponse.next({
     request,
   });
 
-  // Buat Supabase client yang dapat membaca & menulis cookie pada request/response.
+  const cookieHasilRefresh: Array<{
+    name: string;
+    value: string;
+    options?: CookieOptions;
+  }> = [];
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -28,42 +60,34 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          // Tulis cookie ke request (agar dibaca downstream) DAN response (agar dikirim ke browser).
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
           response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+            cookieHasilRefresh.push({ name, value, options });
+          });
         },
       },
     },
   );
 
-  // Segarkan sesi – ini juga memperbarui cookie bila token akan kedaluwarsa.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifikasi klaim JWT dan segarkan token bila kedaluwarsa (memicu setAll).
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = !error ? (data?.claims ?? null) : null;
 
-  const { pathname } = request.nextUrl;
+  const wajibLogin =
+    pathname.startsWith("/bidan") || pathname.startsWith("/pasien");
 
-  // Rute /bidan/* – wajib login; peran BIDAN dicek di server (auth.ts).
-  if (pathname.startsWith("/bidan")) {
-    if (!user) {
-      const masukUrl = new URL("/masuk", request.url);
-      masukUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(masukUrl);
-    }
-  }
-
-  // Rute /pasien/* – wajib login; kepemilikan data dicek di server (auth.ts).
-  if (pathname.startsWith("/pasien")) {
-    if (!user) {
-      const masukUrl = new URL("/masuk", request.url);
-      masukUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(masukUrl);
-    }
+  if (wajibLogin && !claims) {
+    const masukUrl = new URL("/masuk", request.url);
+    masukUrl.searchParams.set("redirect", pathname);
+    const redirectResponse = NextResponse.redirect(masukUrl);
+    cookieHasilRefresh.forEach(({ name, value, options }) => {
+      redirectResponse.cookies.set(name, value, options);
+    });
+    return redirectResponse;
   }
 
   return response;

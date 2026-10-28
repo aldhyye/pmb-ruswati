@@ -106,28 +106,37 @@ export const laporanUmum: LaporanDefinisi<UmumRow> = {
       },
     };
 
-    const records = await prisma.medicalRecord.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      select: {
-        id: true,
-        tanggal: true,
-        keluhan: true,
-        tindakan: true,
-        umum: true,
-        patient: {
-          select: {
-            rmSeq: true,
-            nama: true,
-            tanggalLahir: true,
+    const [records, totalRows] = await Promise.all([
+      prisma.medicalRecord.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          keluhan: true,
+          tindakan: true,
+          umum: {
+            select: {
+              sistolik: true,
+              diastolik: true,
+              suhuC: true,
+              nadi: true,
+              diagnosis: true,
+            },
+          },
+          patient: {
+            select: {
+              rmSeq: true,
+              nama: true,
+              tanggalLahir: true,
+            },
           },
         },
-      },
-    });
-
-    const totalRows = await prisma.medicalRecord.count({ where });
+      }),
+      prisma.medicalRecord.count({ where }),
+    ]);
 
     const rows: UmumRow[] = records.map((r) => {
       const u = r.umum;

@@ -84,68 +84,7 @@ export async function getKartuStokObat(
 
   const { gte: startUtc, lt: endUtc } = batasHariWib(dari, sampai);
 
-  // Ambil data medicine untuk stok fisik tercatat
-  const medicine = await prisma.medicine.findUnique({
-    where: { id: params.medicineId },
-    select: { stok: true },
-  });
-  const stokTercatat = medicine?.stok ?? 0;
-
-  // 1. Hitung saldo awal (seluruh mutasi sebelum awal periode startUtc)
-  const [priorMasuk, priorKeluar] = await Promise.all([
-    prisma.stockMovement.aggregate({
-      where: {
-        medicineId: params.medicineId,
-        tipe: "MASUK",
-        createdAt: { lt: startUtc },
-      },
-      _sum: { jumlah: true },
-    }),
-    prisma.stockMovement.aggregate({
-      where: {
-        medicineId: params.medicineId,
-        tipe: "KELUAR",
-        createdAt: { lt: startUtc },
-      },
-      _sum: { jumlah: true },
-    }),
-  ]);
-
-  const saldoAwal = (priorMasuk._sum.jumlah || 0) - (priorKeluar._sum.jumlah || 0);
-
-  // 2. Hitung total masuk dan total keluar dalam periode
-  const [periodMasuk, periodKeluar] = await Promise.all([
-    prisma.stockMovement.aggregate({
-      where: {
-        medicineId: params.medicineId,
-        tipe: "MASUK",
-        createdAt: { gte: startUtc, lt: endUtc },
-      },
-      _sum: { jumlah: true },
-    }),
-    prisma.stockMovement.aggregate({
-      where: {
-        medicineId: params.medicineId,
-        tipe: "KELUAR",
-        createdAt: { gte: startUtc, lt: endUtc },
-      },
-      _sum: { jumlah: true },
-    }),
-  ]);
-
-  const summary = hitungKartuStok(
-    [
-      { tipe: "MASUK", jumlah: periodMasuk._sum.jumlah || 0 },
-      { tipe: "KELUAR", jumlah: periodKeluar._sum.jumlah || 0 },
-    ],
-    saldoAwal,
-  );
-
-  // Pemeriksaan integritas: periode berakhir hari ini atau setelahnya dan saldo akhir != medicine.stok
-  const todayYmd = getTodayJakartaYmd();
-  const isInconsistent = sampai >= todayYmd && summary.saldoAkhir !== stokTercatat;
-
-  // 3. Filter kueri tabel kartu stok
+  // Filter kueri tabel kartu stok
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tableWhere: any = {
     medicineId: params.medicineId,
@@ -158,7 +97,52 @@ export async function getKartuStokObat(
     tableWhere.alasan = alasanAktif as AlasanStok;
   }
 
-  const [totalCount, movements] = await Promise.all([
+  // Jalankan seluruh kueri independen secara paralel dalam satu Promise.all
+  const [
+    medicine,
+    priorMasuk,
+    priorKeluar,
+    periodMasuk,
+    periodKeluar,
+    totalCount,
+    movements,
+  ] = await Promise.all([
+    prisma.medicine.findUnique({
+      where: { id: params.medicineId },
+      select: { stok: true },
+    }),
+    prisma.stockMovement.aggregate({
+      where: {
+        medicineId: params.medicineId,
+        tipe: "MASUK",
+        createdAt: { lt: startUtc },
+      },
+      _sum: { jumlah: true },
+    }),
+    prisma.stockMovement.aggregate({
+      where: {
+        medicineId: params.medicineId,
+        tipe: "KELUAR",
+        createdAt: { lt: startUtc },
+      },
+      _sum: { jumlah: true },
+    }),
+    prisma.stockMovement.aggregate({
+      where: {
+        medicineId: params.medicineId,
+        tipe: "MASUK",
+        createdAt: { gte: startUtc, lt: endUtc },
+      },
+      _sum: { jumlah: true },
+    }),
+    prisma.stockMovement.aggregate({
+      where: {
+        medicineId: params.medicineId,
+        tipe: "KELUAR",
+        createdAt: { gte: startUtc, lt: endUtc },
+      },
+      _sum: { jumlah: true },
+    }),
     prisma.stockMovement.count({ where: tableWhere }),
     prisma.stockMovement.findMany({
       where: tableWhere,
@@ -201,6 +185,21 @@ export async function getKartuStokObat(
       },
     }),
   ]);
+
+  const stokTercatat = medicine?.stok ?? 0;
+  const saldoAwal = (priorMasuk._sum.jumlah || 0) - (priorKeluar._sum.jumlah || 0);
+
+  const summary = hitungKartuStok(
+    [
+      { tipe: "MASUK", jumlah: periodMasuk._sum.jumlah || 0 },
+      { tipe: "KELUAR", jumlah: periodKeluar._sum.jumlah || 0 },
+    ],
+    saldoAwal,
+  );
+
+  // Pemeriksaan integritas: periode berakhir hari ini atau setelahnya dan saldo akhir != medicine.stok
+  const todayYmd = getTodayJakartaYmd();
+  const isInconsistent = sampai >= todayYmd && summary.saldoAkhir !== stokTercatat;
 
   const paginasi = hitungPaginasi({
     total: totalCount,

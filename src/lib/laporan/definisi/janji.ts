@@ -126,17 +126,31 @@ export const laporanJanji: LaporanDefinisi<JanjiRow> = {
       where.status = filter.status as unknown as import("@/generated/prisma/client").StatusBooking;
     }
 
-    const appointments = await prisma.appointment.findMany({
-      where,
-      orderBy: { tanggal: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-      include: {
-        patient: true,
-      },
-    });
-
-    const totalRows = await prisma.appointment.count({ where });
+    const [appointments, totalRows] = await Promise.all([
+      prisma.appointment.findMany({
+        where,
+        orderBy: { tanggal: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          tanggal: true,
+          jenis: true,
+          status: true,
+          keluhan: true,
+          alasanTolak: true,
+          createdAt: true,
+          patient: {
+            select: {
+              rmSeq: true,
+              nama: true,
+              telepon: true,
+            },
+          },
+        },
+      }),
+      prisma.appointment.count({ where }),
+    ]);
 
     let menungguCount = 0;
     let konfirmasiCount = 0;

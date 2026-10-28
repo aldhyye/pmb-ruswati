@@ -19,37 +19,26 @@ export default async function AncPage({ params }: PageProps) {
 
   const { id } = await params;
 
-  const patient = await prisma.patient.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      nama: true,
-      rmSeq: true,
-      jenisKelamin: true,
-      tanggalLahir: true,
-      aktif: true,
-    },
-  });
-
-  if (
-    !patient ||
-    !patient.aktif ||
-    !bolehAnc({
-      jenisKelamin: patient.jenisKelamin,
-      tanggalLahir: patient.tanggalLahir,
-    })
-  ) {
-    notFound();
-  }
-
-  // Ambil riwayat kehamilan, ANC terakhir, hitungan kunjungan, serta daftar obat aktif dan sering dipakai
+  // Ambil data pasien, riwayat kehamilan, ANC terakhir, hitungan kunjungan, serta daftar obat secara paralel
   const [
+    patient,
     lastAnc,
     pregnancyHistories,
     ancCount,
     activeMedicines,
     frequentMedicineIds,
   ] = await Promise.all([
+    prisma.patient.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        nama: true,
+        rmSeq: true,
+        jenisKelamin: true,
+        tanggalLahir: true,
+        aktif: true,
+      },
+    }),
     prisma.ancRecord.findFirst({
       where: {
         record: {
@@ -81,6 +70,17 @@ export default async function AncPage({ params }: PageProps) {
     getActiveMedicinesForPrescription(),
     getFrequentMedicineIds(5),
   ]);
+
+  if (
+    !patient ||
+    !patient.aktif ||
+    !bolehAnc({
+      jenisKelamin: patient.jenisKelamin,
+      tanggalLahir: patient.tanggalLahir,
+    })
+  ) {
+    notFound();
+  }
 
   const isFirstAnc = ancCount === 0;
 

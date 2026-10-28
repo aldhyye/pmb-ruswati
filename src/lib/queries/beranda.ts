@@ -11,6 +11,7 @@ import {
 } from "@/lib/stok";
 import { buatRingkasanKunjungan } from "@/lib/kunjungan-summary";
 import { formatJamWib } from "@/lib/format";
+import { getObatAktifDenganBatch } from "@/lib/queries/obat-aktif";
 
 export interface BerandaStats {
   kunjunganHariIniTotal: number;
@@ -47,7 +48,7 @@ export async function getBerandaStats(): Promise<BerandaStats> {
   const bulanIniEndUtc = parsePureUtcDate(bulanIni.sampai);
   const pasienBulanIniBounds = batasHariWib(bulanIni.dari, bulanIni.sampai);
 
-  // Jalankan query secara paralel
+  // Jalankan query secara paralel (getObatAktifDenganBatch dipakai bersama dengan PerluPerhatianSection)
   const [
     todayRecords,
     kunjunganBulanIniTotal,
@@ -72,15 +73,7 @@ export async function getBerandaStats(): Promise<BerandaStats> {
         },
       },
     }),
-    prisma.medicine.findMany({
-      where: { aktif: true },
-      select: {
-        batasMinimum: true,
-        batches: {
-          select: { kedaluwarsa: true, jumlahSisa: true },
-        },
-      },
-    }),
+    getObatAktifDenganBatch(),
   ]);
 
   const breakdown = { anc: 0, imunisasi: 0, kb: 0, umum: 0 };
@@ -130,16 +123,31 @@ export async function getBerandaKunjunganHariIni(): Promise<KunjunganHariIniItem
     where: { tanggal: todayUtc },
     take: UKURAN_HALAMAN_KARTU,
     orderBy: { createdAt: "desc" },
-    include: {
+    select: {
+      id: true,
+      jenis: true,
+      keluhan: true,
+      tindakan: true,
+      createdAt: true,
       patient: {
         select: { id: true, nama: true, rmSeq: true },
       },
-      anc: true,
-      imunisasi: {
-        include: { doses: true },
+      anc: {
+        select: { usiaKehamilanMinggu: true, sistolik: true, diastolik: true },
       },
-      kb: true,
-      umum: true,
+      imunisasi: {
+        select: {
+          doses: {
+            select: { jenisVaksin: true, dosisKe: true },
+          },
+        },
+      },
+      kb: {
+        select: { metode: true, statusAkseptor: true },
+      },
+      umum: {
+        select: { diagnosis: true },
+      },
     },
   });
 

@@ -9,6 +9,11 @@ import {
   type RecordsMonthGroup,
 } from "@/lib/riwayat-kelompok";
 
+export {
+  getDetailPasienById,
+  getPatientPregnancyHistory,
+} from "./pasien-detail";
+
 export type FilterJenisKunjungan = "SEMUA" | "ANC" | "IMUNISASI" | "KB" | "UMUM";
 export type { RecordsMonthGroup };
 
@@ -60,65 +65,83 @@ export async function getPatientRecordsHistory({
       : {}),
   };
 
-  const total = await prisma.medicalRecord.count({ where: whereClause });
-  const paginasi = hitungPaginasi({ total, halaman, ukuran });
+  const pageNum = parseHalaman(halaman);
+  const pageSize = parseUkuran(ukuran, UKURAN_HALAMAN_KARTU);
 
-  const rawRecords = await prisma.medicalRecord.findMany({
-    where: whereClause,
-    orderBy: { tanggal: "desc" },
-    skip: paginasi.skip,
-    take: paginasi.take,
-    select: {
-      id: true,
-      jenis: true,
-      tanggal: true,
-      keluhan: true,
-      tindakan: true,
-      catatan: true,
-      anc: {
-        select: {
-          hpht: true, hpl: true, usiaKehamilanMinggu: true,
-          sistolik: true, diastolik: true, beratBadanKg: true,
-          tinggiBadanCm: true, lilaCm: true, statusTd: true,
-          tinggiFundusCm: true, djj: true,
-        },
+  const selectFields = {
+    id: true,
+    jenis: true,
+    tanggal: true,
+    keluhan: true,
+    tindakan: true,
+    catatan: true,
+    anc: {
+      select: {
+        hpht: true, hpl: true, usiaKehamilanMinggu: true,
+        sistolik: true, diastolik: true, beratBadanKg: true,
+        tinggiBadanCm: true, lilaCm: true, statusTd: true,
+        tinggiFundusCm: true, djj: true,
       },
-      imunisasi: {
-        select: {
-          beratBadanKg: true, tinggiBadanCm: true,
-          lingkarKepalaCm: true, tanggalBerikutnya: true,
-          doses: {
-            select: { id: true, jenisVaksin: true, dosisKe: true },
-          },
-        },
-      },
-      kb: {
-        select: {
-          metode: true, statusAkseptor: true, sistolik: true,
-          diastolik: true, beratBadanKg: true, tanggalKembali: true,
-        },
-      },
-      umum: {
-        select: {
-          sistolik: true, diastolik: true, suhuC: true,
-          nadi: true, napas: true, beratBadanKg: true, diagnosis: true,
-        },
-      },
-      obat: {
-        select: {
-          id: true,
-          medicineId: true,
-          namaObat: true,
-          jumlah: true,
-          aturanPakai: true,
-          jumlahKeluar: true,
-          medicine: {
-            select: { satuan: true },
-          },
+    },
+    imunisasi: {
+      select: {
+        beratBadanKg: true, tinggiBadanCm: true,
+        lingkarKepalaCm: true, tanggalBerikutnya: true,
+        doses: {
+          select: { id: true, jenisVaksin: true, dosisKe: true },
         },
       },
     },
-  });
+    kb: {
+      select: {
+        metode: true, statusAkseptor: true, sistolik: true,
+        diastolik: true, beratBadanKg: true, tanggalKembali: true,
+      },
+    },
+    umum: {
+      select: {
+        sistolik: true, diastolik: true, suhuC: true,
+        nadi: true, napas: true, beratBadanKg: true, diagnosis: true,
+      },
+    },
+    obat: {
+      select: {
+        id: true,
+        medicineId: true,
+        namaObat: true,
+        jumlah: true,
+        aturanPakai: true,
+        jumlahKeluar: true,
+        medicine: {
+          select: { satuan: true },
+        },
+      },
+    },
+  } as const;
+
+  const [total, initialRecords] = await Promise.all([
+    prisma.medicalRecord.count({ where: whereClause }),
+    prisma.medicalRecord.findMany({
+      where: whereClause,
+      orderBy: { tanggal: "desc" },
+      skip: (pageNum - 1) * pageSize,
+      take: pageSize,
+      select: selectFields,
+    }),
+  ]);
+
+  const paginasi = hitungPaginasi({ total, halaman, ukuran });
+
+  const rawRecords =
+    total > 0 && paginasi.skip !== (pageNum - 1) * pageSize
+      ? await prisma.medicalRecord.findMany({
+          where: whereClause,
+          orderBy: { tanggal: "desc" },
+          skip: paginasi.skip,
+          take: paginasi.take,
+          select: selectFields,
+        })
+      : initialRecords;
 
   const records = serializePatientRecords(rawRecords);
   const groups = groupRecordsByMonth(records);
@@ -203,36 +226,5 @@ export async function getPatientGrowthHistory(
     growthRecords,
     total,
     paginasi,
-  };
-}
-
-/**
- * Kueri riwayat kehamilan pasien:
- * Tampilkan semua bila <= 5; bila > 5, paginasi UKURAN_HALAMAN_KARTU per halaman.
- */
-export async function getPatientPregnancyHistory(
-  patientId: string,
-  halaman = 1,
-) {
-  const total = await prisma.pregnancyHistory.count({
-    where: { patientId },
-  });
-
-  const shouldPaginate = total > UKURAN_HALAMAN_KARTU;
-  const ukuran = UKURAN_HALAMAN_KARTU;
-  const paginasi = hitungPaginasi({ total, halaman, ukuran });
-
-  const histories = await prisma.pregnancyHistory.findMany({
-    where: { patientId },
-    orderBy: { tahun: "asc" },
-    skip: shouldPaginate ? paginasi.skip : 0,
-    take: shouldPaginate ? paginasi.take : undefined,
-  });
-
-  return {
-    histories,
-    total,
-    paginasi,
-    shouldPaginate,
   };
 }

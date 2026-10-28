@@ -16,28 +16,30 @@ export async function GET(request: Request) {
   const tipe = searchParams.get("tipe") || undefined;
   const alasan = searchParams.get("alasan") || undefined;
 
-  let obatSlug = "semua";
-  if (medicineId) {
-    const med = await prisma.medicine.findUnique({
-      where: { id: medicineId },
-      select: { nama: true },
-    });
-    if (med) {
-      obatSlug = med.nama
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-    }
-  }
+  const [med, rows] = await Promise.all([
+    medicineId
+      ? prisma.medicine.findUnique({
+          where: { id: medicineId },
+          select: { nama: true },
+        })
+      : Promise.resolve(null),
+    getExportPergerakanStok({
+      medicineId,
+      dari,
+      sampai,
+      q,
+      tipe,
+      alasan,
+    }),
+  ]);
 
-  const rows = await getExportPergerakanStok({
-    medicineId,
-    dari,
-    sampai,
-    q,
-    tipe,
-    alasan,
-  });
+  let obatSlug = "semua";
+  if (med) {
+    obatSlug = med.nama
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
 
   const csvContent = generateKartuStokCsv(rows);
   const dariSafe = dari || "awal";

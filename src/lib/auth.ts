@@ -1,43 +1,130 @@
 /**
  * Helper akses – HANYA untuk server (Server Component, Server Action).
  * Peran dibaca dari tabel `profiles` lewat Prisma, BUKAN dari input klien.
+ *
+ * Seluruh pembacaan user dan profil dibungkus dengan React `cache()` (serta
+ * deduplikasi per-giliran untuk lingkungan non-RSC/pengujian) agar dalam satu
+ * permintaan HTTP yang sama (layout + page + requireX) panggilan ke Supabase
+ * Auth (`getUser`) dan database (`profile.findUnique`) hanya terjadi sekali.
  */
+import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import type { Patient, Profile } from "@/generated/prisma/client";
 
+type AuthUser = NonNullable<
+  Awaited<ReturnType<Awaited<ReturnType<typeof createClient>>["auth"]["getUser"]>>["data"]["user"]
+>;
+
+// Cache per-giliran (microtask chain) sebagai pendamping React.cache() saat berjalan
+// di luar konteks RSC dispatcher (mis. di Vitest atau Server Action), otomatis bersih
+// pada batas macrotask berikutnya atau pergantian kasus uji tanpa bocor lintas permintaan.
+let turnScopeKey = "";
+let turnUserPromise: Promise<AuthUser | null> | null = null;
+const turnProfilePromises = new Map<string, Promise<Profile | null>>();
+const turnDaftarPasienPromises = new Map<string, Promise<Patient[]>>();
+let clearTimer: ReturnType<typeof setImmediate> | null = null;
+
+function getActiveScopeKey(): string {
+  const jestMatchers = (
+    globalThis as Record<symbol, { state?: { currentTestName?: string } }>
+  )[Symbol.for("$$jest-matchers-object")];
+  return jestMatchers?.state?.currentTestName ?? "turn";
+}
+
+function resetTurnCache() {
+  turnUserPromise = null;
+  turnProfilePromises.clear();
+  turnDaftarPasienPromises.clear();
+}
+
+function pastikanScopeGiliran() {
+  const key = getActiveScopeKey();
+  if (key !== turnScopeKey) {
+    turnScopeKey = key;
+    resetTurnCache();
+  }
+}
+
+function jadwalkanBersihCacheGiliran() {
+  if (clearTimer) {
+    clearImmediate(clearTimer);
+  }
+  clearTimer = setImmediate(() => {
+    resetTurnCache();
+    clearTimer = null;
+  });
+}
+
 // ---------- getCurrentUser ----------
+
+const fetchCurrentUserCached = cache(async (): Promise<AuthUser | null> => {
+  pastikanScopeGiliran();
+  if (turnUserPromise) {
+    jadwalkanBersihCacheGiliran();
+    return turnUserPromise;
+  }
+
+  turnUserPromise = (async () => {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (error || !user) return null;
+    return user;
+  })().finally(() => {
+    jadwalkanBersihCacheGiliran();
+  });
+
+  return turnUserPromise;
+});
 
 /**
  * Kembalikan user Supabase Auth yang sedang login, atau null.
  * CATATAN: gunakan getUser() bukan getSession() agar validasi JWT dilakukan server-side.
+ * Dibungkus React cache() agar hanya dipanggil sekali per permintaan.
  */
-export async function getCurrentUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return user;
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  return await fetchCurrentUserCached();
 }
 
 // ---------- getCurrentProfile ----------
 
+const fetchProfileByIdCached = cache(
+  async (userId: string): Promise<Profile | null> => {
+    pastikanScopeGiliran();
+    const existing = turnProfilePromises.get(userId);
+    if (existing) {
+      jadwalkanBersihCacheGiliran();
+      return existing;
+    }
+
+    const promise = prisma.profile
+      .findUnique({
+        where: { id: userId },
+      })
+      .finally(() => {
+        jadwalkanBersihCacheGiliran();
+      });
+
+    turnProfilePromises.set(userId, promise);
+    return promise;
+  },
+);
+
 /**
  * Kembalikan profil dari tabel `profiles`, atau null bila belum login.
  * Peran SELALU dibaca dari database – tidak mempercayai klaim dari klien.
+ * Dibungkus React cache() agar hanya dibaca sekali per permintaan.
  */
-export async function getCurrentProfile(): Promise<Profile | null> {
+export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
-
-  const profile = await prisma.profile.findUnique({
-    where: { id: user.id },
-  });
-  return profile;
-}
+  return await fetchProfileByIdCached(user.id);
+});
 
 // ---------- requireUser ----------
 
@@ -45,7 +132,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
  * Pastikan ada pengguna yang login.
  * Lempar redirect ke /masuk bila tidak ada.
  */
-export async function requireUser() {
+export async function requireUser(): Promise<AuthUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/masuk");
   return user;
@@ -59,9 +146,7 @@ export async function requireUser() {
  */
 export async function requireBidan() {
   const user = await requireUser();
-  const profile = await prisma.profile.findUnique({
-    where: { id: user.id },
-  });
+  const profile = await fetchProfileByIdCached(user.id);
   if (!profile || profile.role !== "BIDAN") {
     redirect("/pasien");
   }
@@ -77,9 +162,7 @@ export async function requireBidan() {
  */
 export async function requirePasien() {
   const user = await requireUser();
-  const profile = await prisma.profile.findUnique({
-    where: { id: user.id },
-  });
+  const profile = await fetchProfileByIdCached(user.id);
   if (!profile) redirect("/masuk");
   if (profile.role === "BIDAN") redirect("/bidan");
   return { user, profile };
@@ -90,9 +173,38 @@ export async function requirePasien() {
  */
 export const requirePasienOwn = requirePasien;
 
-// ---------- requirePasienTertaut ----------
+// ---------- Daftar Pasien Akun & requirePasienTertaut ----------
 
-import { cookies } from "next/headers";
+const fetchDaftarPasienAkunCached = cache(
+  async (userId: string): Promise<Patient[]> => {
+    pastikanScopeGiliran();
+    const existing = turnDaftarPasienPromises.get(userId);
+    if (existing) {
+      jadwalkanBersihCacheGiliran();
+      return existing;
+    }
+
+    const promise = prisma.patient
+      .findMany({
+        where: { userId, aktif: true },
+        orderBy: { createdAt: "asc" },
+      })
+      .finally(() => {
+        jadwalkanBersihCacheGiliran();
+      });
+
+    turnDaftarPasienPromises.set(userId, promise);
+    return promise;
+  },
+);
+
+/**
+ * Ambil semua pasien aktif yang tertaut pada akun pengguna (anggota keluarga).
+ * Dibungkus React cache() agar dipakai bersama antara PasienLayout dan halaman portal.
+ */
+export async function getDaftarPasienAkun(userId: string): Promise<Patient[]> {
+  return await fetchDaftarPasienAkunCached(userId);
+}
 
 /**
  * Pastikan pengguna adalah PASIEN yang sudah tertaut ke data rekam medis Patient dan aktif.
@@ -103,7 +215,7 @@ import { cookies } from "next/headers";
  * - Bila nonaktif -> redirect ke /pasien?status=nonaktif.
  */
 export async function requirePasienTertaut(): Promise<{
-  user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
+  user: AuthUser;
   profile: Profile;
   patient: Patient;
 }> {
@@ -115,6 +227,22 @@ export async function requirePasienTertaut(): Promise<{
     activeCookieId = cookieStore.get("pasien_aktif_id")?.value;
   } catch {
     // Di luar konteks request HTTP atau lingkungan pengujian
+  }
+
+  // Bila daftar pasien aktif sudah dimuat pada permintaan ini (mis. oleh PasienLayout),
+  // gunakan langsung dari cache tanpa kueri ulang ke database.
+  const cachedListPromise = turnDaftarPasienPromises.get(user.id);
+  if (cachedListPromise) {
+    const activePatients = await cachedListPromise;
+    if (activePatients.length > 0) {
+      if (activeCookieId) {
+        const matched = activePatients.find((p) => p.id === activeCookieId);
+        if (matched) {
+          return { user, profile, patient: matched };
+        }
+      }
+      return { user, profile, patient: activePatients[0] };
+    }
   }
 
   if (activeCookieId) {
@@ -143,14 +271,4 @@ export async function requirePasienTertaut(): Promise<{
   }
 
   return { user, profile, patient };
-}
-
-/**
- * Ambil semua pasien aktif yang tertaut pada akun pengguna (anggota keluarga).
- */
-export async function getDaftarPasienAkun(userId: string): Promise<Patient[]> {
-  return await prisma.patient.findMany({
-    where: { userId, aktif: true },
-    orderBy: { createdAt: "asc" },
-  });
 }

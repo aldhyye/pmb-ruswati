@@ -100,24 +100,34 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
     const periode = selesaikanPeriodeLaporan(filter);
     const today = getTodayJakartaYmd();
 
-    const batches = await prisma.stockBatch.findMany({
-      where: {
-        medicine: { aktif: true },
-      },
-      include: {
-        medicine: true,
-      },
-      orderBy: [
-        { medicine: { nama: "asc" } },
-        { kedaluwarsa: "asc" },
-      ],
-      skip: options?.skip,
-      take: options?.limit,
-    });
-
-    const totalRows = await prisma.stockBatch.count({
-      where: { medicine: { aktif: true } },
-    });
+    const [batches, totalRows] = await Promise.all([
+      prisma.stockBatch.findMany({
+        where: {
+          medicine: { aktif: true },
+        },
+        select: {
+          id: true,
+          jumlahSisa: true,
+          kedaluwarsa: true,
+          medicine: {
+            select: {
+              nama: true,
+              satuan: true,
+              batasMinimum: true,
+            },
+          },
+        },
+        orderBy: [
+          { medicine: { nama: "asc" } },
+          { kedaluwarsa: "asc" },
+        ],
+        skip: options?.skip,
+        take: options?.limit,
+      }),
+      prisma.stockBatch.count({
+        where: { medicine: { aktif: true } },
+      }),
+    ]);
 
     let menipisCount = 0;
     let edCount = 0;

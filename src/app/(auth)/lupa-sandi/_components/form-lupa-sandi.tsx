@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useActionState, useState, useEffect } from "react";
+import React, { useActionState, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +17,24 @@ import {
 
 interface FormLupaSandiProps {
   initialPesan?: string;
+}
+
+function SesiHabisBanner({ initialPesan }: { initialPesan?: string }) {
+  const searchParams = useSearchParams();
+  const pesan = initialPesan ?? searchParams.get("pesan") ?? undefined;
+  if (pesan !== "sesi_habis") return null;
+
+  return (
+    <div
+      role="alert"
+      className="p-3.5 bg-warning-bg border border-warning/30 rounded-lg text-xs text-ink flex items-start gap-2"
+    >
+      <AlertCircle size={16} className="text-warning shrink-0 mt-0.5" aria-hidden />
+      <span>
+        Tautan pemulihan kata sandi tidak valid atau telah kedaluwarsa. Silakan masukkan email Anda untuk meminta tautan baru.
+      </span>
+    </div>
+  );
 }
 
 export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
@@ -50,24 +69,15 @@ export function FormLupaSandi({ initialPesan }: FormLupaSandiProps) {
     return () => clearInterval(timer);
   }, [countdown]);
 
-  const isExpiredSession = initialPesan === "sesi_habis";
   const wajibCaptcha = Boolean(getTurnstileSiteKey());
   const tombolNonaktif =
     isPending || countdown > 0 || (wajibCaptcha && !captchaToken);
 
   return (
     <div className="space-y-4">
-      {isExpiredSession && (
-        <div
-          role="alert"
-          className="p-3.5 bg-warning-bg border border-warning/30 rounded-lg text-xs text-ink flex items-start gap-2"
-        >
-          <AlertCircle size={16} className="text-warning shrink-0 mt-0.5" aria-hidden />
-          <span>
-            Tautan pemulihan kata sandi tidak valid atau telah kedaluwarsa. Silakan masukkan email Anda untuk meminta tautan baru.
-          </span>
-        </div>
-      )}
+      <Suspense fallback={null}>
+        <SesiHabisBanner initialPesan={initialPesan} />
+      </Suspense>
 
       {state.success && (
         <div

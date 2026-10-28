@@ -41,10 +41,13 @@ export async function GET(request: Request) {
     );
   }
 
-  // 4. Ambil data dengan batas maksimal 5.000 baris
-  const dataResult = await def.ambilData(filter, {
-    limit: MAKS_BARIS_EKSPOR + 1,
-  });
+  // 4. Ambil data laporan dan profil klinik secara paralel
+  const [dataResult, clinicSetting] = await Promise.all([
+    def.ambilData(filter, {
+      limit: MAKS_BARIS_EKSPOR + 1,
+    }),
+    getClinicSetting(),
+  ]);
 
   if (dataResult.totalRows > MAKS_BARIS_EKSPOR) {
     return NextResponse.json(
@@ -54,9 +57,6 @@ export async function GET(request: Request) {
       { status: 400 },
     );
   }
-
-  // 5. Ambil data profil klinik dari ClinicSetting
-  const clinicSetting = await getClinicSetting();
 
   const filename = `laporan-${jenis}-${dataResult.periode.slug}.${format}`;
 

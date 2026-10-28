@@ -12,22 +12,20 @@ export async function getHariTerdekatAdaJanji(
 ): Promise<{ tanggal: string; label: string } | null> {
   const dSelected = parsePureUtcDate(selectedTanggal);
 
-  // 1. Cari tanggal ke depan (paling dekat)
-  let nearest = await prisma.appointment.findFirst({
-    where: {
-      tanggal: { gt: dSelected },
-    },
-    orderBy: {
-      tanggal: "asc",
-    },
-    select: {
-      tanggal: true,
-    },
-  });
-
-  // 2. Jika tidak ada ke depan, cari tanggal ke belakang (paling dekat)
-  if (!nearest) {
-    nearest = await prisma.appointment.findFirst({
+  // Cari tanggal terdekat ke depan dan ke belakang secara paralel
+  const [nearestNext, nearestPrev] = await Promise.all([
+    prisma.appointment.findFirst({
+      where: {
+        tanggal: { gt: dSelected },
+      },
+      orderBy: {
+        tanggal: "asc",
+      },
+      select: {
+        tanggal: true,
+      },
+    }),
+    prisma.appointment.findFirst({
       where: {
         tanggal: { lt: dSelected },
       },
@@ -37,8 +35,10 @@ export async function getHariTerdekatAdaJanji(
       select: {
         tanggal: true,
       },
-    });
-  }
+    }),
+  ]);
+
+  const nearest = nearestNext ?? nearestPrev;
 
   if (!nearest) return null;
 

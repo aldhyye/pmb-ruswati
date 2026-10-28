@@ -13,6 +13,7 @@ import { PatientRecordsTab } from "./_components/patient-records-tab";
 import { PatientIdentityTab } from "./_components/patient-identity-tab";
 import { PatientGrowthTab } from "./_components/patient-growth-tab";
 import {
+  getDetailPasienById,
   getPatientRecordsHistory,
   getPatientGrowthHistory,
   getPatientPregnancyHistory,
@@ -34,11 +35,9 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps) {
+  await requireBidan();
   const { id } = await params;
-  const patient = await prisma.patient.findUnique({
-    where: { id },
-    select: { nama: true },
-  });
+  const patient = await getDetailPasienById(id);
   return {
     title: patient ? `${patient.nama} | Detail Pasien` : "Detail Pasien",
   };
@@ -57,31 +56,10 @@ export default async function DetailPasienPage({
 
   const periode = parsePeriode(resolvedSearchParams);
 
-  // 2. Ambil data pasien dan riwayat secara paralel
-  const [patient, lastAncRecord, totalPregnancyHistory, recordsResult, growthResult, pregnancyResult] =
+  // 2. Ambil data pasien dan riwayat secara paralel (getDetailPasienById di-cache bersama generateMetadata)
+  const [patient, lastAncRecord, recordsResult, growthResult, pregnancyResult] =
     await Promise.all([
-      prisma.patient.findUnique({
-        where: { id },
-        include: {
-          profile: {
-            select: {
-              id: true,
-              email: true,
-              patients: {
-                select: {
-                  id: true,
-                  nama: true,
-                  rmSeq: true,
-                  tanggalLahir: true,
-                  telepon: true,
-                  aktif: true,
-                },
-                orderBy: { createdAt: "asc" },
-              },
-            },
-          },
-        },
-      }),
+      getDetailPasienById(id),
       prisma.medicalRecord.findFirst({
         where: { patientId: id, jenis: "ANC", anc: { isNot: null } },
         orderBy: { tanggal: "desc" },
@@ -90,9 +68,6 @@ export default async function DetailPasienPage({
             select: { hpht: true, hpl: true },
           },
         },
-      }),
-      prisma.pregnancyHistory.count({
-        where: { patientId: id },
       }),
       getPatientRecordsHistory({
         patientId: id,
@@ -131,10 +106,10 @@ export default async function DetailPasienPage({
 
   // Hitung GPA (Gravida, Para, Abortus)
   const sedangHamil = isSedangHamil(lastAncRecord?.anc?.hpl);
-  const hasHistory = totalPregnancyHistory > 0;
+  const hasHistory = pregnancyResult.total > 0;
   const gpaResult =
     hasHistory || sedangHamil
-      ? hitungGpa(pregnancyResult.histories, sedangHamil)
+      ? hitungGpa(pregnancyResult.allHistories, sedangHamil)
       : null;
 
   // Syarat tab Kehamilan & Tumbuh Kembang

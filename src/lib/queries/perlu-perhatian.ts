@@ -13,6 +13,7 @@ import {
   getTodayJakartaYmd,
 } from "@/lib/pregnancy";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
+import { getObatAktifDenganBatch } from "@/lib/queries/obat-aktif";
 
 export type JenisPerluPerhatian =
   | "KEDALUWARSA"
@@ -73,18 +74,7 @@ async function ambilDataJanjiMenunggu(): Promise<
  */
 export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> {
   const [medicines, janjiResult, akunBelumTertautCount] = await Promise.all([
-    prisma.medicine.findMany({
-      where: { aktif: true },
-      select: {
-        id: true,
-        nama: true,
-        satuan: true,
-        batasMinimum: true,
-        batches: {
-          select: { kedaluwarsa: true, jumlahSisa: true },
-        },
-      },
-    }),
+    getObatAktifDenganBatch(),
     ambilDataJanjiMenunggu(),
     prisma.profile?.count
       ? prisma.profile.count({

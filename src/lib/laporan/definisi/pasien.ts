@@ -128,14 +128,26 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
       where.aktif = false;
     }
 
-    const patients = await prisma.patient.findMany({
-      where,
-      orderBy: { rmSeq: "asc" },
-      skip: options?.skip,
-      take: options?.limit,
-    });
-
-    const totalRows = await prisma.patient.count({ where });
+    const [patients, totalRows] = await Promise.all([
+      prisma.patient.findMany({
+        where,
+        orderBy: { rmSeq: "asc" },
+        skip: options?.skip,
+        take: options?.limit,
+        select: {
+          id: true,
+          rmSeq: true,
+          nama: true,
+          jenisKelamin: true,
+          tanggalLahir: true,
+          alamat: true,
+          telepon: true,
+          aktif: true,
+          createdAt: true,
+        },
+      }),
+      prisma.patient.count({ where }),
+    ]);
 
     let aktifCount = 0;
     let nonaktifCount = 0;
