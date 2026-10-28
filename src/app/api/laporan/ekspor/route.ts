@@ -6,7 +6,7 @@ import { dapatkanLaporanDefinisi } from "@/lib/laporan/registry";
 import { generateLaporanPdf } from "@/lib/laporan/pdf";
 import { generateLaporanExcel } from "@/lib/laporan/excel";
 
-export const MAKS_BARIS_EKSPOR = 5000;
+const MAKS_BARIS_EKSPOR = 5000;
 
 export async function GET(request: Request) {
   // 1. Otorisasi ketat: hanya peran BIDAN
