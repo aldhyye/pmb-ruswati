@@ -75,17 +75,11 @@ body {
 }
 
 
-/* ========== Ukuran teks (Normal / Besar) ========== */
-/* Seluruh teks, jarak, dan target sentuh memakai rem, jadi ikut membesar secara proporsional.
-   Breakpoint media query tidak berubah (selalu dihitung dari ukuran bawaan peramban). */
+/* ========== Dasar teks ========== */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   overflow-wrap: break-word;
-}
-
-html[data-ukuran-teks="besar"] {
-  font-size: 120%;
 }
 
 /* ========== Utilitas ========== */

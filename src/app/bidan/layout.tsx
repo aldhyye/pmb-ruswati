@@ -1,11 +1,10 @@
 import { ReactNode } from "react";
 import { requireBidan } from "@/lib/auth";
 import { BidanNav } from "@/components/navigation/BidanNav";
-import { BidanContentWrapper } from "@/components/navigation/BidanContentWrapper";
+import { BidanHeaderMobile } from "@/components/navigation/BidanHeaderMobile";
+import { BidanAkunInfo } from "./_components/bidan-akun-info";
 import { LogoutButton } from "@/components/navigation/LogoutButton";
 import { keluarAction } from "./actions";
-import { UserCheck } from "lucide-react";
-import { UkuranTeksPilihan } from "@/components/ui/UkuranTeksPilihan";
 
 export const dynamic = "force-dynamic";
 
@@ -33,15 +32,17 @@ export default async function BidanLayout({
         Lewati ke konten utama
       </a>
 
-      {/* Header Mobile (di atas) */}
-      <header className="lg:hidden sticky top-0 z-30 flex h-(--tinggi-header-mobile) items-center justify-between px-4 bg-card border-b border-line">
-        <p className="text-base font-semibold text-ink truncate">
-          PMB Ruswati
-        </p>
-        <form action={keluarAction}>
-          <LogoutButton variant="mobile" />
-        </form>
-      </header>
+      {/* Header Mobile: tombol menu di kiri, panel menu dari kiri (hanya < lg) */}
+      <BidanHeaderMobile
+        akun={
+          <>
+            <BidanAkunInfo email={user.email} />
+            <form action={keluarAction}>
+              <LogoutButton id="bidan-menu-keluar" variant="sidebar" />
+            </form>
+          </>
+        }
+      />
 
       {/* Navigasi Samping Desktop (>=1024px: lebar 240px) */}
       <aside
@@ -57,26 +58,12 @@ export default async function BidanLayout({
 
         {/* Menu Navigasi Desktop */}
         <div className="flex-1 overflow-y-auto">
-          <BidanNav mode="desktop" />
+          <BidanNav />
         </div>
 
         {/* Profil Bidan & Tombol Keluar */}
         <div className="p-3 border-t border-line space-y-3">
-          <div className="flex items-center gap-2.5 px-2 py-1">
-            <div className="shrink-0 w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center">
-              <UserCheck size={16} className="text-teal-700" aria-hidden />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-teal-700 uppercase tracking-wide">
-                Bidan
-              </p>
-              <p className="text-xs font-medium text-ink truncate" title={user.email}>
-                {user.email}
-              </p>
-            </div>
-          </div>
-
-          <UkuranTeksPilihan ringkas />
+          <BidanAkunInfo email={user.email} />
 
           <form action={keluarAction}>
             <LogoutButton id="bidan-sidebar-keluar" variant="sidebar" />
@@ -84,11 +71,14 @@ export default async function BidanLayout({
         </div>
       </aside>
 
-      {/* Area Konten Utama */}
-      <BidanContentWrapper>{children}</BidanContentWrapper>
-
-      {/* Navigasi Bar Bawah Mobile */}
-      <BidanNav mode="mobile" />
+      {/* Area Konten Utama (tanpa ruang cadangan di bawah: tidak ada bar bawah) */}
+      <main
+        id="konten-utama"
+        tabIndex={-1}
+        className="flex-1 min-w-0 pb-6 lg:pb-8 focus:outline-none"
+      >
+        {children}
+      </main>
     </div>
   );
 }

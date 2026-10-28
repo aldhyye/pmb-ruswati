@@ -5,21 +5,11 @@ import { usePathname } from "next/navigation";
 
 import { itemNavAktif } from "./bidan-nav-utils";
 import { NAV_SEMUA } from "./bidan-nav-items";
-import { BidanNavMobile } from "./BidanNavMobile";
 
-interface BidanNavProps {
-  /** Mode tampilan navigasi: 'desktop' untuk sidebar atau 'mobile' untuk bar bawah */
-  mode: "desktop" | "mobile";
-}
-
-export function BidanNav({ mode }: BidanNavProps) {
+/** Navigasi samping desktop (>= lg). Di HP dipakai BidanHeaderMobile. */
+export function BidanNav() {
   const pathname = usePathname();
 
-  if (mode === "mobile") {
-    return <BidanNavMobile />;
-  }
-
-  // Desktop sidebar navigation
   return (
     <nav aria-label="Navigasi utama" className="flex flex-col gap-1 px-3 py-4">
       {NAV_SEMUA.map((item) => {

@@ -16,20 +16,13 @@ export interface NavItem {
   exact?: boolean;
 }
 
-/** Empat tujuan paling sering dipakai: tampil langsung di bar bawah HP. */
-export const NAV_UTAMA: NavItem[] = [
+/** Satu-satunya sumber daftar tujuan navigasi bidan (sidebar desktop dan panel menu HP). */
+export const NAV_SEMUA: NavItem[] = [
   { label: "Beranda", href: "/bidan", icon: Home, exact: true },
   { label: "Jadwal", href: "/bidan/jadwal", icon: CalendarDays },
   { label: "Pasien", href: "/bidan/pasien", icon: Users },
   { label: "Kunjungan", href: "/bidan/kunjungan", icon: Calendar },
-];
-
-/** Tujuan lain: di bar bawah HP berada di menu "Lainnya" (7 item tidak muat di 360px). */
-export const NAV_LAINNYA: NavItem[] = [
   { label: "Obat", href: "/bidan/obat", icon: Pill },
   { label: "Laporan", href: "/bidan/laporan", icon: FileText },
   { label: "Pengaturan", href: "/bidan/pengaturan", icon: Settings },
 ];
-
-/** Sidebar desktop memuat semuanya. */
-export const NAV_SEMUA: NavItem[] = [...NAV_UTAMA, ...NAV_LAINNYA];
