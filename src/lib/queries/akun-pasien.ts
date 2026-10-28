@@ -24,18 +24,6 @@ export interface PasienTautkanItem {
 }
 
 /**
- * Menghitung jumlah akun profil berstatus PASIEN yang belum tertaut ke data pasien mana pun.
- */
-export async function hitungAkunBelumTertaut(): Promise<number> {
-  return prisma.profile.count({
-    where: {
-      role: "PASIEN",
-      patients: { none: {} },
-    },
-  });
-}
-
-/**
  * Mengambil daftar akun profil PASIEN yang belum tertaut, diurutkan terbaru dulu.
  * Paginasi 10 baris per halaman.
  */

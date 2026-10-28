@@ -8,10 +8,9 @@ import {
   kedaluwarsaTerdekat,
   statusStok,
   statusKedaluwarsa,
-  type StatusStok,
-  type StatusKedaluwarsa,
 } from "@/lib/stok";
 import { buatRingkasanKunjungan } from "@/lib/kunjungan-summary";
+import { formatJamWib } from "@/lib/format";
 
 export interface BerandaStats {
   kunjunganHariIniTotal: number;
@@ -26,19 +25,6 @@ export interface BerandaStats {
   stokPerluPerhatianTotal: number;
 }
 
-export interface UrgentMedicineItem {
-  id: string;
-  nama: string;
-  satuan: string;
-  stokTersedia: number;
-  stokKedaluwarsa: number;
-  batasMinimum: number;
-  statusStok: StatusStok;
-  statusKedaluwarsa: StatusKedaluwarsa;
-  urgencyRank: number; // 1: Kedaluwarsa, 2: Habis, 3: Hampir, 4: Menipis
-  urgencyLabel: string;
-}
-
 export interface KunjunganHariIniItem {
   id: string;
   patientId: string;
@@ -47,14 +33,6 @@ export interface KunjunganHariIniItem {
   jenis: "ANC" | "IMUNISASI" | "KB" | "UMUM";
   ringkasan: string;
   jamWib: string;
-}
-
-export interface ChartDayItem {
-  ymd: string;
-  labelHari: string;
-  tanggalHari: string;
-  count: number;
-  isHariIni: boolean;
 }
 
 /**
@@ -165,90 +143,13 @@ export async function getBerandaKunjunganHariIni(): Promise<KunjunganHariIniItem
     },
   });
 
-  return records.map((r) => {
-    const jamStr = new Intl.DateTimeFormat("id-ID", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Jakarta",
-    })
-      .format(r.createdAt)
-      .replace(".", ":");
-
-    return {
-      id: r.id,
-      patientId: r.patient.id,
-      patientNama: r.patient.nama,
-      patientRmSeq: r.patient.rmSeq,
-      jenis: r.jenis,
-      ringkasan: buatRingkasanKunjungan(r),
-      jamWib: `${jamStr} WIB`,
-    };
-  });
-}
-
-/**
- * Mengambil maksimal 5 obat paling mendesak untuk panel kanan beranda.
- * Urutan: kedaluwarsa, habis, hampir kedaluwarsa, menipis.
- */
-export async function getBerandaObatMendesak(): Promise<UrgentMedicineItem[]> {
-  const medicines = await prisma.medicine.findMany({
-    where: { aktif: true },
-    select: {
-      id: true,
-      nama: true,
-      satuan: true,
-      batasMinimum: true,
-      batches: {
-        select: { kedaluwarsa: true, jumlahSisa: true },
-      },
-    },
-  });
-
-  const urgentList: UrgentMedicineItem[] = [];
-
-  for (const med of medicines) {
-    const stokTersedia = hitungStokTersedia(med.batches);
-    const stokKedaluwarsa = hitungStokKedaluwarsa(med.batches);
-    const terdekat = kedaluwarsaTerdekat(med.batches);
-    const sStok = statusStok(stokTersedia, med.batasMinimum);
-    const sExp = statusKedaluwarsa(terdekat);
-
-    let rank = 99;
-    let label = "";
-
-    if (stokKedaluwarsa > 0) {
-      rank = 1;
-      label = "Kedaluwarsa";
-    } else if (stokTersedia === 0) {
-      rank = 2;
-      label = "Stok Habis";
-    } else if (sExp === "hampir") {
-      rank = 3;
-      label = "Hampir Exp";
-    } else if (sStok === "menipis") {
-      rank = 4;
-      label = "Stok Menipis";
-    }
-
-    if (rank <= 4) {
-      urgentList.push({
-        id: med.id,
-        nama: med.nama,
-        satuan: med.satuan,
-        stokTersedia,
-        stokKedaluwarsa,
-        batasMinimum: med.batasMinimum,
-        statusStok: sStok,
-        statusKedaluwarsa: sExp,
-        urgencyRank: rank,
-        urgencyLabel: label,
-      });
-    }
-  }
-
-  // Urutkan berdasarkan tingkat urgensi naik (1 -> 2 -> 3 -> 4)
-  urgentList.sort((a, b) => a.urgencyRank - b.urgencyRank);
-
-  return urgentList.slice(0, UKURAN_HALAMAN_KARTU);
+  return records.map((r) => ({
+    id: r.id,
+    patientId: r.patient.id,
+    patientNama: r.patient.nama,
+    patientRmSeq: r.patient.rmSeq,
+    jenis: r.jenis,
+    ringkasan: buatRingkasanKunjungan(r),
+    jamWib: formatJamWib(r.createdAt),
+  }));
 }

@@ -176,6 +176,5 @@ export async function getJadwalJanji(options?: {
 
 export {
   getKontrolTerjadwal,
-  type KontrolTerjadwalItem,
   type KontrolTerjadwalResult,
 } from "./jadwal-kontrol";

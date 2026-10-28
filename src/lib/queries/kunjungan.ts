@@ -14,9 +14,6 @@ import { getKunjunganIdsWithAgeFilter } from "./kunjungan-raw";
 import type { JenisKunjungan } from "@/generated/prisma/client";
 import { buatRingkasanKunjungan } from "@/lib/kunjungan-summary";
 
-export { buatRingkasanKunjungan };
-export { getKunjunganHariIni } from "./kunjungan-hari-ini";
-
 export interface RegisterKunjunganItem {
   id: string;
   patientId: string;

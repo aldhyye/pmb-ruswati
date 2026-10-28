@@ -2,13 +2,6 @@ import { z } from "zod";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 import { optionalNumber } from "./helpers";
 
-export const hasilKehamilanEnum = z.enum(
-  ["LAHIR_HIDUP", "LAHIR_MATI", "KEGUGURAN"],
-  {
-    message: "Pilih hasil kehamilan.",
-  },
-);
-
 export const caraPersalinanEnum = z.enum(
   ["NORMAL", "SECTIO_CAESAREA", "VAKUM", "FORCEPS", "LAINNYA"],
   {

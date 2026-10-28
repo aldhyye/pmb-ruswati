@@ -3,24 +3,9 @@
  * Mengikuti pedoman bahasa Indonesia dan angka tabular.
  */
 
-import { formatNomorRm, parseSearchRm } from "./nomor-rm";
+import { formatNomorRm } from "./nomor-rm";
 
-export { formatNomorRm, parseSearchRm };
-
-/**
- * Format nomor urut rekam medis menjadi format resmi: "00-00-01"
- */
-export function formatRm(rmSeq: number): string {
-  return formatNomorRm(rmSeq);
-}
-
-/**
- * Parsing input pencarian apakah menyerupai nomor RM.
- * Menangani input seperti "1234", "001234", "00-12-34", atau "RM-00-12-34".
- */
-export function parseRmQuery(query: string): number | null {
-  return parseSearchRm(query);
-}
+export { formatNomorRm };
 
 /**
  * Hitung dan format umur dari tanggal lahir.

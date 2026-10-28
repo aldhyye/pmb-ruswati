@@ -204,47 +204,5 @@ export async function getMedicineDetail(id: string) {
   });
 }
 
-export async function getMedicineStockSummary() {
-  const medicines = await prisma.medicine.findMany({
-    where: { aktif: true },
-    include: {
-      batches: {
-        where: { jumlahSisa: { gt: 0 } },
-        select: { id: true, kedaluwarsa: true, jumlahSisa: true },
-      },
-    },
-  });
-
-  let totalMenipis = 0;
-  let totalHampir = 0;
-  let totalKedaluwarsa = 0;
-
-  for (const med of medicines) {
-    const tersedia = hitungStokTersedia(med.batches);
-    const kedaluwarsa = hitungStokKedaluwarsa(med.batches);
-    const terdekat = kedaluwarsaTerdekat(med.batches);
-
-    if (tersedia <= med.batasMinimum) {
-      totalMenipis += 1;
-    }
-    if (statusKedaluwarsa(terdekat) === "hampir") {
-      totalHampir += 1;
-    }
-    if (kedaluwarsa > 0) {
-      totalKedaluwarsa += 1;
-    }
-  }
-
-  return {
-    totalObat: medicines.length,
-    totalMenipis,
-    totalHampir,
-    totalKedaluwarsa,
-    totalPeringatan: totalMenipis + totalHampir + totalKedaluwarsa,
-  };
-}
-export {
-  getActiveMedicinesForPrescription,
-  type ActiveMedicineOption,
-} from "./obat-aktif";
+export { getActiveMedicinesForPrescription } from "./obat-aktif";
 

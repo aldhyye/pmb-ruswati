@@ -5,14 +5,12 @@ import type { TimelineRecordItem } from "@/components/patient/timeline/types";
 import { serializePatientRecords } from "@/app/bidan/pasien/[id]/_components/record-serializer";
 
 import {
-  formatBulanTahunIndo,
   groupRecordsByMonth,
   type RecordsMonthGroup,
 } from "@/lib/riwayat-kelompok";
 
 export type FilterJenisKunjungan = "SEMUA" | "ANC" | "IMUNISASI" | "KB" | "UMUM";
 export type { RecordsMonthGroup };
-export { formatBulanTahunIndo, groupRecordsByMonth };
 
 export interface GetPatientRecordsInput {
   patientId: string;

@@ -2,12 +2,10 @@ import { z } from "zod";
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 import { optionalNumber } from "./helpers";
 import {
-  prescribedMedicineItemSchema,
   prescribedMedicinesListSchema,
   type PrescribedMedicineItem,
 } from "./obat-diberikan";
 
-export const medicineInputSchema = prescribedMedicineItemSchema;
 export type MedicineInput = PrescribedMedicineItem;
 
 export const generalVisitSchema = z
