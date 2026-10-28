@@ -16,8 +16,9 @@ Sistem Informasi Manajemen Pelayanan Kesehatan untuk **Praktik Mandiri Bidan (PM
 
 Salin `.env.example` menjadi `.env` dan isi nilainya sesuai proyek Supabase Anda. Daftar nama variabel lingkungan yang dibutuhkan:
 
-- `DATABASE_URL`
-- `DIRECT_URL`
+- `DATABASE_URL` (di produksi gunakan URL Supabase **Transaction pooler** pada port `6543`)
+- `DIRECT_URL` (koneksi langsung PostgreSQL pada port `5432`, khusus untuk migrasi skema)
+- `DATABASE_POOL_MAX` (opsional; batas maksimum koneksi per *instance* serverless, *default* `3`, di produksi cukup `1` sampai `3`)
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (opsional di lokal; kunci publik Cloudflare Turnstile untuk perlindungan CAPTCHA tak terlihat pada halaman masuk, daftar, dan lupa sandi)

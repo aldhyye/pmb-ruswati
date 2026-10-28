@@ -6,16 +6,46 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
+export const DEFAULT_DATABASE_POOL_MAX = 3;
+export const DEFAULT_IDLE_TIMEOUT_MS = 10_000;
+
+/**
+ * Membaca batas maksimal koneksi pool dari DATABASE_POOL_MAX.
+ * Aman terhadap nilai kosong, bukan angka bulat, nol, atau negatif (jatuh ke default 3).
+ */
+export function bacaDatabasePoolMax(
+  raw: string | undefined = process.env.DATABASE_POOL_MAX,
+): number {
+  if (!raw) return DEFAULT_DATABASE_POOL_MAX;
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return DEFAULT_DATABASE_POOL_MAX;
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    return DEFAULT_DATABASE_POOL_MAX;
+  }
+  return parsed;
+}
+
+/**
+ * Menyusun konfigurasi pool @prisma/adapter-pg untuk lingkungan serverless.
+ */
+export function buatKonfigurasiPool(
+  connectionString: string,
+  rawPoolMax: string | undefined = process.env.DATABASE_POOL_MAX,
+) {
+  return {
+    connectionString,
+    max: bacaDatabasePoolMax(rawPoolMax),
+    idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
+  };
+}
+
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL tidak terdefinisi di environment variables.");
   }
-  // Batas koneksi kecil (max: 5) pada adapter pg untuk menjaga kuota koneksi Supabase
-  const adapter = new PrismaPg({
-    connectionString,
-    max: 5,
-  });
+  const adapter = new PrismaPg(buatKonfigurasiPool(connectionString));
   return new PrismaClient({ adapter });
 }
 
@@ -41,10 +71,8 @@ function getPrismaClient(): PrismaClient {
 
   if (isStale) {
     const fresh = createPrismaClient();
-    if (process.env.NODE_ENV !== "production") {
-      globalForPrisma.prisma = fresh;
-      globalForPrisma.prismaSchemaVersion = SCHEMA_VERSION;
-    }
+    globalForPrisma.prisma = fresh;
+    globalForPrisma.prismaSchemaVersion = SCHEMA_VERSION;
     return fresh;
   }
 
