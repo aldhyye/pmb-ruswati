@@ -1,10 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { formatTanggal, formatUmur } from "@/lib/format";
+import { formatTanggal, formatUmur, samarkanEmail } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { PatientStatusButton } from "@/components/patient/PatientStatusButton";
 import { Edit3, UserCheck, UserX } from "lucide-react";
 import { KartuKeluarga, type AnggotaKeluargaItem } from "./kartu-keluarga";
+import { KartuAkunPortal } from "./kartu-akun-portal";
 
 interface PatientIdentityTabProps {
   patient: {
@@ -105,7 +106,7 @@ export function PatientIdentityTab({ patient }: PatientIdentityTabProps) {
                 </Badge>
                 {patient.profile?.email && (
                   <p className="text-xs text-ink-2">
-                    Email: {patient.profile.email}
+                    Email: {samarkanEmail(patient.profile.email)}
                   </p>
                 )}
               </div>
@@ -152,11 +153,18 @@ export function PatientIdentityTab({ patient }: PatientIdentityTabProps) {
       </div>
     </div>
 
+      <KartuAkunPortal
+        patientId={patient.id}
+        patientNama={patient.nama}
+        userId={patient.userId}
+        profile={patient.profile}
+      />
+
       {hasFamilyAccount && patient.profile && (
         <KartuKeluarga
           currentPatientId={patient.id}
           owner={patient.profile.patients[0]}
-          email={patient.profile.email}
+          email={samarkanEmail(patient.profile.email)}
           familyMembers={patient.profile.patients}
         />
       )}

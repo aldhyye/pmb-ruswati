@@ -1,6 +1,9 @@
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { petaGalatPrisma } from "@/lib/galat-prisma";
 import { parseSearchRm } from "@/lib/nomor-rm";
+
+export const KATA_KONFIRMASI_HAPUS_AKUN = "HAPUS";
 
 export interface AkunBelumTertautItem {
   id: string;
@@ -202,4 +205,74 @@ export async function getPasienTertautAkun(
     },
     orderBy: { nama: "asc" },
   });
+}
+
+/**
+ * Menghapus akun login portal pasien (Profile + auth.users) dalam satu transaksi Prisma
+ * dan memutus tautan seluruh pasien pada akun tersebut (Patient.userId = null).
+ * Data pasien dan seluruh rekam medis TIDAK PERNAH dihapus.
+ * userId target selalu diturunkan dari patientId di server.
+ */
+export async function hapusAkunLoginPasien(
+  patientId: string,
+  adminUserId: string,
+): Promise<{ success: boolean; jumlahPasienDilepas: number }> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const patient = await tx.patient.findUnique({
+        where: { id: patientId },
+        select: { id: true, userId: true },
+      });
+      if (!patient) {
+        throw new Error("Data pasien tidak ditemukan.");
+      }
+      if (!patient.userId) {
+        throw new Error("Pasien ini tidak memiliki akun login yang tertaut.");
+      }
+
+      const targetUserId = patient.userId;
+      if (targetUserId === adminUserId) {
+        throw new Error("Bidan tidak dapat menghapus akunnya sendiri.");
+      }
+
+      const profile = await tx.profile.findUnique({
+        where: { id: targetUserId },
+        select: { id: true, role: true },
+      });
+      if (!profile) {
+        throw new Error("Akun login tidak ditemukan.");
+      }
+      if (profile.role !== "PASIEN") {
+        throw new Error("Hanya akun dengan peran Pasien yang dapat dihapus.");
+      }
+
+      // 1. Putuskan tautan semua pasien yang tertaut ke akun ini
+      const { count: jumlahPasienDilepas } = await tx.patient.updateMany({
+        where: { userId: targetUserId },
+        data: { userId: null },
+      });
+
+      // 2. Hapus Profile dari tabel public.profiles
+      await tx.profile.delete({
+        where: { id: targetUserId },
+      });
+
+      // 3. Hapus baris dari auth.users dengan raw SQL terparameter
+      const deletedAuthRows = await tx.$executeRaw(
+        Prisma.sql`DELETE FROM auth.users WHERE id = ${targetUserId}::uuid AND id <> ${adminUserId}::uuid`,
+      );
+      if (deletedAuthRows === 0) {
+        throw new Error("Gagal menghapus akun autentikasi pengguna.");
+      }
+
+      return {
+        success: true,
+        jumlahPasienDilepas,
+      };
+    });
+  } catch (error) {
+    throw new Error(
+      petaGalatPrisma(error, "Gagal menghapus akun login pasien."),
+    );
+  }
 }

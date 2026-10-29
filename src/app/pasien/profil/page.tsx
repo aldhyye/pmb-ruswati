@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut, Users, ArrowRight } from "lucide-react";
 import { requirePasienTertaut } from "@/lib/auth";
 import { ProfilKontakForm } from "./_components/profil-kontak-form";
+import { FormGantiEmail } from "./_components/form-ganti-email";
 import { FormUbahPassword } from "./_components/form-ubah-password";
 import { keluarPasienAction } from "./actions";
 
@@ -48,6 +49,9 @@ export default async function ProfilPage() {
 
       {/* Formulir Ubah Kontak */}
       <ProfilKontakForm patient={patient} email={user.email ?? ""} />
+
+      {/* Formulir Ganti Email Akun */}
+      <FormGantiEmail emailSaatIni={user.email ?? ""} />
 
       {/* Formulir Ubah Kata Sandi */}
       <FormUbahPassword />

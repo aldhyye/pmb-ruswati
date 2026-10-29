@@ -8,7 +8,7 @@ describe("Uji Penjaga Skema Zod ANC dan Pemeriksaan Umum", () => {
   const today = getTodayJakartaYmd();
 
   const ancMinimalValid = {
-    tanggalKunjungan: today,
+    tanggalKunjungan: "2026-06-01",
     hpht: "2026-01-01",
     sistolik: "120",
     diastolik: "80",

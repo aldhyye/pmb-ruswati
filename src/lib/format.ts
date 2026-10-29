@@ -125,3 +125,18 @@ export function formatJamWib(date: Date | string): string {
   }).format(d).replace(".", ":");
   return `${formatted} WIB`;
 }
+
+/**
+ * Menyamarkan alamat email untuk tampilan administratif (mis. "andi@gmail.com" -> "a***@gmail.com").
+ */
+export function samarkanEmail(email: string | null | undefined): string {
+  if (!email) return "—";
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 0 || atIndex === trimmed.length - 1) {
+    return "***";
+  }
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  return `${local[0]}***@${domain}`;
+}

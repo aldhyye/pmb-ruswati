@@ -5,6 +5,8 @@ import { requireBidan } from "@/lib/auth";
 import {
   tautkanAkunKePasien,
   lepasTautanAkunPasien,
+  hapusAkunLoginPasien,
+  KATA_KONFIRMASI_HAPUS_AKUN,
   cariAkunBelumTertaut,
   cariPasienBelumTertaut,
   getPasienTertautAkun,
@@ -43,8 +45,48 @@ export async function lepasTautanAkunAction(
   patientId: string,
 ): Promise<TautanActionResult> {
   await requireBidan();
+  if (!patientId || typeof patientId !== "string") {
+    return { success: false, error: "ID pasien tidak valid." };
+  }
   try {
-    await lepasTautanAkunPasien(patientId);
+    await lepasTautanAkunPasien(patientId.trim());
+    revalidatePath("/bidan/pasien");
+    revalidatePath(`/bidan/pasien/${patientId.trim()}`);
+    revalidatePath("/bidan/akun-pasien");
+    revalidatePath("/bidan");
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: petaGalatPrisma(err, "Gagal melepaskan tautan akun pasien."),
+    };
+  }
+}
+
+export async function hapusAkunPasienAction(payload: {
+  patientId: string;
+  konfirmasi: string;
+}): Promise<TautanActionResult> {
+  const { user: bidanUser } = await requireBidan();
+
+  const patientId =
+    typeof payload?.patientId === "string" ? payload.patientId.trim() : "";
+  const konfirmasi =
+    typeof payload?.konfirmasi === "string" ? payload.konfirmasi.trim() : "";
+
+  if (!patientId) {
+    return { success: false, error: "ID pasien wajib diisi." };
+  }
+
+  if (konfirmasi !== KATA_KONFIRMASI_HAPUS_AKUN) {
+    return {
+      success: false,
+      error: `Ketik ${KATA_KONFIRMASI_HAPUS_AKUN} dengan benar untuk mengonfirmasi penghapusan akun.`,
+    };
+  }
+
+  try {
+    await hapusAkunLoginPasien(patientId, bidanUser.id);
     revalidatePath("/bidan/pasien");
     revalidatePath(`/bidan/pasien/${patientId}`);
     revalidatePath("/bidan/akun-pasien");
@@ -53,7 +95,7 @@ export async function lepasTautanAkunAction(
   } catch (err) {
     return {
       success: false,
-      error: petaGalatPrisma(err, "Gagal melepaskan tautan akun pasien."),
+      error: petaGalatPrisma(err, "Gagal menghapus akun login pasien."),
     };
   }
 }

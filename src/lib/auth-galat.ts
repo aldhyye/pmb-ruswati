@@ -18,6 +18,9 @@ export const PESAN_GALAT_AUTH = {
 export const PESAN_KONFIRMASI_DAFTAR =
   "Periksa email Anda untuk konfirmasi.";
 
+export const PESAN_KONFIRMASI_GANTI_EMAIL =
+  "Tautan konfirmasi telah dikirim ke alamat email baru Anda. Email akun baru akan aktif setelah Anda menekan tautan konfirmasi tersebut.";
+
 export interface GalatAuthSerupa {
   code?: string;
   message?: string;
@@ -73,6 +76,9 @@ export function adalahGalatEmailSudahTerdaftar(
     code === "email_exists" ||
     msg.includes("already registered") ||
     msg.includes("already been registered") ||
+    msg.includes("already been taken") ||
+    msg.includes("email address not authorized") === false &&
+      msg.includes("already exists") ||
     msg.includes("user already exists")
   );
 }

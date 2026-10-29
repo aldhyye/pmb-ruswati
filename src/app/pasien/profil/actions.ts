@@ -1,12 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requirePasienTertaut } from "@/lib/auth";
+import { requirePasien, requirePasienTertaut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
-import { petaGalatAuthSupabase } from "@/lib/auth-galat";
+import {
+  adalahGalatEmailSudahTerdaftar,
+  PESAN_KONFIRMASI_GANTI_EMAIL,
+  petaGalatAuthSupabase,
+} from "@/lib/auth-galat";
 
 const phoneRegex = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 
@@ -126,6 +131,97 @@ export async function ubahPasswordPasienAction(
     success: true,
     message: "Kata sandi berhasil diperbarui.",
   };
+}
+
+const gantiEmailSchema = z.object({
+  emailBaru: z
+    .string()
+    .trim()
+    .min(1, "Email baru wajib diisi.")
+    .email("Format email tidak valid.")
+    .max(255, "Email terlalu panjang.")
+    .transform((val) => val.toLowerCase()),
+});
+
+/**
+ * Server Action: Mengajukan penggantian email akun portal pasien sendiri.
+ * Menggunakan sesi pasien aktif dan mengembalikan pesan konfirmasi seragam
+ * (anti-enumerasi: tidak membocorkan apakah email baru sudah terdaftar).
+ */
+export async function gantiEmailPasienAction(
+  _prevState: ProfilActionState,
+  formData: FormData,
+): Promise<ProfilActionState> {
+  const { user } = await requirePasien();
+
+  const rawEmail = formData.get("emailBaru");
+  const parsed = gantiEmailSchema.safeParse({
+    emailBaru: typeof rawEmail === "string" ? rawEmail : "",
+  });
+
+  if (!parsed.success) {
+    const flat = parsed.error.flatten();
+    return {
+      errors: flat.formErrors,
+      fieldErrors: flat.fieldErrors,
+    };
+  }
+
+  const emailSaatIni = (user.email ?? "").trim().toLowerCase();
+  if (parsed.data.emailBaru === emailSaatIni) {
+    return {
+      fieldErrors: {
+        emailBaru: ["Email baru harus berbeda dari email saat ini."],
+      },
+    };
+  }
+
+  let origin = "http://localhost:3000";
+  try {
+    const headerList = await headers();
+    const host =
+      headerList.get("x-forwarded-host") ||
+      headerList.get("host") ||
+      "localhost:3000";
+    const proto = headerList.get("x-forwarded-proto") || "http";
+    origin = `${proto}://${host}`;
+  } catch {
+    // Fallback untuk lingkungan pengujian tanpa konteks HTTP headers
+  }
+
+  const nextPath = encodeURIComponent("/pasien/profil?pesan=email_diperbarui");
+  const emailRedirectTo = `${origin}/auth/callback?next=${nextPath}`;
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.updateUser(
+      { email: parsed.data.emailBaru },
+      { emailRedirectTo },
+    );
+
+    if (error) {
+      if (adalahGalatEmailSudahTerdaftar(error)) {
+        return {
+          success: true,
+          message: PESAN_KONFIRMASI_GANTI_EMAIL,
+        };
+      }
+      return {
+        errors: [petaGalatAuthSupabase(error)],
+      };
+    }
+
+    return {
+      success: true,
+      message: PESAN_KONFIRMASI_GANTI_EMAIL,
+    };
+  } catch {
+    return {
+      errors: [
+        "Terjadi kendala saat memproses permintaan ganti email. Silakan coba lagi.",
+      ],
+    };
+  }
 }
 
 /**

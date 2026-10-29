@@ -115,6 +115,29 @@ const fetchProfileByIdCached = cache(
   },
 );
 
+async function sinkronkanEmailProfilJikaBerubah(
+  user: AuthUser,
+  profile: Profile,
+): Promise<Profile> {
+  const authEmail = user.email?.trim();
+  if (!authEmail || profile.email.toLowerCase() === authEmail.toLowerCase()) {
+    return profile;
+  }
+  if (typeof prisma.profile?.update !== "function") {
+    return profile;
+  }
+  try {
+    const updated = await prisma.profile.update({
+      where: { id: profile.id },
+      data: { email: authEmail },
+    });
+    turnProfilePromises.set(profile.id, Promise.resolve(updated));
+    return updated;
+  } catch {
+    return profile;
+  }
+}
+
 /**
  * Kembalikan profil dari tabel `profiles`, atau null bila belum login.
  * Peran SELALU dibaca dari database – tidak mempercayai klaim dari klien.
@@ -123,15 +146,13 @@ const fetchProfileByIdCached = cache(
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
-  return await fetchProfileByIdCached(user.id);
+  const profile = await fetchProfileByIdCached(user.id);
+  if (!profile) return null;
+  return await sinkronkanEmailProfilJikaBerubah(user, profile);
 });
 
 // ---------- requireUser ----------
 
-/**
- * Pastikan ada pengguna yang login.
- * Lempar redirect ke /masuk bila tidak ada.
- */
 export async function requireUser(): Promise<AuthUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/masuk");
@@ -140,32 +161,24 @@ export async function requireUser(): Promise<AuthUser> {
 
 // ---------- requireBidan ----------
 
-/**
- * Pastikan pengguna yang login memiliki peran BIDAN.
- * Redirect ke /masuk bila belum login, ke /pasien bila bukan BIDAN.
- */
 export async function requireBidan() {
   const user = await requireUser();
   const profile = await fetchProfileByIdCached(user.id);
-  if (!profile || profile.role !== "BIDAN") {
-    redirect("/pasien");
-  }
-  return { user, profile };
+  if (!profile) redirect("/masuk");
+  if (profile.role !== "BIDAN") redirect("/pasien");
+  const syncedProfile = await sinkronkanEmailProfilJikaBerubah(user, profile);
+  return { user, profile: syncedProfile };
 }
 
 // ---------- requirePasien ----------
 
-/**
- * Pastikan pengguna yang login adalah PASIEN.
- * Redirect ke /masuk bila belum login, ke /bidan bila BIDAN.
- * Mengembalikan { user, profile } – gunakan user.id untuk memfilter data.
- */
 export async function requirePasien() {
   const user = await requireUser();
   const profile = await fetchProfileByIdCached(user.id);
   if (!profile) redirect("/masuk");
   if (profile.role === "BIDAN") redirect("/bidan");
-  return { user, profile };
+  const syncedProfile = await sinkronkanEmailProfilJikaBerubah(user, profile);
+  return { user, profile: syncedProfile };
 }
 
 /**
