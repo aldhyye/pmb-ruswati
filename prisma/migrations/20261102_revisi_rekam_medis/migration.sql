@@ -22,3 +22,6 @@ ALTER TABLE "medical_record_revisions" ADD CONSTRAINT "medical_record_revisions_
 -- AddForeignKey
 ALTER TABLE "medical_record_revisions" ADD CONSTRAINT "medical_record_revisions_diubahOlehId_fkey" FOREIGN KEY ("diubahOlehId") REFERENCES "profiles"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
+
+-- Dijalankan manual di Supabase: RLS aktif tanpa policy
+ALTER TABLE "medical_record_revisions" ENABLE ROW LEVEL SECURITY;
