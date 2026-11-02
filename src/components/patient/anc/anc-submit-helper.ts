@@ -1,7 +1,7 @@
 import { createAncVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/anc/actions";
+import { editAncVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/[recordId]/edit/actions";
 import type { AncVisitInput } from "@/lib/validation/anc";
 import type { PregnancyHistoryRecordItem } from "@/app/bidan/pasien/[id]/riwayat-kehamilan/actions";
-
 import {
   serialisasiDaftarObat,
   MEDICINES_FORM_KEY,
@@ -13,6 +13,10 @@ interface SubmitAncVisitParams {
   isFirstAnc: boolean;
   riwayatPilihan: "" | "PERTAMA" | "ADA_RIWAYAT";
   draftHistories: PregnancyHistoryRecordItem[];
+  mode?: "create" | "edit";
+  recordId?: string;
+  alasanKoreksi?: string;
+  terakhirDiperbarui?: string;
 }
 
 export async function submitAncVisit({
@@ -21,6 +25,10 @@ export async function submitAncVisit({
   isFirstAnc,
   riwayatPilihan,
   draftHistories,
+  mode,
+  recordId,
+  alasanKoreksi,
+  terakhirDiperbarui,
 }: SubmitAncVisitParams) {
   const formData = new FormData();
   formData.set("tanggalKunjungan", data.tanggalKunjungan);
@@ -43,6 +51,13 @@ export async function submitAncVisit({
 
   if (data.medicines && data.medicines.length > 0) {
     formData.set(MEDICINES_FORM_KEY, serialisasiDaftarObat(data.medicines));
+  }
+
+  if (alasanKoreksi) formData.set("alasanKoreksi", alasanKoreksi);
+  if (terakhirDiperbarui) formData.set("terakhirDiperbarui", terakhirDiperbarui);
+
+  if (mode === "edit" && recordId) {
+    return await editAncVisitAction(patientId, recordId, {}, formData);
   }
 
   if (isFirstAnc) {

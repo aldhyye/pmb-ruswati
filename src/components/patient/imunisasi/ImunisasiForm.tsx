@@ -12,15 +12,24 @@ import { ImunisasiHeader } from "./imunisasi-header";
 import { ImunisasiVaksinSection } from "./imunisasi-vaksin-section";
 import { ImunisasiGrowthSection } from "./imunisasi-growth-section";
 import { ImunisasiNextScheduleSection } from "./imunisasi-next-schedule-section";
-import { createImmunizationVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/imunisasi/actions";
+import { submitImunisasiVisit } from "./imunisasi-submit-helper";
 import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
 import { extractAlertErrors } from "@/lib/validation/helpers";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
-export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
+export function ImunisasiForm({
+  patient,
+  lastGrowth,
+  mode = "create",
+  recordId,
+  initialData,
+  terakhirDiperbarui,
+}: ImunisasiFormProps) {
+  const isEditMode = mode === "edit";
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const [alasanKoreksi, setAlasanKoreksi] = useState("");
   const maxDate = getTodayJakartaYmd();
 
   const {
@@ -33,15 +42,15 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
   } = useForm<ImmunizationVisitInput>({
     resolver: zodResolver(immunizationVisitSchema),
     defaultValues: {
-      tanggalKunjungan: maxDate,
+      tanggalKunjungan: initialData?.tanggalKunjungan ?? maxDate,
       tanggalLahirPasien: patient.tanggalLahir,
-      doses: [],
-      beratBadanKg: null,
-      tinggiBadanCm: null,
-      lingkarKepalaCm: null,
-      tanggalBerikutnya: "",
-      keluhan: "",
-      catatan: "",
+      doses: initialData?.doses ?? [],
+      beratBadanKg: initialData?.beratBadanKg ?? null,
+      tinggiBadanCm: initialData?.tinggiBadanCm ?? null,
+      lingkarKepalaCm: initialData?.lingkarKepalaCm ?? null,
+      tanggalBerikutnya: initialData?.tanggalBerikutnya ?? "",
+      keluhan: initialData?.keluhan ?? "",
+      catatan: initialData?.catatan ?? "",
     },
   });
 
@@ -53,6 +62,7 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
     patientId: patient.id,
     formValues,
     reset,
+    disabled: isEditMode,
   });
 
   const handleResetDraft = () => {
@@ -73,37 +83,12 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
   const onSubmit = (data: ImmunizationVisitInput) => {
     setServerErrors([]);
     startTransition(async () => {
-      const formData = new FormData();
-      formData.set("tanggalKunjungan", data.tanggalKunjungan);
-      formData.set("dosesJson", JSON.stringify(data.doses || []));
-      if (
-        data.beratBadanKg !== undefined &&
-        data.beratBadanKg !== null &&
-        String(data.beratBadanKg).trim() !== ""
-      ) {
-        formData.set("beratBadanKg", String(data.beratBadanKg));
-      }
-      if (
-        data.tinggiBadanCm !== undefined &&
-        data.tinggiBadanCm !== null &&
-        String(data.tinggiBadanCm).trim() !== ""
-      ) {
-        formData.set("tinggiBadanCm", String(data.tinggiBadanCm));
-      }
-      if (
-        data.lingkarKepalaCm !== undefined &&
-        data.lingkarKepalaCm !== null &&
-        String(data.lingkarKepalaCm).trim() !== ""
-      ) {
-        formData.set("lingkarKepalaCm", String(data.lingkarKepalaCm));
-      }
-      if (data.tanggalBerikutnya) {
-        formData.set("tanggalBerikutnya", data.tanggalBerikutnya);
-      }
-      if (data.keluhan) formData.set("keluhan", data.keluhan);
-      if (data.catatan) formData.set("catatan", data.catatan);
-
-      const result = await createImmunizationVisitAction(patient.id, {}, formData);
+      const result = await submitImunisasiVisit(patient.id, data, {
+        mode,
+        recordId,
+        alasanKoreksi,
+        terakhirDiperbarui,
+      });
       const actionErrors = [
         ...(result?.errors || []),
         ...Object.values(result?.fieldErrors || {}).flat(),
@@ -123,11 +108,15 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
         <Link
-          href={`/bidan/pasien/${patient.id}/kunjungan/baru`}
+          href={
+            isEditMode && recordId
+              ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+              : `/bidan/pasien/${patient.id}/kunjungan/baru`
+          }
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
         >
           <ArrowLeft size={16} aria-hidden />
-          <span>Kembali ke Pilih Jenis Kunjungan</span>
+          <span>{isEditMode ? "Kembali ke Detail Kunjungan" : "Kembali ke Pilih Jenis Kunjungan"}</span>
         </Link>
       </div>
 
@@ -206,9 +195,30 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
           errors={errors}
         />
 
+        {isEditMode && (
+          <div className="space-y-1.5 pt-2">
+            <label htmlFor="alasan-koreksi-imunisasi" className="block text-xs font-semibold text-ink">
+              Alasan koreksi (opsional)
+            </label>
+            <input
+              id="alasan-koreksi-imunisasi"
+              type="text"
+              value={alasanKoreksi}
+              onChange={(e) => setAlasanKoreksi(e.target.value)}
+              placeholder="Contoh: Salah dosis vaksin atau ukuran tumbuh kembang"
+              maxLength={200}
+              className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-line sticky bottom-0 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-0 z-10">
           <Link
-            href={`/bidan/pasien/${patient.id}`}
+            href={
+              isEditMode && recordId
+                ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+                : `/bidan/pasien/${patient.id}`
+            }
             className="px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink bg-sunken rounded-xl border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
           >
             Batal
@@ -222,7 +232,9 @@ export function ImunisasiForm({ patient, lastGrowth }: ImunisasiFormProps) {
             <span>
               {isPending
                 ? "Menyimpan..."
-                : "Simpan Rekam Medis Imunisasi"}
+                : isEditMode
+                  ? "Simpan Perubahan"
+                  : "Simpan Rekam Medis Imunisasi"}
             </span>
           </button>
         </div>

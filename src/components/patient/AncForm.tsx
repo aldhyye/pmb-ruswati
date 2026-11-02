@@ -36,6 +36,10 @@ interface AncFormProps {
   isFirstAnc?: boolean;
   activeMedicines?: ActiveMedicineOption[];
   frequentMedicineIds?: string[];
+  mode?: "create" | "edit";
+  recordId?: string;
+  initialData?: Partial<AncVisitInput>;
+  terakhirDiperbarui?: string;
 }
 
 export function AncForm({
@@ -49,11 +53,16 @@ export function AncForm({
   isFirstAnc = false,
   activeMedicines = [],
   frequentMedicineIds = [],
+  mode = "create",
+  recordId,
+  initialData,
+  terakhirDiperbarui,
 }: AncFormProps) {
-
+  const isEditMode = mode === "edit";
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<AncActionState>({});
+  const [alasanKoreksi, setAlasanKoreksi] = useState("");
 
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [editingHistory, setEditingHistory] = useState<PregnancyHistoryRecordItem | null>(null);
@@ -71,11 +80,12 @@ export function AncForm({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(ancVisitSchema) as any,
     mode: "onBlur",
-    defaultValues: getAncDefaultValues(lastTb, lastHpht, initialStatusTd),
+    defaultValues: initialData
+      ? { ...getAncDefaultValues(lastTb, lastHpht, initialStatusTd), ...initialData }
+      : getAncDefaultValues(lastTb, lastHpht, initialStatusTd),
   });
 
   const formValues = useWatch({ control }) as Partial<AncVisitInput>;
-
   const hphtVal = useWatch({ control, name: "hpht" });
   const kunjunganVal = useWatch({ control, name: "tanggalKunjungan" });
 
@@ -101,8 +111,8 @@ export function AncForm({
     formValues,
     reset,
     activeMedicines,
+    disabled: isEditMode,
   });
-
 
   const {
     activeHistories,
@@ -146,6 +156,10 @@ export function AncForm({
         isFirstAnc,
         riwayatPilihan,
         draftHistories,
+        mode,
+        recordId,
+        alasanKoreksi,
+        terakhirDiperbarui,
       });
 
       if (result) {
@@ -216,14 +230,8 @@ export function AncForm({
             setRiwayatPilihan={setRiwayatPilihan}
             riwayatError={riwayatError}
             setRiwayatError={setRiwayatError}
-            onOpenAddHistory={() => {
-              setEditingHistory(null);
-              setIsHistoryDialogOpen(true);
-            }}
-            onOpenEditHistory={(h) => {
-              setEditingHistory(h);
-              setIsHistoryDialogOpen(true);
-            }}
+            onOpenAddHistory={() => { setEditingHistory(null); setIsHistoryDialogOpen(true); }}
+            onOpenEditHistory={(h) => { setEditingHistory(h); setIsHistoryDialogOpen(true); }}
             onBack={() => goToStep(1)}
             onNext={handleNextStep2}
           />
@@ -257,6 +265,9 @@ export function AncForm({
             isPending={isPending}
             onGoToStep={(s) => goToStep(s)}
             onBack={() => goToStep(3)}
+            isEditMode={isEditMode}
+            alasanKoreksi={alasanKoreksi}
+            onAlasanKoreksiChange={setAlasanKoreksi}
           />
         )}
 
@@ -264,10 +275,7 @@ export function AncForm({
 
       <AncHistoryDialogModal
         isOpen={isHistoryDialogOpen}
-        onClose={() => {
-          setIsHistoryDialogOpen(false);
-          setEditingHistory(null);
-        }}
+        onClose={() => { setIsHistoryDialogOpen(false); setEditingHistory(null); }}
         patientId={patientId}
         patientTahunLahir={patientTahunLahir}
         editingHistory={editingHistory}

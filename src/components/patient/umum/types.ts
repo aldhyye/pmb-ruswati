@@ -15,6 +15,10 @@ export interface UmumFormProps {
   patient: PatientUmumProps;
   activeMedicines?: ActiveMedicineOption[];
   frequentMedicineIds?: string[];
+  mode?: "create" | "edit";
+  recordId?: string;
+  initialData?: Partial<GeneralVisitInput>;
+  terakhirDiperbarui?: string;
 }
 
 export type { GeneralVisitInput, MedicineInput };

@@ -11,12 +11,14 @@ interface UseKbDraftProps {
   patientId: string;
   formValues: unknown;
   reset: UseFormReset<KbVisitInput>;
+  disabled?: boolean;
 }
 
 export function useKbDraft({
   patientId,
   formValues,
   reset,
+  disabled = false,
 }: UseKbDraftProps) {
   const draftKey = `pmb_kb_draft_${patientId}`;
   const draftRestored = useIsDraftRestored(draftKey, KB_DRAFT_VERSION);
@@ -24,6 +26,7 @@ export function useKbDraft({
 
   // Pulihkan draf ke form sekali saat mount
   useEffect(() => {
+    if (disabled) return;
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
@@ -44,11 +47,11 @@ export function useKbDraft({
     } finally {
       isLoadedRef.current = true;
     }
-  }, [draftKey, reset]);
+  }, [draftKey, reset, disabled]);
 
   // Simpan otomatis ke localStorage saat isian berubah setelah mount
   useEffect(() => {
-    if (!isLoadedRef.current) return;
+    if (disabled || !isLoadedRef.current) return;
     try {
       const payload = {
         version: KB_DRAFT_VERSION,
@@ -59,7 +62,7 @@ export function useKbDraft({
     } catch {
       // ignore
     }
-  }, [draftKey, formValues]);
+  }, [draftKey, formValues, disabled]);
 
   const clearDraft = () => {
     dismissDraft(draftKey);

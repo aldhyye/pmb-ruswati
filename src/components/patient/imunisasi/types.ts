@@ -18,6 +18,10 @@ export interface PatientImunisasiProps {
 export interface ImunisasiFormProps {
   patient: PatientImunisasiProps;
   lastGrowth?: LastGrowthRecord | null;
+  mode?: "create" | "edit";
+  recordId?: string;
+  initialData?: Partial<ImmunizationVisitInput>;
+  terakhirDiperbarui?: string;
 }
 
 export type { ImmunizationVisitInput, VaccineDoseInput };

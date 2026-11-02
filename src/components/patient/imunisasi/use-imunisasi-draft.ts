@@ -11,12 +11,14 @@ interface UseImunisasiDraftProps {
   patientId: string;
   formValues: unknown;
   reset: UseFormReset<ImmunizationVisitInput>;
+  disabled?: boolean;
 }
 
 export function useImunisasiDraft({
   patientId,
   formValues,
   reset,
+  disabled = false,
 }: UseImunisasiDraftProps) {
   const draftKey = `pmb_imunisasi_draft_${patientId}`;
   const draftRestored = useIsDraftRestored(draftKey, IMUNISASI_DRAFT_VERSION);
@@ -24,6 +26,7 @@ export function useImunisasiDraft({
 
   // Pulihkan data draf saat komponen mount
   useEffect(() => {
+    if (disabled) return;
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
@@ -44,11 +47,11 @@ export function useImunisasiDraft({
     } finally {
       isLoadedRef.current = true;
     }
-  }, [draftKey, reset]);
+  }, [draftKey, reset, disabled]);
 
   // Simpan berkala ke localStorage setelah draf awal dicek
   useEffect(() => {
-    if (!isLoadedRef.current) return;
+    if (disabled || !isLoadedRef.current) return;
     try {
       const payload = {
         version: IMUNISASI_DRAFT_VERSION,
@@ -59,7 +62,7 @@ export function useImunisasiDraft({
     } catch {
       // ignore quota exceeded
     }
-  }, [draftKey, formValues]);
+  }, [draftKey, formValues, disabled]);
 
   const clearDraft = () => {
     dismissDraft(draftKey);

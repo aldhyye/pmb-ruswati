@@ -24,6 +24,9 @@ interface AncStep4Props {
   isPending: boolean;
   onGoToStep: (step: 1 | 2 | 3) => void;
   onBack: () => void;
+  isEditMode?: boolean;
+  alasanKoreksi?: string;
+  onAlasanKoreksiChange?: (v: string) => void;
 }
 
 export function AncStep4({
@@ -40,6 +43,9 @@ export function AncStep4({
   isPending,
   onGoToStep,
   onBack,
+  isEditMode = false,
+  alasanKoreksi = "",
+  onAlasanKoreksiChange,
 }: AncStep4Props) {
   const medicines = formValues.medicines || [];
 
@@ -245,6 +251,23 @@ export function AncStep4({
         />
       </div>
 
+      {isEditMode && (
+        <div className="space-y-1.5 pt-2">
+          <label htmlFor="alasan-koreksi-anc" className="block text-xs font-semibold text-ink">
+            Alasan koreksi (opsional)
+          </label>
+          <input
+            id="alasan-koreksi-anc"
+            type="text"
+            value={alasanKoreksi}
+            onChange={(e) => onAlasanKoreksiChange?.(e.target.value)}
+            placeholder="Contoh: Salah ketik tekanan darah atau obat"
+            maxLength={200}
+            className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          />
+        </div>
+      )}
+
       {/* Tombol Aksi */}
       <div className="flex items-center justify-between pt-4 border-t border-line">
         <Button
@@ -261,7 +284,7 @@ export function AncStep4({
           disabled={isPending}
           className="min-w-44"
         >
-          {isPending ? "Menyimpan..." : "Simpan Kunjungan"}
+          {isPending ? "Menyimpan..." : isEditMode ? "Simpan Perubahan" : "Simpan Kunjungan"}
         </Button>
       </div>
     </div>

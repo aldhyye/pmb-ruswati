@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { mockTx, mockPrisma } = vi.hoisted(() => {
   const mockTx = {
@@ -132,11 +132,17 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
 
   describe("Booking Janji Temu dari Portal", () => {
     beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-10-25T10:00:00+07:00"));
       mockTx.patient.findUnique.mockResolvedValue({
         id: "patient-1",
         jenisKelamin: "PEREMPUAN",
         tanggalLahir: new Date("1995-05-15"),
       });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
     it("menolak booking jika pasien sudah memiliki janji temu aktif pada tanggal yang sama", async () => {

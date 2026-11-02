@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import path from "path";
 
@@ -110,6 +110,12 @@ import { buatBooking } from "@/lib/queries/booking";
 describe("portal-real-path-booking - Uji Jalur Nyata Alur Janji dan Integritas Portal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-25T10:00:00+07:00"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe("Kontrak Tunggal dan Alur Booking Janji", () => {

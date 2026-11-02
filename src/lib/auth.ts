@@ -164,7 +164,7 @@ export async function requireUser(): Promise<AuthUser> {
 export async function requireBidan() {
   const user = await requireUser();
   const profile = await fetchProfileByIdCached(user.id);
-  if (!profile) redirect("/masuk");
+  if (!profile) redirect("/auth/keluar");
   if (profile.role !== "BIDAN") redirect("/pasien");
   const syncedProfile = await sinkronkanEmailProfilJikaBerubah(user, profile);
   return { user, profile: syncedProfile };
@@ -175,7 +175,7 @@ export async function requireBidan() {
 export async function requirePasien() {
   const user = await requireUser();
   const profile = await fetchProfileByIdCached(user.id);
-  if (!profile) redirect("/masuk");
+  if (!profile) redirect("/auth/keluar");
   if (profile.role === "BIDAN") redirect("/bidan");
   const syncedProfile = await sinkronkanEmailProfilJikaBerubah(user, profile);
   return { user, profile: syncedProfile };

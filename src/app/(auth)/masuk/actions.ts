@@ -68,6 +68,16 @@ export async function masukAction(
     where: { id: user.id },
     select: { role: true },
   });
-  const tujuan = profile?.role === "BIDAN" ? "/bidan" : "/pasien";
+
+  if (!profile) {
+    await supabase.auth.signOut();
+    return {
+      errors: [
+        "Akun Anda tidak ditemukan atau telah dihapus. Hubungi bidan untuk bantuan.",
+      ],
+    };
+  }
+
+  const tujuan = profile.role === "BIDAN" ? "/bidan" : "/pasien";
   redirect(tujuan);
 }

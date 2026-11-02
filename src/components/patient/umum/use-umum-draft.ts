@@ -11,12 +11,14 @@ interface UseUmumDraftProps {
   patientId: string;
   formValues: unknown;
   reset: UseFormReset<GeneralVisitInput>;
+  disabled?: boolean;
 }
 
 export function useUmumDraft({
   patientId,
   formValues,
   reset,
+  disabled = false,
 }: UseUmumDraftProps) {
   const draftKey = `pmb_umum_draft_${patientId}`;
   const draftRestored = useIsDraftRestored(draftKey, UMUM_DRAFT_VERSION);
@@ -24,6 +26,7 @@ export function useUmumDraft({
 
   // Pulihkan draf ke form sekali saat mount
   useEffect(() => {
+    if (disabled) return;
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
@@ -44,11 +47,11 @@ export function useUmumDraft({
     } finally {
       isLoadedRef.current = true;
     }
-  }, [draftKey, reset]);
+  }, [draftKey, reset, disabled]);
 
   // Simpan otomatis ke localStorage saat isian berubah setelah mount
   useEffect(() => {
-    if (!isLoadedRef.current) return;
+    if (disabled || !isLoadedRef.current) return;
     try {
       const payload = {
         version: UMUM_DRAFT_VERSION,
@@ -59,7 +62,7 @@ export function useUmumDraft({
     } catch {
       // ignore
     }
-  }, [draftKey, formValues]);
+  }, [draftKey, formValues, disabled]);
 
   const clearDraft = () => {
     dismissDraft(draftKey);

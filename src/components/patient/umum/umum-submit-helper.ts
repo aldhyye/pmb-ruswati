@@ -1,4 +1,5 @@
 import { createGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/umum/actions";
+import { editGeneralVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/[recordId]/edit/actions";
 import type { GeneralVisitInput } from "./types";
 import {
   serialisasiDaftarObat,
@@ -8,6 +9,12 @@ import {
 export async function submitGeneralVisit(
   patientId: string,
   data: GeneralVisitInput,
+  options?: {
+    mode?: "create" | "edit";
+    recordId?: string;
+    alasanKoreksi?: string;
+    terakhirDiperbarui?: string;
+  },
 ) {
   const formData = new FormData();
   formData.set("tanggalKunjungan", data.tanggalKunjungan);
@@ -59,6 +66,17 @@ export async function submitGeneralVisit(
   if (data.tindakan) formData.set("tindakan", data.tindakan);
   if (data.medicines && data.medicines.length > 0) {
     formData.set(MEDICINES_FORM_KEY, serialisasiDaftarObat(data.medicines));
+  }
+
+  if (options?.alasanKoreksi) {
+    formData.set("alasanKoreksi", options.alasanKoreksi);
+  }
+  if (options?.terakhirDiperbarui) {
+    formData.set("terakhirDiperbarui", options.terakhirDiperbarui);
+  }
+
+  if (options?.mode === "edit" && options.recordId) {
+    return await editGeneralVisitAction(patientId, options.recordId, {}, formData);
   }
 
   return await createGeneralVisitAction(patientId, {}, formData);

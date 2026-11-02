@@ -10,20 +10,28 @@ import { useKbDraft } from "./use-kb-draft";
 import { useOnlineStatus } from "@/components/patient/anc/use-online-status";
 import { KbStatusMetodeSection } from "./kb-status-metode-section";
 import { KbVitalsScheduleSection } from "./kb-vitals-schedule-section";
-import { createKbVisitAction } from "@/app/bidan/pasien/[id]/kunjungan/kb/actions";
+import { submitKbVisit } from "./kb-submit-helper";
 import { kbVisitSchema } from "@/lib/validation/kb";
 import { extractAlertErrors } from "@/lib/validation/helpers";
 import { hitungSaranTanggalKembali, type StatusAkseptorCode } from "@/lib/kb";
 import { getTodayJakartaYmd } from "@/lib/pregnancy";
 
-export function KbForm({ patient }: KbFormProps) {
+export function KbForm({
+  patient,
+  mode = "create",
+  recordId,
+  initialData,
+  terakhirDiperbarui,
+}: KbFormProps) {
+  const isEditMode = mode === "edit";
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const [alasanKoreksi, setAlasanKoreksi] = useState("");
   const maxDate = getTodayJakartaYmd();
-  const [isAutoSuggested, setIsAutoSuggested] = useState(true);
+  const [isAutoSuggested, setIsAutoSuggested] = useState(!initialData);
 
-  const initialKembali = hitungSaranTanggalKembali("Suntik 3 bulan", maxDate, "ULANG") || "";
+  const initialKembali = initialData?.tanggalKembali ?? (hitungSaranTanggalKembali("Suntik 3 bulan", maxDate, "ULANG") || "");
 
   const {
     register,
@@ -35,17 +43,17 @@ export function KbForm({ patient }: KbFormProps) {
   } = useForm<KbVisitInput>({
     resolver: zodResolver(kbVisitSchema),
     defaultValues: {
-      tanggalKunjungan: maxDate,
-      statusAkseptor: "ULANG",
-      hphtTerakhir: "",
-      dipastikanTidakHamil: false,
-      metode: "Suntik 3 bulan",
-      sistolik: null,
-      diastolik: null,
-      beratBadanKg: null,
+      tanggalKunjungan: initialData?.tanggalKunjungan ?? maxDate,
+      statusAkseptor: initialData?.statusAkseptor ?? "ULANG",
+      hphtTerakhir: initialData?.hphtTerakhir ?? "",
+      dipastikanTidakHamil: initialData?.dipastikanTidakHamil ?? false,
+      metode: initialData?.metode ?? "Suntik 3 bulan",
+      sistolik: initialData?.sistolik ?? null,
+      diastolik: initialData?.diastolik ?? null,
+      beratBadanKg: initialData?.beratBadanKg ?? null,
       tanggalKembali: initialKembali,
-      keluhan: "",
-      catatan: "",
+      keluhan: initialData?.keluhan ?? "",
+      catatan: initialData?.catatan ?? "",
     },
   });
 
@@ -58,6 +66,7 @@ export function KbForm({ patient }: KbFormProps) {
     patientId: patient.id,
     formValues,
     reset,
+    disabled: isEditMode,
   });
 
   const handleResetDraft = () => {
@@ -106,40 +115,12 @@ export function KbForm({ patient }: KbFormProps) {
   const onSubmit = (data: KbVisitInput) => {
     setServerErrors([]);
     startTransition(async () => {
-      const formData = new FormData();
-      formData.set("tanggalKunjungan", data.tanggalKunjungan);
-      formData.set("statusAkseptor", data.statusAkseptor);
-      if (data.hphtTerakhir) formData.set("hphtTerakhir", data.hphtTerakhir);
-      formData.set("dipastikanTidakHamil", String(Boolean(data.dipastikanTidakHamil)));
-      formData.set("metode", data.metode);
-      if (
-        data.sistolik !== undefined &&
-        data.sistolik !== null &&
-        String(data.sistolik).trim() !== ""
-      ) {
-        formData.set("sistolik", String(data.sistolik));
-      }
-      if (
-        data.diastolik !== undefined &&
-        data.diastolik !== null &&
-        String(data.diastolik).trim() !== ""
-      ) {
-        formData.set("diastolik", String(data.diastolik));
-      }
-      if (
-        data.beratBadanKg !== undefined &&
-        data.beratBadanKg !== null &&
-        String(data.beratBadanKg).trim() !== ""
-      ) {
-        formData.set("beratBadanKg", String(data.beratBadanKg));
-      }
-      if (data.statusAkseptor !== "CABUT" && data.tanggalKembali) {
-        formData.set("tanggalKembali", data.tanggalKembali);
-      }
-      if (data.keluhan) formData.set("keluhan", data.keluhan);
-      if (data.catatan) formData.set("catatan", data.catatan);
-
-      const result = await createKbVisitAction(patient.id, {}, formData);
+      const result = await submitKbVisit(patient.id, data, {
+        mode,
+        recordId,
+        alasanKoreksi,
+        terakhirDiperbarui,
+      });
       if (result?.errors && result.errors.length > 0) {
         setServerErrors(result.errors);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -153,11 +134,15 @@ export function KbForm({ patient }: KbFormProps) {
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
         <Link
-          href={`/bidan/pasien/${patient.id}/kunjungan/baru`}
+          href={
+            isEditMode && recordId
+              ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+              : `/bidan/pasien/${patient.id}/kunjungan/baru`
+          }
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
         >
           <ArrowLeft size={16} aria-hidden />
-          <span>Kembali ke Pilih Jenis Kunjungan</span>
+          <span>{isEditMode ? "Kembali ke Detail Kunjungan" : "Kembali ke Pilih Jenis Kunjungan"}</span>
         </Link>
       </div>
 
@@ -230,9 +215,30 @@ export function KbForm({ patient }: KbFormProps) {
           onTanggalKembaliChange={() => setIsAutoSuggested(false)}
         />
 
+        {isEditMode && (
+          <div className="space-y-1.5 pt-2">
+            <label htmlFor="alasan-koreksi-kb" className="block text-xs font-semibold text-ink">
+              Alasan koreksi (opsional)
+            </label>
+            <input
+              id="alasan-koreksi-kb"
+              type="text"
+              value={alasanKoreksi}
+              onChange={(e) => setAlasanKoreksi(e.target.value)}
+              placeholder="Contoh: Salah pilih metode atau tanggal kembali"
+              maxLength={200}
+              className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-line sticky bottom-0 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-0 z-10">
           <Link
-            href={`/bidan/pasien/${patient.id}`}
+            href={
+              isEditMode && recordId
+                ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+                : `/bidan/pasien/${patient.id}`
+            }
             className="px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink bg-sunken rounded-xl border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
           >
             Batal
@@ -246,7 +252,9 @@ export function KbForm({ patient }: KbFormProps) {
             <span>
               {isPending
                 ? "Menyimpan..."
-                : "Simpan Rekam Medis KB"}
+                : isEditMode
+                  ? "Simpan Perubahan"
+                  : "Simpan Rekam Medis KB"}
             </span>
           </button>
         </div>

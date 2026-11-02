@@ -227,8 +227,8 @@ describe("Prompt 20 — Kelola Akun Portal Pasien", () => {
     });
     mockProfileFindUnique.mockResolvedValue(null);
 
-    await expect(requirePasien()).rejects.toThrow("NEXT_REDIRECT:/masuk");
-    await expect(requireBidan()).rejects.toThrow("NEXT_REDIRECT:/masuk");
+    await expect(requirePasien()).rejects.toThrow("NEXT_REDIRECT:/auth/keluar");
+    await expect(requireBidan()).rejects.toThrow("NEXT_REDIRECT:/auth/keluar");
 
     mockVerifyOtp.mockResolvedValueOnce({ error: null });
     mockGetUser.mockResolvedValueOnce({

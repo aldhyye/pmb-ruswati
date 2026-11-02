@@ -12,18 +12,42 @@ const ALLOWED_OTP_TYPES: ReadonlySet<EmailOtpType> = new Set([
   "email",
 ]);
 
+export function sanitasiRedirectPath(
+  input: string | null | undefined,
+  fallback: string = "/atur-ulang-sandi",
+): string {
+  if (!input || typeof input !== "string") {
+    return fallback;
+  }
+  const trimmed = input.trim();
+  // Tolak URL absolut dengan skema protokol (mis. http:, https:, javascript:, data:)
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return fallback;
+  }
+  // Wajib berawalan tepat satu slash '/', dan karakter kedua BUKAN '/' atau '\'
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+    return fallback;
+  }
+  // Tolak bila memuat backslash di mana pun (mencegah bypass normalisasi peramban)
+  if (trimmed.includes("\\")) {
+    return fallback;
+  }
+  // Tolak karakter kontrol seperti newline, carriage return, tab
+  if (/[\r\n\t]/.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const rawType = searchParams.get("type");
-  const next = searchParams.get("next") ?? "/atur-ulang-sandi";
+  const rawNext = searchParams.get("next") || searchParams.get("redirect_to") || searchParams.get("redirectTo");
 
-  // Lindungi dari open redirect (hanya izinkan relative path lokal berawalan satu '/')
-  const safeNext =
-    next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : "/atur-ulang-sandi";
+  // Lindungi dari open redirect
+  const safeNext = sanitasiRedirectPath(rawNext, "/atur-ulang-sandi");
 
   const isEmailChangeFlow =
     rawType === "email_change" || safeNext.startsWith("/pasien/profil");

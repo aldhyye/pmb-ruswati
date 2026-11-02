@@ -110,6 +110,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 2. **Data dinonaktifkan harus dapat ditemukan dan diaktifkan kembali**: Data yang disembunyikan karena status nonaktif (seperti obat nonaktif atau pasien nonaktif) HARUS selalu memiliki jalur untuk ditemukan (mis. filter status) dan diaktifkan kembali. Deteksi duplikat pada formulir pendaftaran/penambahan baru harus mencakup data nonaktif dan menawarkan aksi "Aktifkan kembali" alih-alih menolak tanpa jalan keluar atau membuat entri duplikat.
 3. **Ketahanan koneksi database**: Galat koneksi database (Prisma P1001, P1002, P1008, P1017, ECONNREFUSED, ETIMEDOUT, ENOTFOUND) dideteksi via `adalahGalatKoneksiDb` (`src/lib/galat-db.ts`) dan ditampilkan sebagai pesan ramah "Database tidak dapat dijangkau. Periksa koneksi internet lalu coba lagi." dengan tombol "Coba lagi". Catatan log hanya memuat kode error tanpa data medis/pasien.
 4. **Kueri mentah hanya lewat Prisma.sql terparameter**: Pemanggilan kueri SQL mentah (`$queryRaw`) DILARANG menyusun string query dari masukan pengguna secara langsung. Semua kondisi dan parameter WAJIB dibungkus dengan `Prisma.sql` terparameter dan potongan kondisi statis yang dipetakan secara ketat (mis. lewat switch-case).
+5. **Koreksi dan edit rekam medis**: Koreksi rekam medis tidak menghapus isi lama (revisi disimpan di tabel `medical_record_revisions` dengan snapshot lengkap sebelum perubahan); stok dikoreksi lewat mutasi baru, bukan edit langsung; edit memakai validasi yang sama dengan pembuatan.
 
 ## Kategori umur pasien
 

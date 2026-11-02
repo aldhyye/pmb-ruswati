@@ -106,11 +106,12 @@ model PregnancyHistory {
 // ---------- Akun ----------
 // id sama dengan id pengguna di Supabase Auth
 model Profile {
-  id        String    @id @db.Uuid
-  email     String    @unique
-  role      Role      @default(PASIEN)
-  createdAt DateTime  @default(now())
+  id        String                  @id @db.Uuid
+  email     String                  @unique
+  role      Role                    @default(PASIEN)
+  createdAt DateTime                @default(now())
   patients  Patient[]
+  revisions MedicalRecordRevision[]
 
   @@map("profiles")
 }
@@ -198,25 +199,41 @@ model AncRecord {
 }
 
 model MedicalRecord {
-  id        String         @id @default(uuid()) @db.Uuid
-  patientId String         @db.Uuid
-  patient   Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  id        String                  @id @default(uuid()) @db.Uuid
+  patientId String                  @db.Uuid
+  patient   Patient                 @relation(fields: [patientId], references: [id], onDelete: Restrict)
   jenis     JenisKunjungan
-  tanggal   DateTime       @default(now())
+  tanggal   DateTime                @default(now())
   keluhan   String?
   tindakan  String?
   catatan   String?
-  createdAt DateTime       @default(now())
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @default(now()) @updatedAt
 
   anc       AncRecord?
   imunisasi ImmunizationRecord?
   kb        KbRecord?
   umum      GeneralExamRecord?
   obat      RecordMedicine[]
+  revisions MedicalRecordRevision[]
 
   @@index([patientId, tanggal(sort: Desc)])
   @@index([tanggal, jenis])
   @@map("medical_records")
+}
+
+model MedicalRecordRevision {
+  id              String        @id @default(uuid()) @db.Uuid
+  recordId        String        @db.Uuid
+  record          MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  diubahOlehId    String        @db.Uuid
+  diubahOleh      Profile       @relation(fields: [diubahOlehId], references: [id], onDelete: Restrict)
+  diubahPada      DateTime      @default(now())
+  alasan          String?
+  snapshotSebelum Json
+
+  @@index([recordId, diubahPada(sort: Desc)])
+  @@map("medical_record_revisions")
 }
 
 model ImmunizationRecord {

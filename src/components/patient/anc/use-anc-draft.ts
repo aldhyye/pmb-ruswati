@@ -20,6 +20,7 @@ interface UseAncDraftProps {
   formValues: Partial<AncVisitInput>;
   reset: UseFormReset<AncVisitInput>;
   activeMedicines?: ActiveMedicineOption[];
+  disabled?: boolean;
 }
 
 export function useAncDraft({
@@ -31,6 +32,7 @@ export function useAncDraft({
   formValues,
   reset,
   activeMedicines = [],
+  disabled = false,
 }: UseAncDraftProps) {
   const draftKey = `pmb_anc_draft_${patientId}`;
 
@@ -39,7 +41,7 @@ export function useAncDraft({
   );
 
   const [draftHistories, setDraftHistories] = useState<PregnancyHistoryRecordItem[]>(() => {
-    if (typeof window === "undefined") return [];
+    if (disabled || typeof window === "undefined") return [];
     try {
       const saved = localStorage.getItem(`pmb_anc_draft_${patientId}`);
       if (!saved) return [];
@@ -110,6 +112,7 @@ export function useAncDraft({
 
   // Pulihkan data draf ke form saat komponen mount dengan pengecekan nomor versi
   useEffect(() => {
+    if (disabled) return;
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
@@ -130,11 +133,12 @@ export function useAncDraft({
       // Abaikan bila ada galat parsing dan buang draf yang rusak
       dismissDraft(draftKey);
     }
-  }, [draftKey, reset]);
+  }, [draftKey, reset, disabled]);
 
 
   // Simpan draf otomatis berversi ke localStorage per pasien
   useEffect(() => {
+    if (disabled) return;
     try {
       localStorage.setItem(
         draftKey,
@@ -148,7 +152,7 @@ export function useAncDraft({
     } catch {
       // Abaikan kuota storage penuh
     }
-  }, [formValues, draftKey, riwayatPilihan, draftHistories]);
+  }, [formValues, draftKey, riwayatPilihan, draftHistories, disabled]);
 
   const handleResetDraft = () => {
     dismissDraft(draftKey);

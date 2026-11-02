@@ -23,11 +23,17 @@ export function UmumForm({
   patient,
   activeMedicines = [],
   frequentMedicineIds = [],
+  mode = "create",
+  recordId,
+  initialData,
+  terakhirDiperbarui,
 }: UmumFormProps) {
+  const isEditMode = mode === "edit";
   const medicinesRef = useRef<DaftarObatDiberikanRef>(null);
   const isOnline = useOnlineStatus();
   const [isPending, startTransition] = useTransition();
   const [serverState, setServerState] = useState<GeneralActionState>({});
+  const [alasanKoreksi, setAlasanKoreksi] = useState("");
   const maxDate = getTodayJakartaYmd();
 
   const {
@@ -42,17 +48,17 @@ export function UmumForm({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(generalVisitSchema) as any,
     defaultValues: {
-      tanggalKunjungan: maxDate,
-      keluhan: "",
-      sistolik: null,
-      diastolik: null,
-      suhuC: null,
-      nadi: null,
-      napas: null,
-      beratBadanKg: null,
-      diagnosis: "",
-      tindakan: "",
-      medicines: [],
+      tanggalKunjungan: initialData?.tanggalKunjungan ?? maxDate,
+      keluhan: initialData?.keluhan ?? "",
+      sistolik: initialData?.sistolik ?? null,
+      diastolik: initialData?.diastolik ?? null,
+      suhuC: initialData?.suhuC ?? null,
+      nadi: initialData?.nadi ?? null,
+      napas: initialData?.napas ?? null,
+      beratBadanKg: initialData?.beratBadanKg ?? null,
+      diagnosis: initialData?.diagnosis ?? "",
+      tindakan: initialData?.tindakan ?? "",
+      medicines: initialData?.medicines ?? [],
     },
   });
 
@@ -62,6 +68,7 @@ export function UmumForm({
     patientId: patient.id,
     formValues,
     reset,
+    disabled: isEditMode,
   });
 
   const handleResetDraft = () => {
@@ -90,7 +97,12 @@ export function UmumForm({
       (data) => {
         setServerState({});
         startTransition(async () => {
-          const result = await submitGeneralVisit(patient.id, data);
+          const result = await submitGeneralVisit(patient.id, data, {
+            mode,
+            recordId,
+            alasanKoreksi,
+            terakhirDiperbarui,
+          });
           if (
             result &&
             ((result.errors && result.errors.length > 0) ||
@@ -119,11 +131,15 @@ export function UmumForm({
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
         <Link
-          href={`/bidan/pasien/${patient.id}/kunjungan/baru`}
+          href={
+            isEditMode && recordId
+              ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+              : `/bidan/pasien/${patient.id}/kunjungan/baru`
+          }
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded p-1"
         >
           <ArrowLeft size={16} aria-hidden />
-          <span>Kembali ke Pilih Jenis Kunjungan</span>
+          <span>{isEditMode ? "Kembali ke Detail Kunjungan" : "Kembali ke Pilih Jenis Kunjungan"}</span>
         </Link>
       </div>
 
@@ -217,9 +233,30 @@ export function UmumForm({
         />
 
 
+        {isEditMode && (
+          <div className="space-y-1.5 pt-2">
+            <label htmlFor="alasan-koreksi-umum" className="block text-xs font-semibold text-ink">
+              Alasan koreksi (opsional)
+            </label>
+            <input
+              id="alasan-koreksi-umum"
+              type="text"
+              value={alasanKoreksi}
+              onChange={(e) => setAlasanKoreksi(e.target.value)}
+              placeholder="Contoh: Salah ketik tekanan darah"
+              maxLength={200}
+              className="w-full h-11 px-3 bg-card border border-line rounded-lg text-sm text-ink placeholder:text-ink-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            />
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-line sticky bottom-0 sm:static bg-card sm:bg-transparent -mx-5 px-5 sm:mx-0 sm:px-0 py-3 sm:py-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-0 z-10">
           <Link
-            href={`/bidan/pasien/${patient.id}`}
+            href={
+              isEditMode && recordId
+                ? `/bidan/pasien/${patient.id}/kunjungan/${recordId}`
+                : `/bidan/pasien/${patient.id}`
+            }
             className="px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink bg-sunken rounded-xl border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12 flex items-center justify-center"
           >
             Batal
@@ -233,7 +270,9 @@ export function UmumForm({
             <span>
               {isPending
                 ? "Menyimpan..."
-                : "Simpan Rekam Medis Umum"}
+                : isEditMode
+                  ? "Simpan Perubahan"
+                  : "Simpan Rekam Medis Umum"}
             </span>
           </button>
         </div>

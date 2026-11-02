@@ -9,6 +9,10 @@ export interface PatientKbProps {
 
 export interface KbFormProps {
   patient: PatientKbProps;
+  mode?: "create" | "edit";
+  recordId?: string;
+  initialData?: Partial<KbVisitInput>;
+  terakhirDiperbarui?: string;
 }
 
 export type { KbVisitInput };

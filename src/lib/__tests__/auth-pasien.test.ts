@@ -47,15 +47,15 @@ describe("auth-pasien - Helper Akses Portal Pasien", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/masuk");
     });
 
-    it("redirect ke /masuk bila profil tidak ditemukan", async () => {
+    it("redirect ke /auth/keluar bila profil tidak ditemukan untuk membersihkan sesi", async () => {
       mockGetUser.mockResolvedValue({
         data: { user: { id: "user-1", email: "user@test.local" } },
         error: null,
       });
       vi.mocked(prisma.profile.findUnique).mockResolvedValue(null);
 
-      await expect(requirePasien()).rejects.toThrow("NEXT_REDIRECT: /masuk");
-      expect(mockRedirect).toHaveBeenCalledWith("/masuk");
+      await expect(requirePasien()).rejects.toThrow("NEXT_REDIRECT: /auth/keluar");
+      expect(mockRedirect).toHaveBeenCalledWith("/auth/keluar");
     });
 
     it("redirect ke /bidan bila peran adalah BIDAN", async () => {
