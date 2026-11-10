@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const mockRedirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT:${url}`);
@@ -32,6 +32,9 @@ vi.mock("next/cache", () => ({
 }));
 
 let mockTx: any;
+let consoleSpy: any;
+let warnSpy: any;
+const callOrder: string[] = [];
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -52,6 +55,9 @@ import { hapusAkunBelumTertaut } from "@/lib/queries/hapus-akun";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  callOrder.length = 0;
   mockCurrentUser = {
     id: "bidan-1",
     email: "bidan@pmb.local",
@@ -60,13 +66,24 @@ beforeEach(() => {
   mockTx = {
     profile: {
       findUnique: vi.fn(),
-      delete: vi.fn().mockResolvedValue({ id: "target-1" }),
+      delete: vi.fn(async () => {
+        callOrder.push("profile.delete");
+        return { id: "target-1" };
+      }),
     },
     patient: {
       count: vi.fn().mockResolvedValue(0),
     },
-    $executeRaw: vi.fn().mockResolvedValue(1),
+    $executeRaw: vi.fn(async () => {
+      callOrder.push("$executeRaw");
+      return 1;
+    }),
   };
+});
+
+afterEach(() => {
+  consoleSpy?.mockRestore();
+  warnSpy?.mockRestore();
 });
 
 describe("Hapus Akun Belum Tertaut (Bidan)", () => {
@@ -89,7 +106,6 @@ describe("Hapus Akun Belum Tertaut (Bidan)", () => {
   });
 
   it("2. Percobaan menghapus akun yang SUDAH tertaut ke data pasien ditolak", async () => {
-    // Kasus A: profile.patients memiliki relasi
     mockTx.profile.findUnique.mockResolvedValue({
       id: "pasien-linked-1",
       email: "tertaut@email.local",
@@ -102,7 +118,6 @@ describe("Hapus Akun Belum Tertaut (Bidan)", () => {
     expect(res.error).toContain("sudah ditautkan ke data pasien");
     expect(mockTx.profile.delete).not.toHaveBeenCalled();
 
-    // Kasus B: race condition di mana patient.count > 0
     mockTx.profile.findUnique.mockResolvedValue({
       id: "pasien-linked-2",
       email: "race@email.local",
@@ -139,7 +154,6 @@ describe("Hapus Akun Belum Tertaut (Bidan)", () => {
     expect(mockTx.profile.findUnique).not.toHaveBeenCalled();
     expect(mockTx.profile.delete).not.toHaveBeenCalled();
 
-    // Cek juga pada fungsi kueri inti
     await expect(hapusAkunBelumTertaut("bidan-1", "bidan-1")).rejects.toThrow(
       "Bidan tidak dapat menghapus akunnya sendiri",
     );
@@ -161,5 +175,84 @@ describe("Hapus Akun Belum Tertaut (Bidan)", () => {
       "NEXT_REDIRECT:/masuk",
     );
   });
-});
 
+  it("6. Akun yatim berhasil dibersihkan (deletedAuthRows === 0 tetap sukses, profile terhapus, dan console.warn berisi 'akun yatim dibersihkan')", async () => {
+    mockTx.profile.findUnique.mockResolvedValue({
+      id: "orphan-1",
+      email: "orphan@email.local",
+      role: "PASIEN",
+      patients: [],
+    });
+    mockTx.$executeRaw.mockResolvedValue(0);
+
+    const res = await hapusAkunBelumTertautAction("orphan-1");
+    expect(res.success).toBe(true);
+    expect(res.message).toContain("orphan@email.local");
+    expect(mockTx.profile.delete).toHaveBeenCalledWith({
+      where: { id: "orphan-1" },
+    });
+    expect(warnSpy).toHaveBeenCalledWith("akun yatim dibersihkan");
+
+    // Pastikan log warn tidak memuat data pribadi atau email
+    const allWarnCalls = warnSpy.mock.calls
+      .map((c: any[]) => c.join(" "))
+      .join("\n");
+    expect(allWarnCalls).not.toContain("orphan@email.local");
+
+    // Kueri inti juga berhasil mengembalikan nama email tanpa melempar galat
+    const kueriRes = await hapusAkunBelumTertaut("orphan-1", "bidan-1");
+    expect(kueriRes.success).toBe(true);
+    expect(kueriRes.emailDihapus).toBe("orphan@email.local");
+  });
+
+  it("7. Galat database sungguhan saat eksekusi SQL auth tetap rollback", async () => {
+    mockTx.profile.findUnique.mockResolvedValue({
+      id: "error-db-1",
+      email: "err@email.local",
+      role: "PASIEN",
+      patients: [],
+    });
+    mockTx.$executeRaw.mockRejectedValue(new Error("Connection refused"));
+
+    const res = await hapusAkunBelumTertautAction("error-db-1");
+    expect(res.success).toBe(false);
+    expect(res.error).toBeTruthy();
+
+    await expect(hapusAkunBelumTertaut("error-db-1", "bidan-1")).rejects.toThrow();
+  });
+
+  it("8. Urutan eksekusi satu jalur sesuai alur lama (profile.delete lalu raw SQL auth delete)", async () => {
+    mockTx.profile.findUnique.mockResolvedValue({
+      id: "target-unlinked-order",
+      email: "alur-lama@email.local",
+      role: "PASIEN",
+      patients: [],
+    });
+
+    const res = await hapusAkunBelumTertautAction("target-unlinked-order");
+    expect(res.success).toBe(true);
+    expect(callOrder).toEqual(["profile.delete", "$executeRaw"]);
+  });
+
+  it("9. Logging error di sisi server mencatat kode dan pesan tanpa mengekspos PII atau kredensial", async () => {
+    mockTx.profile.findUnique.mockResolvedValue({
+      id: "sensitive-user-id",
+      email: "rahasia-pasien@email.local",
+      role: "PASIEN",
+      patients: [],
+    });
+    mockTx.$executeRaw.mockRejectedValueOnce(new Error("Database write failure"));
+
+    await hapusAkunBelumTertautAction("sensitive-user-id");
+
+    expect(consoleSpy).toHaveBeenCalled();
+    const allLogCalls = consoleSpy.mock.calls
+      .map((c: any[]) => c.join(" "))
+      .join("\n");
+
+    expect(allLogCalls).toContain("[HAPUS_AKUN_BELUM_TERTAUT] Gagal:");
+    expect(allLogCalls).toContain("Database write failure");
+    expect(allLogCalls).not.toContain("rahasia-pasien@email.local");
+    expect(allLogCalls).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
+});

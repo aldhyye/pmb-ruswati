@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sanitasiRedirectPath } from "@/app/auth/callback/route";
+import { sanitasiRedirectPath } from "@/lib/sanitasi-redirect";
 
 describe("Prompt 20b & 21 — Sanitasi Open Redirect di auth callback", () => {
   const fallback = "/atur-ulang-sandi";

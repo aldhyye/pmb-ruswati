@@ -94,6 +94,12 @@ export async function hapusAkunPasienAction(payload: {
     revalidatePath("/bidan");
     return { success: true };
   } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ACTION_ERROR";
+    const errMsg =
+      err instanceof Error ? err.message : "Terjadi kesalahan sistem";
+    console.error(
+      `[ACTION_HAPUS_AKUN_PASIEN] Gagal: code=${errCode} message=${errMsg}`,
+    );
     return {
       success: false,
       error: petaGalatPrisma(err, "Gagal menghapus akun login pasien."),
@@ -173,6 +179,12 @@ export async function hapusAkunBelumTertautAction(
       message: `Akun ${res.emailDihapus} berhasil dihapus.`,
     };
   } catch (err) {
+    const errCode = (err as { code?: string })?.code ?? "ACTION_ERROR";
+    const errMsg =
+      err instanceof Error ? err.message : "Terjadi kesalahan sistem";
+    console.error(
+      `[ACTION_HAPUS_AKUN_BELUM_TERTAUT] Gagal: code=${errCode} message=${errMsg}`,
+    );
     return {
       success: false,
       error: petaGalatPrisma(err, "Gagal menghapus akun belum tertaut."),

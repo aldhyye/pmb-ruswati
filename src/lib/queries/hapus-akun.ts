@@ -62,15 +62,18 @@ export async function hapusAkunLoginPasien(
         throw new Error("Gagal menghapus akun autentikasi pengguna.");
       }
 
-      // 4. Panggil Supabase Admin API jika service role key tersedia di server
-      await hapusAuthUserSupabaseAdmin(targetUserId);
-
       return {
         success: true,
         jumlahPasienDilepas,
       };
     });
   } catch (error) {
+    const errCode = (error as { code?: string })?.code ?? "AUTH_DELETE_FAILED";
+    const errMsg =
+      error instanceof Error ? error.message : "Terjadi kesalahan internal";
+    console.error(
+      `[HAPUS_AKUN_LOGIN] Gagal: code=${errCode} message=${errMsg}`,
+    );
     throw new Error(
       petaGalatPrisma(error, "Gagal menghapus akun login pasien."),
     );
@@ -80,7 +83,8 @@ export async function hapusAkunLoginPasien(
 /**
  * Menghapus akun login PASIEN yang BELUM TERTAUT ke data pasien mana pun.
  * Hanya boleh dilakukan oleh peran BIDAN.
- * Menghapus dari Supabase Auth dan baris Profile di database.
+ * Menghapus dari Supabase Auth dan baris Profile di database dalam satu transaksi atomik.
+ * Menggunakan satu jalur penghapusan raw SQL yang sama persis dengan hapusAkunLoginPasien.
  */
 export async function hapusAkunBelumTertaut(
   targetProfileId: string,
@@ -135,16 +139,14 @@ export async function hapusAkunBelumTertaut(
         where: { id: targetProfileId },
       });
 
-      // 2. Hapus baris dari auth.users dengan raw SQL terparameter
+      // 2. Hapus baris dari auth.users dengan raw SQL terparameter (satu jalur tunggal)
       const deletedAuthRows = await tx.$executeRaw(
         Prisma.sql`DELETE FROM auth.users WHERE id = ${targetProfileId}::uuid AND id <> ${adminUserId}::uuid`,
       );
       if (deletedAuthRows === 0) {
-        throw new Error("Gagal menghapus akun autentikasi pengguna.");
+        // Akun yatim (ada di public.profiles tetapi sudah tidak ada di auth.users)
+        console.warn("akun yatim dibersihkan");
       }
-
-      // 3. Panggil Supabase Admin API jika service role key tersedia di server
-      await hapusAuthUserSupabaseAdmin(targetProfileId);
 
       return {
         success: true,
@@ -152,28 +154,14 @@ export async function hapusAkunBelumTertaut(
       };
     });
   } catch (error) {
+    const errCode = (error as { code?: string })?.code ?? "AUTH_DELETE_FAILED";
+    const errMsg =
+      error instanceof Error ? error.message : "Terjadi kesalahan internal";
+    console.error(
+      `[HAPUS_AKUN_BELUM_TERTAUT] Gagal: code=${errCode} message=${errMsg}`,
+    );
     throw new Error(
       petaGalatPrisma(error, "Gagal menghapus akun belum tertaut."),
     );
   }
 }
-
-/**
- * Helper internal untuk memanggil Supabase Admin API jika service role key dikonfigurasi di server.
- */
-async function hapusAuthUserSupabaseAdmin(userId: string) {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!serviceKey || !projectUrl) return;
-
-  try {
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabaseAdmin = createClient(projectUrl, serviceKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-    await supabaseAdmin.auth.admin.deleteUser(userId);
-  } catch {
-    // Diabaikan bila sudah dihapus oleh raw SQL atau kunci tidak aktif
-  }
-}
-

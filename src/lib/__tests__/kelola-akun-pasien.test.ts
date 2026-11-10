@@ -111,6 +111,7 @@ describe("Prompt 20 — Kelola Akun Portal Pasien", () => {
     await flushTurnCache();
     callOrder.length = 0;
     vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("1. Pasien tidak bisa memanggil aksi bidan (putus tautan / hapus akun login)", async () => {
