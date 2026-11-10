@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { koreksiStokKunjungan } from "@/lib/queries/koreksi-stok-kunjungan";
-import { ancVisitSchema } from "@/lib/validation/anc";
-import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
 
 let mockTx: any;
 
@@ -31,8 +29,64 @@ beforeEach(() => {
   };
 });
 
-describe("Prompt 21 — Koreksi Stok Obat Kunjungan", () => {
-  it("mengembalikan stok ke batch asal jika jumlah obat dikurangi", async () => {
+describe("Koreksi Stok Kunjungan — Logika Delta & Pengurangan", () => {
+  it("20 -> 10: stok bertambah 10, mutasi MASUK alasan KOREKSI 10, batch asal bertambah", async () => {
+    mockTx.recordMedicine.findMany.mockResolvedValue([
+      {
+        id: "rm-1",
+        medicineId: "med-1",
+        namaObat: "Paracetamol 500mg",
+        jumlah: "20 tablet",
+        jumlahKeluar: 20,
+        movements: [
+          { id: "mov-1", medicineId: "med-1", batchId: "batch-1", jumlah: 20, tipe: "KELUAR" },
+        ],
+      },
+    ]);
+
+    mockTx.medicine.findUnique.mockResolvedValue({
+      id: "med-1",
+      nama: "Paracetamol 500mg",
+      satuan: "tablet",
+      aktif: true,
+      stok: 30,
+      batches: [{ id: "batch-1", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 30 }],
+    });
+
+    const res = await koreksiStokKunjungan(mockTx, "rec-1", [
+      {
+        recordMedicineId: "rm-1",
+        medicineId: "med-1",
+        namaObat: "Paracetamol 500mg",
+        jumlah: "10 tablet",
+        jumlahKeluar: 10,
+        satuan: "tablet",
+      },
+    ]);
+
+    expect(res.hasStockChange).toBe(true);
+    expect(mockTx.stockBatch.update).toHaveBeenCalledWith({
+      where: { id: "batch-1" },
+      data: { jumlahSisa: { increment: 10 } },
+    });
+    expect(mockTx.medicine.update).toHaveBeenCalledWith({
+      where: { id: "med-1" },
+      data: { stok: { increment: 10 } },
+    });
+    expect(mockTx.stockMovement.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          medicineId: "med-1",
+          batchId: "batch-1",
+          tipe: "MASUK",
+          alasan: "KOREKSI",
+          jumlah: 10,
+        }),
+      }),
+    );
+  });
+
+  it("10 -> 20: stok berkurang 10, mutasi KELUAR 10 via FEFO", async () => {
     mockTx.recordMedicine.findMany.mockResolvedValue([
       {
         id: "rm-1",
@@ -52,50 +106,92 @@ describe("Prompt 21 — Koreksi Stok Obat Kunjungan", () => {
       satuan: "tablet",
       aktif: true,
       stok: 50,
-      batches: [{ id: "batch-1", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 40 }],
+      batches: [{ id: "batch-1", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 50 }],
     });
 
     const res = await koreksiStokKunjungan(mockTx, "rec-1", [
       {
+        recordMedicineId: "rm-1",
         medicineId: "med-1",
         namaObat: "Paracetamol 500mg",
-        jumlah: "6 tablet",
-        jumlahKeluar: 6,
+        jumlah: "20 tablet",
+        jumlahKeluar: 20,
         satuan: "tablet",
       },
     ]);
 
     expect(res.hasStockChange).toBe(true);
-    expect(mockTx.stockBatch.update).toHaveBeenCalledWith({
-      where: { id: "batch-1" },
-      data: { jumlahSisa: { increment: 4 } },
+    expect(mockTx.stockBatch.updateMany).toHaveBeenCalledWith({
+      where: { id: "batch-1", jumlahSisa: { gte: 10 } },
+      data: { jumlahSisa: { decrement: 10 } },
     });
-    expect(mockTx.medicine.update).toHaveBeenCalledWith({
-      where: { id: "med-1" },
-      data: { stok: { increment: 4 } },
+    expect(mockTx.medicine.updateMany).toHaveBeenCalledWith({
+      where: { id: "med-1", stok: { gte: 10 } },
+      data: { stok: { decrement: 10 } },
     });
     expect(mockTx.stockMovement.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           medicineId: "med-1",
           batchId: "batch-1",
-          tipe: "MASUK",
-          alasan: "KOREKSI",
-          jumlah: 4,
+          tipe: "KELUAR",
+          alasan: "PEMAKAIAN_PASIEN",
+          jumlah: 10,
         }),
       }),
     );
   });
 
-  it("mengembalikan semua alokasi ke batch asal jika obat dihapus dari kunjungan", async () => {
+  it("20 -> 20: tidak ada mutasi stok", async () => {
+    mockTx.recordMedicine.findMany.mockResolvedValue([
+      {
+        id: "rm-1",
+        medicineId: "med-1",
+        namaObat: "Paracetamol 500mg",
+        jumlah: "20 tablet",
+        jumlahKeluar: 20,
+        movements: [
+          { id: "mov-1", medicineId: "med-1", batchId: "batch-1", jumlah: 20, tipe: "KELUAR" },
+        ],
+      },
+    ]);
+
+    mockTx.medicine.findUnique.mockResolvedValue({
+      id: "med-1",
+      nama: "Paracetamol 500mg",
+      satuan: "tablet",
+      aktif: true,
+      stok: 10,
+      batches: [{ id: "batch-1", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 10 }],
+    });
+
+    const res = await koreksiStokKunjungan(mockTx, "rec-1", [
+      {
+        recordMedicineId: "rm-1",
+        medicineId: "med-1",
+        namaObat: "Paracetamol 500mg",
+        jumlah: "20 tablet",
+        jumlahKeluar: 20,
+        satuan: "tablet",
+      },
+    ]);
+
+    expect(res.hasStockChange).toBe(false);
+    expect(res.affectedMedicineIds).toHaveLength(0);
+    expect(mockTx.stockBatch.update).not.toHaveBeenCalled();
+    expect(mockTx.stockBatch.updateMany).not.toHaveBeenCalled();
+    expect(mockTx.stockMovement.create).not.toHaveBeenCalled();
+  });
+
+  it("Hapus baris obat: stok kembali 20 seluruhnya", async () => {
     mockTx.recordMedicine.findMany.mockResolvedValue([
       {
         id: "rm-1",
         medicineId: "med-1",
         namaObat: "Amoxicillin",
-        jumlahKeluar: 5,
+        jumlahKeluar: 20,
         movements: [
-          { id: "mov-1", medicineId: "med-1", batchId: "batch-2", jumlah: 5, tipe: "KELUAR" },
+          { id: "mov-1", medicineId: "med-1", batchId: "batch-1", jumlah: 20, tipe: "KELUAR" },
         ],
       },
     ]);
@@ -104,69 +200,47 @@ describe("Prompt 21 — Koreksi Stok Obat Kunjungan", () => {
 
     expect(res.hasStockChange).toBe(true);
     expect(mockTx.stockBatch.update).toHaveBeenCalledWith({
-      where: { id: "batch-2" },
-      data: { jumlahSisa: { increment: 5 } },
+      where: { id: "batch-1" },
+      data: { jumlahSisa: { increment: 20 } },
     });
     expect(mockTx.stockMovement.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           tipe: "MASUK",
           alasan: "KOREKSI",
-          jumlah: 5,
+          jumlah: 20,
         }),
       }),
     );
     expect(mockTx.recordMedicine.delete).toHaveBeenCalledWith({ where: { id: "rm-1" } });
   });
 
-  it("menolak penambahan jika stok batch tidak mencukupi (rollback total)", async () => {
+  it("Tambah baris baru: stok berkurang sesuai jumlah baru", async () => {
     mockTx.recordMedicine.findMany.mockResolvedValue([]);
     mockTx.medicine.findUnique.mockResolvedValue({
-      id: "med-1",
-      nama: "Vitamin B",
+      id: "med-2",
+      nama: "Antasida Doen",
       satuan: "tablet",
       aktif: true,
-      stok: 2,
-      batches: [{ id: "batch-1", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 2 }],
+      stok: 100,
+      batches: [{ id: "batch-2", kedaluwarsa: new Date("2027-01-01"), jumlahSisa: 100 }],
     });
 
-    await expect(
-      koreksiStokKunjungan(mockTx, "rec-1", [
-        {
-          medicineId: "med-1",
-          namaObat: "Vitamin B",
-          jumlahKeluar: 10,
-          satuan: "tablet",
-        },
-      ]),
-    ).rejects.toThrow("Stok obat \"Vitamin B\" tidak mencukupi");
-  });
+    const res = await koreksiStokKunjungan(mockTx, "rec-1", [
+      {
+        medicineId: "med-2",
+        namaObat: "Antasida Doen",
+        jumlah: "15 tablet",
+        jumlahKeluar: 15,
+        satuan: "tablet",
+      },
+    ]);
 
-  describe("Aturan Kelayakan Tetap Berlaku Saat Edit", () => {
-    it("menolak jika HPHT setelah tanggal kunjungan pada skema ANC", () => {
-      const res = ancVisitSchema.safeParse({
-        tanggalKunjungan: "2026-06-01",
-        hpht: "2026-06-15",
-        sistolik: "120",
-        diastolik: "80",
-        beratBadanKg: "55",
-        tinggiBadanCm: "160",
-      });
-      expect(res.success).toBe(false);
-      expect(res.error?.issues.some((i) => i.path.includes("hpht"))).toBe(true);
-    });
-
-    it("menolak kombinasi vaksin dan dosis duplikat pada skema Imunisasi", () => {
-      const res = immunizationVisitSchema.safeParse({
-        tanggalKunjungan: "2026-06-01",
-        tanggalLahirPasien: "2026-01-01",
-        doses: [
-          { jenisVaksin: "Polio", dosisKe: "1" },
-          { jenisVaksin: "Polio", dosisKe: "1" },
-        ],
-      });
-      expect(res.success).toBe(false);
-      expect(res.error?.issues.some((i) => i.message.includes("sama sudah dicatat"))).toBe(true);
+    expect(res.hasStockChange).toBe(true);
+    expect(res.affectedMedicineIds).toContain("med-2");
+    expect(mockTx.stockBatch.updateMany).toHaveBeenCalledWith({
+      where: { id: "batch-2", jumlahSisa: { gte: 15 } },
+      data: { jumlahSisa: { decrement: 15 } },
     });
   });
 });

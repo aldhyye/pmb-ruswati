@@ -223,8 +223,15 @@ export function apakahAdaPerubahanKunjungan(
       if (normStr(o.namaObat) !== normStr(b.namaObat)) return true;
       if (normStr(o.aturanPakai) !== normStr(b.aturanPakai)) return true;
       const oKeluar = o.jumlahKeluar ?? null;
-      const bKeluar = b.jumlahKeluar ?? null;
+      let bKeluar = b.jumlahKeluar ?? null;
+      if (bKeluar === null && b.jumlah) {
+        const parsed = parseInt(b.jumlah.split(/\s+/)[0], 10);
+        if (!isNaN(parsed)) bKeluar = parsed;
+      }
       if (oKeluar !== bKeluar) return true;
+      const oAmt = o.jumlah ? o.jumlah.split(/\s+/)[0] : null;
+      const bAmt = b.jumlah ? b.jumlah.split(/\s+/)[0] : null;
+      if (normStr(oAmt) !== normStr(bAmt)) return true;
     }
   }
 

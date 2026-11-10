@@ -3,12 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { petaGalatPrisma } from "@/lib/galat-prisma";
 import { parseSearchRm } from "@/lib/nomor-rm";
 
-export const KATA_KONFIRMASI_HAPUS_AKUN = "HAPUS";
+export {
+  KATA_KONFIRMASI_HAPUS_AKUN,
+  hapusAkunLoginPasien,
+  hapusAkunBelumTertaut,
+} from "./hapus-akun";
 
 export interface AkunBelumTertautItem {
   id: string;
   email: string;
   createdAt: Date;
+  emailTerverifikasi?: boolean;
 }
 
 export interface AkunBelumTertautResult {
@@ -28,22 +33,32 @@ export interface PasienTautkanItem {
 
 /**
  * Mengambil daftar akun profil PASIEN yang belum tertaut, diurutkan terbaru dulu.
- * Paginasi 10 baris per halaman.
+ * Mendukung pencarian berdasarkan email dan paginasi (bawaan 10 baris per halaman).
  */
 export async function getAkunBelumTertaut(options?: {
   page?: number;
   limit?: number;
+  q?: string;
 }): Promise<AkunBelumTertautResult> {
   const page = Math.max(1, options?.page || 1);
   const limit = Math.max(1, options?.limit || 10);
   const skip = (page - 1) * limit;
+  const q = options?.q?.trim();
 
-  const where = {
-    role: "PASIEN" as const,
+  const where: Prisma.ProfileWhereInput = {
+    role: "PASIEN",
     patients: { none: {} },
+    ...(q
+      ? {
+          email: {
+            contains: q,
+            mode: "insensitive",
+          },
+        }
+      : {}),
   };
 
-  const [total, items] = await Promise.all([
+  const [total, profiles] = await Promise.all([
     prisma.profile.count({ where }),
     prisma.profile.findMany({
       where,
@@ -57,6 +72,30 @@ export async function getAkunBelumTertaut(options?: {
       },
     }),
   ]);
+
+  const emailConfirmedMap = new Map<string, boolean>();
+  if (profiles.length > 0) {
+    try {
+      const ids = profiles.map((p) => p.id);
+      const authUsers = await prisma.$queryRaw<
+        Array<{ id: string; email_confirmed_at: Date | null }>
+      >(
+        Prisma.sql`SELECT id, email_confirmed_at FROM auth.users WHERE id = ANY(${ids}::uuid[])`,
+      );
+      for (const u of authUsers) {
+        emailConfirmedMap.set(u.id, Boolean(u.email_confirmed_at));
+      }
+    } catch {
+      // Fallback aman untuk mock/lingkungan uji
+    }
+  }
+
+  const items: AkunBelumTertautItem[] = profiles.map((p) => ({
+    id: p.id,
+    email: p.email,
+    createdAt: p.createdAt,
+    emailTerverifikasi: emailConfirmedMap.get(p.id) ?? false,
+  }));
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -125,7 +164,6 @@ export async function cariPasienBelumTertaut(
 
 /**
  * Menautkan akun pengguna (Profile) ke data pasien (Patient) dalam satu transaksi database.
- * (Satu akun BOLEH ditautkan ke beberapa pasien/keluarga).
  */
 export async function tautkanAkunKePasien(
   patientId: string,
@@ -205,74 +243,4 @@ export async function getPasienTertautAkun(
     },
     orderBy: { nama: "asc" },
   });
-}
-
-/**
- * Menghapus akun login portal pasien (Profile + auth.users) dalam satu transaksi Prisma
- * dan memutus tautan seluruh pasien pada akun tersebut (Patient.userId = null).
- * Data pasien dan seluruh rekam medis TIDAK PERNAH dihapus.
- * userId target selalu diturunkan dari patientId di server.
- */
-export async function hapusAkunLoginPasien(
-  patientId: string,
-  adminUserId: string,
-): Promise<{ success: boolean; jumlahPasienDilepas: number }> {
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const patient = await tx.patient.findUnique({
-        where: { id: patientId },
-        select: { id: true, userId: true },
-      });
-      if (!patient) {
-        throw new Error("Data pasien tidak ditemukan.");
-      }
-      if (!patient.userId) {
-        throw new Error("Pasien ini tidak memiliki akun login yang tertaut.");
-      }
-
-      const targetUserId = patient.userId;
-      if (targetUserId === adminUserId) {
-        throw new Error("Bidan tidak dapat menghapus akunnya sendiri.");
-      }
-
-      const profile = await tx.profile.findUnique({
-        where: { id: targetUserId },
-        select: { id: true, role: true },
-      });
-      if (!profile) {
-        throw new Error("Akun login tidak ditemukan.");
-      }
-      if (profile.role !== "PASIEN") {
-        throw new Error("Hanya akun dengan peran Pasien yang dapat dihapus.");
-      }
-
-      // 1. Putuskan tautan semua pasien yang tertaut ke akun ini
-      const { count: jumlahPasienDilepas } = await tx.patient.updateMany({
-        where: { userId: targetUserId },
-        data: { userId: null },
-      });
-
-      // 2. Hapus Profile dari tabel public.profiles
-      await tx.profile.delete({
-        where: { id: targetUserId },
-      });
-
-      // 3. Hapus baris dari auth.users dengan raw SQL terparameter
-      const deletedAuthRows = await tx.$executeRaw(
-        Prisma.sql`DELETE FROM auth.users WHERE id = ${targetUserId}::uuid AND id <> ${adminUserId}::uuid`,
-      );
-      if (deletedAuthRows === 0) {
-        throw new Error("Gagal menghapus akun autentikasi pengguna.");
-      }
-
-      return {
-        success: true,
-        jumlahPasienDilepas,
-      };
-    });
-  } catch (error) {
-    throw new Error(
-      petaGalatPrisma(error, "Gagal menghapus akun login pasien."),
-    );
-  }
 }

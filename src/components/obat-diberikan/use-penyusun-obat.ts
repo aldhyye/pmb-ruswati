@@ -80,18 +80,27 @@ export function usePenyusunObat({
     }
   }, [editingIndex]);
 
+  const stokTersediaEfektif = useMemo(() => {
+    if (!selectedMed) return null;
+    const isSame = Boolean(editingItem && editingItem.medicineId === selectedMed.id);
+    const oldQty = isSame
+      ? (editingItem?.jumlahKeluarLama ?? editingItem?.jumlahKeluar ?? (Number(editingItem?.jumlah) || 0))
+      : 0;
+    return (selectedMed.stokTersedia ?? 0) + oldQty;
+  }, [selectedMed, editingItem]);
+
   // Cek apakah butuh isian kurangi stok manual
   const statusPengurangan = useMemo(() => {
     if (!selectedMed) return null;
     return hitungPenguranganStok({
       isCustom: false,
       satuanStok: selectedMed.satuan,
-      stokTersedia: selectedMed.stokTersedia,
+      stokTersedia: stokTersediaEfektif ?? selectedMed.stokTersedia,
       jumlahInput: jumlah,
       satuanInput: satuan,
       kurangiStokManual: kurangiStokManual.trim() !== "" ? kurangiStokManual : 0,
     });
-  }, [selectedMed, jumlah, satuan, kurangiStokManual]);
+  }, [selectedMed, stokTersediaEfektif, jumlah, satuan, kurangiStokManual]);
 
   const butuhKurangiStokManual = Boolean(selectedMed && statusPengurangan?.butuhManual);
 
@@ -213,6 +222,7 @@ export function usePenyusunObat({
 
   return {
     selectedMed,
+    stokTersediaEfektif,
     customNama,
     isCustom,
     jumlah,

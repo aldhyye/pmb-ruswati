@@ -32,6 +32,7 @@ export function SheetObatMobile({
     query,
     setQuery,
     selectedMed,
+    stokTersediaEfektif,
     customNama,
     isCustom,
     jumlah,
@@ -105,7 +106,7 @@ export function SheetObatMobile({
                   </p>
                   <p className="text-xs text-ink-2">
                     {selectedMed
-                      ? `Stok tersedia: ${selectedMed.stokTersedia} ${selectedMed.satuan}`
+                      ? `Stok tersedia: ${stokTersediaEfektif ?? selectedMed.stokTersedia} ${selectedMed.satuan}`
                       : "Obat lain (tidak mengurangi stok)"}
                   </p>
                 </div>

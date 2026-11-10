@@ -6,7 +6,6 @@ import { formatTanggal } from "@/lib/format";
 import { formatNomorRm } from "@/lib/nomor-rm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { BackLink } from "@/components/navigation/back-link";
 import { HeartPulse, Syringe, ShieldCheck, Stethoscope, Edit3, History } from "lucide-react";
 import { VisitDetailAnc } from "./_components/visit-detail-anc";

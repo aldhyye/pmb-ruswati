@@ -80,10 +80,22 @@ export function validasiDanBentukItemObat({
     }
   }
 
+  const oldItem = editingIndex !== null ? existingItems[editingIndex] : null;
+  const isSameMed = Boolean(
+    oldItem && selectedMed && oldItem.medicineId === selectedMed.id,
+  );
+  const oldUsage = isSameMed
+    ? (oldItem?.jumlahKeluarLama ?? oldItem?.jumlahKeluar ?? (Number(oldItem?.jumlah) || 0))
+    : 0;
+  const effectiveStok =
+    selectedMed?.stokTersedia !== undefined
+      ? selectedMed.stokTersedia + oldUsage
+      : undefined;
+
   const pengurangan = hitungPenguranganStok({
     isCustom: !selectedMed,
     satuanStok: selectedMed?.satuan,
-    stokTersedia: selectedMed?.stokTersedia,
+    stokTersedia: effectiveStok,
     jumlahInput: trimmedJumlah,
     satuanInput: trimmedSatuan,
     kurangiStokManual,
@@ -99,12 +111,14 @@ export function validasiDanBentukItemObat({
   return {
     success: true,
     item: {
+      recordMedicineId: isSameMed ? (oldItem?.recordMedicineId || undefined) : undefined,
       medicineId: selectedMed ? selectedMed.id : null,
       namaObat: trimmedNama,
       jumlah: trimmedJumlah,
       satuan: trimmedSatuan,
       aturanPakai: aturanPakai.trim() || undefined,
       jumlahKeluar: pengurangan.otomatis ? undefined : pengurangan.jumlahKeluar,
+      jumlahKeluarLama: isSameMed ? oldUsage : undefined,
       satuanStok: selectedMed?.satuan,
       stokTersedia: selectedMed?.stokTersedia,
     },

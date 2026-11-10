@@ -39,6 +39,7 @@ export const PenyusunObatDesktop = React.forwardRef<
 ) {
   const {
     selectedMed,
+    stokTersediaEfektif,
     isCustom,
     jumlah,
     setJumlah,
@@ -214,7 +215,7 @@ export const PenyusunObatDesktop = React.forwardRef<
             <p>
               Stok tersedia:{" "}
               <span className="font-semibold text-ink tabular-nums">
-                {selectedMed.stokTersedia} {selectedMed.satuan}
+                {stokTersediaEfektif ?? selectedMed.stokTersedia} {selectedMed.satuan}
               </span>
             </p>
           )}

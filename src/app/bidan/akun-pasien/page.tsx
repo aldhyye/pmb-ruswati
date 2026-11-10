@@ -9,19 +9,22 @@ export const metadata = {
 interface PageProps {
   searchParams: Promise<{
     page?: string;
+    q?: string;
   }>;
 }
 
 export default async function AkunPasienPage({ searchParams }: PageProps) {
   await requireBidan();
 
-  const { page: rawPage } = await searchParams;
+  const { page: rawPage, q } = await searchParams;
   const page = parseInt(rawPage || "1", 10) || 1;
+  const searchQuery = typeof q === "string" ? q.trim() : "";
 
   const data = await getAkunBelumTertaut({
     page,
     limit: 10,
+    q: searchQuery,
   });
 
-  return <AkunPasienView data={data} />;
+  return <AkunPasienView data={data} query={searchQuery} />;
 }

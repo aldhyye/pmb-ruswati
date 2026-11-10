@@ -73,12 +73,15 @@ export default async function EditVisitPage({ params }: PageProps) {
       o.medicine?.satuan || (parts.length > 1 ? parts.slice(1).join(" ") : "tablet");
 
     return {
+      recordMedicineId: o.id,
       medicineId: o.medicineId || undefined,
       namaObat: o.namaObat,
       jumlah: amountPart,
       satuan: unitPart,
       aturanPakai: o.aturanPakai || "",
       jumlahKeluar: o.jumlahKeluar ?? undefined,
+      jumlahKeluarLama: o.jumlahKeluar ?? (Number(amountPart) || 0),
+      satuanStok: o.medicine?.satuan || unitPart,
     };
   });
 

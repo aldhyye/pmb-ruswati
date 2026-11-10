@@ -95,17 +95,26 @@ export function useSheetObatForm({
     };
   }, [isOpen]);
 
+  const stokTersediaEfektif = useMemo(() => {
+    if (!selectedMed) return null;
+    const isSame = Boolean(initialItem && initialItem.medicineId === selectedMed.id);
+    const oldQty = isSame
+      ? (initialItem?.jumlahKeluarLama ?? initialItem?.jumlahKeluar ?? (Number(initialItem?.jumlah) || 0))
+      : 0;
+    return (selectedMed.stokTersedia ?? 0) + oldQty;
+  }, [selectedMed, initialItem]);
+
   const statusPengurangan = useMemo(() => {
     if (!selectedMed) return null;
     return hitungPenguranganStok({
       isCustom: false,
       satuanStok: selectedMed.satuan,
-      stokTersedia: selectedMed.stokTersedia,
+      stokTersedia: stokTersediaEfektif ?? selectedMed.stokTersedia,
       jumlahInput: jumlah,
       satuanInput: satuan,
       kurangiStokManual: kurangiStokManual.trim() !== "" ? kurangiStokManual : 0,
     });
-  }, [selectedMed, jumlah, satuan, kurangiStokManual]);
+  }, [selectedMed, stokTersediaEfektif, jumlah, satuan, kurangiStokManual]);
 
   const butuhKurangiStokManual = Boolean(selectedMed && statusPengurangan?.butuhManual);
 
@@ -164,6 +173,7 @@ export function useSheetObatForm({
     query,
     setQuery,
     selectedMed,
+    stokTersediaEfektif,
     customNama,
     isCustom,
     jumlah,

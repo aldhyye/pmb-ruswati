@@ -10,12 +10,56 @@ export interface KoreksiStokResult {
 }
 
 /**
+ * Mengembalikan stok ke batch asal dengan metode LIFO (alokasi terakhir dikembalikan dulu).
+ */
+async function kembalikanStokLifo(
+  tx: Prisma.TransactionClient,
+  medId: string,
+  recordMedicineId: string | null,
+  recordId: string,
+  movements: Array<{ batchId: string | null; jumlah: number }>,
+  jumlahHarusKembali: number,
+  catatanAksi: string,
+) {
+  let sisa = jumlahHarusKembali;
+  for (const mov of movements) {
+    if (sisa <= 0) break;
+    if (!mov.batchId) continue;
+
+    const kembalikan = Math.min(sisa, mov.jumlah);
+    if (kembalikan <= 0) continue;
+
+    await tx.stockBatch.update({
+      where: { id: mov.batchId },
+      data: { jumlahSisa: { increment: kembalikan } },
+    });
+    await tx.medicine.update({
+      where: { id: medId },
+      data: { stok: { increment: kembalikan } },
+    });
+    await tx.stockMovement.create({
+      data: {
+        medicineId: medId,
+        batchId: mov.batchId,
+        recordMedicineId,
+        tipe: "MASUK",
+        alasan: "KOREKSI",
+        jumlah: kembalikan,
+        catatan: `${catatanAksi} (${recordId})`,
+      },
+    });
+    sisa -= kembalikan;
+  }
+}
+
+/**
  * Mengoreksi stok obat pada rekam medis kunjungan:
- * 1. Menghitung selisih obat lama vs obat baru.
- * 2. Jika obat dikurangi, kembalikan ke batch asal (LIFO dari mutasi KELUAR lama).
- * 3. Jika obat ditambah, kurangi via FEFO (keluarkanStok).
- * 4. Jika obat dihapus, kembalikan semua mutasi KELUAR ke batch masing-masing.
- * 5. Membuat mutasi baru (tipe MASUK, alasan KOREKSI), tanpa menghapus mutasi lama.
+ * 1. Menghitung delta = jumlahBaru - jumlahLama.
+ * 2. delta < 0: kembalikan |delta| ke batch asal via LIFO (MASUK KOREKSI).
+ * 3. delta > 0: kurangi delta via FEFO (keluarkanStok). Cek stok cukup hanya terhadap delta.
+ * 4. delta == 0: tidak ada mutasi stok.
+ * 5. Baris dihapus: kembalikan seluruh jumlahLama ke batch asal.
+ * 6. Baris baru: kurangi jumlahBaru via FEFO.
  */
 export async function koreksiStokKunjungan(
   tx: Prisma.TransactionClient,
@@ -25,18 +69,17 @@ export async function koreksiStokKunjungan(
   const affectedMedicineIds = new Set<string>();
   let hasStockChange = false;
 
-  // 1. Ambil obat lama beserta pergerakan stoknya
+  // 1. Ambil obat lama beserta pergerakan stok KELUAR (urut LIFO: terbaru dulu)
   const oldMedicines = await tx.recordMedicine.findMany({
     where: { recordId },
     include: {
       movements: {
         where: { tipe: "KELUAR" },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       },
     },
   });
 
-  // Filter input obat baru yang valid (punya nama)
   const validBaru = obatBaruList.filter((b) => Boolean(b.namaObat?.trim()));
   const matchedOldIds = new Set<string>();
 
@@ -44,15 +87,26 @@ export async function koreksiStokKunjungan(
     const medId = baru.medicineId?.trim() || null;
     const isFromStock = Boolean(medId);
 
-    // Cari entri lama yang cocok (berdasarkan medicineId atau namaObat)
-    const matchedOld = oldMedicines.find((old) => {
-      if (matchedOldIds.has(old.id)) return false;
-      if (medId && old.medicineId === medId) return true;
-      if (!medId && !old.medicineId && old.namaObat.toLowerCase() === baru.namaObat.trim().toLowerCase()) {
-        return true;
-      }
-      return false;
-    });
+    // Cari entri lama yang cocok
+    let matchedOld = baru.recordMedicineId
+      ? oldMedicines.find(
+          (old) =>
+            !matchedOldIds.has(old.id) &&
+            old.id === baru.recordMedicineId &&
+            ((medId && old.medicineId === medId) || (!medId && !old.medicineId)),
+        )
+      : undefined;
+
+    if (!matchedOld) {
+      matchedOld = oldMedicines.find((old) => {
+        if (matchedOldIds.has(old.id)) return false;
+        if (medId && old.medicineId === medId) return true;
+        if (!medId && !old.medicineId && old.namaObat.toLowerCase() === baru.namaObat.trim().toLowerCase()) {
+          return true;
+        }
+        return false;
+      });
+    }
 
     if (matchedOld) {
       matchedOldIds.add(matchedOld.id);
@@ -74,6 +128,9 @@ export async function koreksiStokKunjungan(
       }
 
       const stokTersedia = hitungStokTersedia(med.batches);
+      const jumlahKeluarLama = matchedOld ? (matchedOld.jumlahKeluar ?? 0) : 0;
+      const stokTersediaEfektif = stokTersedia + jumlahKeluarLama;
+
       const inputJumlah = baru.jumlah
         ? String(baru.jumlah)
         : baru.jumlahKeluar !== undefined && baru.jumlahKeluar !== null
@@ -84,7 +141,7 @@ export async function koreksiStokKunjungan(
       const pengurangan = hitungPenguranganStok({
         isCustom: false,
         satuanStok: med.satuan,
-        stokTersedia,
+        stokTersedia: stokTersediaEfektif,
         jumlahInput: inputJumlah,
         satuanInput: inputSatuan,
         kurangiStokManual: baru.jumlahKeluar,
@@ -101,59 +158,46 @@ export async function koreksiStokKunjungan(
       }
 
       if (matchedOld) {
-        const jumlahKeluarLama = matchedOld.jumlahKeluar ?? 0;
         const delta = jumlahKeluarBaru - jumlahKeluarLama;
 
         if (delta > 0) {
-          // Penambahan: keluarkan tambahan via FEFO
+          if (delta > stokTersedia) {
+            throw new Error(
+              `Stok obat "${med.nama}" tidak mencukupi untuk penambahan ${delta} ${med.satuan} (tersedia: ${stokTersedia} ${med.satuan}).`,
+            );
+          }
           hasStockChange = true;
           affectedMedicineIds.add(medId);
           await keluarkanStok(tx, medId, delta, matchedOld.id);
         } else if (delta < 0) {
-          // Pengurangan: kembalikan ke batch asal
           hasStockChange = true;
           affectedMedicineIds.add(medId);
-          let sisaHarusKembali = Math.abs(delta);
-
-          for (const mov of matchedOld.movements) {
-            if (sisaHarusKembali <= 0) break;
-            if (!mov.batchId) continue;
-
-            const kembalikan = Math.min(sisaHarusKembali, mov.jumlah);
-            await tx.stockBatch.update({
-              where: { id: mov.batchId },
-              data: { jumlahSisa: { increment: kembalikan } },
-            });
-            await tx.medicine.update({
-              where: { id: medId },
-              data: { stok: { increment: kembalikan } },
-            });
-            await tx.stockMovement.create({
-              data: {
-                medicineId: medId,
-                batchId: mov.batchId,
-                recordMedicineId: matchedOld.id,
-                tipe: "MASUK",
-                alasan: "KOREKSI",
-                jumlah: kembalikan,
-                catatan: `Koreksi pengurangan obat kunjungan (${recordId})`,
-              },
-            });
-            sisaHarusKembali -= kembalikan;
-          }
+          await kembalikanStokLifo(
+            tx,
+            medId,
+            matchedOld.id,
+            recordId,
+            matchedOld.movements,
+            Math.abs(delta),
+            "Koreksi pengurangan obat kunjungan",
+          );
         }
 
-        // Perbarui entri RecordMedicine lama
         await tx.recordMedicine.update({
           where: { id: matchedOld.id },
           data: {
+            namaObat: med.nama,
             jumlahKeluar: jumlahKeluarBaru,
             jumlah: jumlahTextBaru,
             aturanPakai: baru.aturanPakai?.trim() || null,
           },
         });
       } else {
-        // Obat stok baru ditambahkan ke kunjungan
+        if (jumlahKeluarBaru > stokTersedia) {
+          throw new Error(
+            `Stok obat "${med.nama}" tidak mencukupi. Tersedia: ${stokTersedia} ${med.satuan}, diminta: ${jumlahKeluarBaru} ${med.satuan}.`,
+          );
+        }
         hasStockChange = true;
         affectedMedicineIds.add(medId);
         const createdRm = await tx.recordMedicine.create({
@@ -214,35 +258,21 @@ export async function koreksiStokKunjungan(
   for (const old of oldMedicines) {
     if (matchedOldIds.has(old.id)) continue;
 
-    // Jika memiliki mutasi keluar, kembalikan seluruhnya ke batch asal
     if (old.medicineId && old.movements.length > 0) {
       hasStockChange = true;
       affectedMedicineIds.add(old.medicineId);
 
-      for (const mov of old.movements) {
-        if (!mov.batchId) continue;
-        await tx.stockBatch.update({
-          where: { id: mov.batchId },
-          data: { jumlahSisa: { increment: mov.jumlah } },
-        });
-        await tx.medicine.update({
-          where: { id: old.medicineId },
-          data: { stok: { increment: mov.jumlah } },
-        });
-        await tx.stockMovement.create({
-          data: {
-            medicineId: old.medicineId,
-            batchId: mov.batchId,
-            recordMedicineId: null, // dilepas agar RecordMedicine bisa dihapus aman
-            tipe: "MASUK",
-            alasan: "KOREKSI",
-            jumlah: mov.jumlah,
-            catatan: `Koreksi penghapusan obat dari kunjungan (${recordId})`,
-          },
-        });
-      }
+      const totalKeluar = old.jumlahKeluar ?? old.movements.reduce((sum, m) => sum + m.jumlah, 0);
+      await kembalikanStokLifo(
+        tx,
+        old.medicineId,
+        null,
+        recordId,
+        old.movements,
+        totalKeluar,
+        "Koreksi penghapusan obat dari kunjungan",
+      );
 
-      // Lepaskan tautan mutasi sebelum menghapus RecordMedicine
       await tx.stockMovement.updateMany({
         where: { recordMedicineId: old.id },
         data: { recordMedicineId: null },
@@ -257,4 +287,3 @@ export async function koreksiStokKunjungan(
     affectedMedicineIds: Array.from(affectedMedicineIds),
   };
 }
-

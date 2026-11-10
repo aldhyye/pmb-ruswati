@@ -6,6 +6,7 @@ import {
   tautkanAkunKePasien,
   lepasTautanAkunPasien,
   hapusAkunLoginPasien,
+  hapusAkunBelumTertaut,
   KATA_KONFIRMASI_HAPUS_AKUN,
   cariAkunBelumTertaut,
   cariPasienBelumTertaut,
@@ -144,6 +145,37 @@ export async function getPasienTertautAction(
       success: false,
       data: [],
       error: petaGalatPrisma(err, "Gagal mengambil daftar pasien tertaut."),
+    };
+  }
+}
+
+export async function hapusAkunBelumTertautAction(
+  profileId: string,
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  const { user: bidanUser } = await requireBidan();
+
+  const targetId = typeof profileId === "string" ? profileId.trim() : "";
+  if (!targetId) {
+    return { success: false, error: "ID akun wajib diisi." };
+  }
+
+  if (targetId === bidanUser.id) {
+    return { success: false, error: "Bidan tidak dapat menghapus akunnya sendiri." };
+  }
+
+  try {
+    const res = await hapusAkunBelumTertaut(targetId, bidanUser.id);
+    revalidatePath("/bidan/akun-pasien");
+    revalidatePath("/bidan/pasien");
+    revalidatePath("/bidan");
+    return {
+      success: true,
+      message: `Akun ${res.emailDihapus} berhasil dihapus.`,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: petaGalatPrisma(err, "Gagal menghapus akun belum tertaut."),
     };
   }
 }

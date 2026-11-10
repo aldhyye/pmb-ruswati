@@ -60,6 +60,7 @@ export function petakanZodKeFieldErrors(
  */
 export const prescribedMedicineItemSchema = z
   .object({
+    recordMedicineId: z.string().trim().optional().nullable(),
     medicineId: z.string().trim().optional().nullable(),
     namaObat: z.string().trim().min(1, "Nama obat wajib diisi"),
     jumlah: z.string().trim().min(1, "Jumlah obat wajib diisi"),
@@ -73,6 +74,12 @@ export const prescribedMedicineItemSchema = z
       0,
       undefined,
       "Kurangi stok harus berupa bilangan bulat 0 atau lebih",
+      true,
+    ),
+    jumlahKeluarLama: optionalNumber(
+      0,
+      undefined,
+      "Jumlah keluar lama harus bilangan bulat non-negatif",
       true,
     ),
     satuanStok: z.string().trim().optional().nullable(),
@@ -102,10 +109,15 @@ export const prescribedMedicineItemSchema = z
     const isFromStock = Boolean(data.medicineId && data.medicineId.trim());
     if (isFromStock) {
       if (data.satuanStok) {
+        const effectiveStok =
+          data.stokTersedia !== undefined && data.stokTersedia !== null
+            ? data.stokTersedia + (data.jumlahKeluarLama ?? 0)
+            : undefined;
+
         const hasil = hitungPenguranganStok({
           isCustom: false,
           satuanStok: data.satuanStok,
-          stokTersedia: data.stokTersedia ?? undefined,
+          stokTersedia: effectiveStok,
           jumlahInput: data.jumlah,
           satuanInput: data.satuan,
           kurangiStokManual: data.jumlahKeluar,

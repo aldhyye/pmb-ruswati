@@ -15,12 +15,14 @@ export interface SimpanObatItemResult {
 }
 
 export interface SimpanObatInputItem {
+  recordMedicineId?: string | null;
   medicineId?: string | null;
   namaObat: string;
   jumlah?: string | null;
   satuan?: string | null;
   aturanPakai?: string | null;
   jumlahKeluar?: number | null;
+  jumlahKeluarLama?: number | null;
   satuanStok?: string | null;
   stokTersedia?: number | null;
 }
