@@ -53,3 +53,7 @@ skills-lock.json
 # Folder audit dan tangkapan layar lokal
 /audit-screens
 audit-screens/
+
+# Backup lokal skrip reset data dummy
+/backup-data
+backup-data/
