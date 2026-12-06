@@ -11,12 +11,19 @@ export interface PasienRow {
   noRm: string;
   nama: string;
   jenisKelamin: string;
+  tanggalLahirStr: string;
   usia: string;
   kategoriUmur: string;
+  namaOrangTua: string;
   alamat: string;
   telepon: string;
   status: string;
   tanggalDaftarStr: string;
+}
+
+function formatTanggalPanjang(date: Date): string {
+  const lengkap = formatTanggalLengkapWib(date);
+  return lengkap.split(", ")[1] || lengkap;
 }
 
 export const laporanPasien: LaporanDefinisi<PasienRow> = {
@@ -43,21 +50,22 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
       id: "no",
       header: "No",
       align: "center",
-      width: 10,
+      width: 9,
       excelType: "number",
       getValue: () => 0,
     },
     {
       id: "noRm",
       header: "No. RM",
-      width: 22,
+      align: "center",
+      width: 17,
       excelType: "string",
       getValue: (r) => r.noRm,
     },
     {
       id: "nama",
       header: "Nama Pasien",
-      width: 38,
+      width: 34,
       excelType: "string",
       getValue: (r) => r.nama,
     },
@@ -65,14 +73,22 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
       id: "jenisKelamin",
       header: "JK",
       align: "center",
-      width: 14,
+      width: 9,
       excelType: "string",
       getValue: (r) => r.jenisKelamin,
     },
     {
+      id: "tanggalLahirStr",
+      header: "Tgl Lahir",
+      align: "center",
+      width: 24,
+      excelType: "string",
+      getValue: (r) => r.tanggalLahirStr,
+    },
+    {
       id: "usia",
       header: "Usia",
-      width: 22,
+      width: 19,
       excelType: "string",
       getValue: (r) => r.usia,
     },
@@ -80,21 +96,28 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
       id: "kategoriUmur",
       header: "Kategori Usia",
       align: "center",
-      width: 24,
+      width: 17,
       excelType: "string",
       getValue: (r) => r.kategoriUmur,
     },
     {
+      id: "namaOrangTua",
+      header: "Nama Orang Tua",
+      width: 27,
+      excelType: "string",
+      getValue: (r) => r.namaOrangTua,
+    },
+    {
       id: "alamat",
       header: "Alamat / Domisili",
-      width: 44,
+      width: 48,
       excelType: "string",
       getValue: (r) => r.alamat,
     },
     {
       id: "telepon",
       header: "Telepon",
-      width: 24,
+      width: 25,
       excelType: "string",
       getValue: (r) => r.telepon,
     },
@@ -102,7 +125,7 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
       id: "status",
       header: "Status",
       align: "center",
-      width: 18,
+      width: 16,
       excelType: "string",
       getValue: (r) => r.status,
     },
@@ -140,6 +163,7 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
           nama: true,
           jenisKelamin: true,
           tanggalLahir: true,
+          namaOrangTua: true,
           alamat: true,
           telepon: true,
           aktif: true,
@@ -165,19 +189,19 @@ export const laporanPasien: LaporanDefinisi<PasienRow> = {
         continue;
       }
 
-      const dStr = formatTanggalLengkapWib(p.createdAt);
-
       rows.push({
         id: p.id,
         noRm: formatNomorRm(p.rmSeq),
         nama: p.nama,
         jenisKelamin: p.jenisKelamin === "LAKI_LAKI" ? "L" : "P",
+        tanggalLahirStr: formatTanggalPanjang(p.tanggalLahir),
         usia: formatUsia(usia),
         kategoriUmur: kat.toUpperCase(),
+        namaOrangTua: p.namaOrangTua?.trim() || "-",
         alamat: p.alamat || "-",
         telepon: p.telepon || "-",
         status: p.aktif ? "Aktif" : "Nonaktif",
-        tanggalDaftarStr: dStr.split(", ")[1] || dStr,
+        tanggalDaftarStr: formatTanggalPanjang(p.createdAt),
       });
     }
 

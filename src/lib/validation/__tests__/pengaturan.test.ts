@@ -130,11 +130,13 @@ describe("clinicSettingSchema - Validasi Pengaturan Praktik", () => {
       kuotaHarian: 10,
       hariBuka: [1],
       maksHariBooking: 14,
-      alamatPraktik: "Jl. Baturraden No. 10, Purwokerto",
+      alamatPraktik: "Desa Sumilir RT 05 RW 02, Kemangkon, Purbalingga",
     });
     expect(resValid.success).toBe(true);
     if (resValid.success) {
-      expect(resValid.data.alamatPraktik).toBe("Jl. Baturraden No. 10, Purwokerto");
+      expect(resValid.data.alamatPraktik).toBe(
+        "Desa Sumilir RT 05 RW 02, Kemangkon, Purbalingga",
+      );
     }
 
     // Kosong menjadi null

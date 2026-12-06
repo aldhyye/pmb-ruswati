@@ -2,12 +2,24 @@ import ExcelJS from "exceljs";
 import type { ClinicSettingData } from "@/lib/queries/pengaturan";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
 import { IDENTITAS_PRAKTIK } from "@/lib/identitas-praktik";
+import { formatRingkasanCards } from "./pdf";
 import type { LaporanDefinisi, LaporanDataResult } from "./types";
 
 export interface GenerateExcelOptions<TRow = unknown> {
   laporan: LaporanDefinisi<TRow>;
   dataResult: LaporanDataResult<TRow>;
   clinicSetting: ClinicSettingData;
+}
+
+function indexKeKolomExcel(kolomKe: number): string {
+  let n = kolomKe;
+  let hasil = "";
+  while (n > 0) {
+    const sisa = (n - 1) % 26;
+    hasil = String.fromCharCode(65 + sisa) + hasil;
+    n = Math.floor((n - 1) / 26);
+  }
+  return hasil || "A";
 }
 
 export async function generateLaporanExcel<TRow>({
@@ -24,32 +36,46 @@ export async function generateLaporanExcel<TRow>({
     views: [{ showGridLines: true }],
   });
 
+  const activeColumns = laporan.columns.filter((c) => c.id !== "no");
+  const headerValues = ["No", ...activeColumns.map((c) => c.header)];
+  const lastMergeCol = indexKeKolomExcel(Math.max(8, headerValues.length));
+
   // 1. Kop Dokumen
-  sheet.mergeCells("A1", "H1");
+  sheet.mergeCells(`A1:${lastMergeCol}1`);
   const r1 = sheet.getCell("A1");
   r1.value = IDENTITAS_PRAKTIK.namaPraktik.toUpperCase();
   r1.font = { name: "Arial", size: 13, bold: true, color: { argb: "FF0F5C55" } };
   r1.alignment = { horizontal: "left", vertical: "middle" };
 
-  sheet.mergeCells("A2", "H2");
+  sheet.mergeCells(`A2:${lastMergeCol}2`);
   const r2 = sheet.getCell("A2");
   r2.value = laporan.judulDokumen;
   r2.font = { name: "Arial", size: 11, bold: true, color: { argb: "FF1E2A28" } };
   r2.alignment = { horizontal: "left", vertical: "middle" };
 
-  sheet.mergeCells("A3", "H3");
+  sheet.mergeCells(`A3:${lastMergeCol}3`);
   const r3 = sheet.getCell("A3");
   const tglCetak = formatTanggalLengkapWib(new Date());
   r3.value = `Periode: ${dataResult.periode.label} | Dicetak: ${tglCetak}`;
   r3.font = { name: "Arial", size: 9, italic: true, color: { argb: "FF55625F" } };
   r3.alignment = { horizontal: "left", vertical: "middle" };
 
-  // Baris 4 kosong
+  // Baris Ringkasan (dari dataResult.cards) di bagian atas lembar
+  const ringkasanTeks = formatRingkasanCards(dataResult.cards);
+  if (ringkasanTeks) {
+    sheet.mergeCells(`A4:${lastMergeCol}4`);
+    const r4 = sheet.getCell("A4");
+    r4.value = ringkasanTeks;
+    r4.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F5C55" } };
+    r4.alignment = { horizontal: "left", vertical: "middle" };
+  }
+
+  // Baris kosong pemisah
   sheet.addRow([]);
 
-  // 2. Baris Header Tabel (Baris 5)
-  const headerValues = ["No", ...laporan.columns.filter((c) => c.id !== "no").map((c) => c.header)];
+  // 2. Baris Header Tabel
   const headerRow = sheet.addRow(headerValues);
+  const headerRowNumber = headerRow.number;
   headerRow.height = 24;
 
   headerRow.eachCell((cell) => {
@@ -57,7 +83,7 @@ export async function generateLaporanExcel<TRow>({
     cell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF0F5C55" }, // Teal 700
+      fgColor: { argb: "FF0F5C55" },
     };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = {
@@ -69,8 +95,6 @@ export async function generateLaporanExcel<TRow>({
   });
 
   // 3. Masukkan Data Baris
-  const activeColumns = laporan.columns.filter((c) => c.id !== "no");
-
   dataResult.rows.forEach((row, idx) => {
     const rowValues: (string | number)[] = [idx + 1];
 
@@ -120,7 +144,7 @@ export async function generateLaporanExcel<TRow>({
     });
   });
 
-  // 4. Baris Ringkasan di Bawah
+  // 4. Baris Ringkasan Total di Bawah
   const summaryRow = sheet.addRow([`Total Data: ${dataResult.totalRows} baris`]);
   summaryRow.height = 22;
   const sumCell = summaryRow.getCell(1);
@@ -131,10 +155,11 @@ export async function generateLaporanExcel<TRow>({
     bottom: { style: "double", color: { argb: "FF0F5C55" } },
   };
 
-  // 5. Sesuaikan Lebar Kolom
+  // 5. Sesuaikan Lebar Kolom (hanya menghitung mulai baris header tabel)
   sheet.columns.forEach((col, idx) => {
     let maxLen = headerValues[idx]?.length || 10;
     col.eachCell?.({ includeEmpty: false }, (c) => {
+      if (Number(c.row) < headerRowNumber) return;
       const s = c.value ? String(c.value) : "";
       if (s.length > maxLen && s.length < 50) {
         maxLen = s.length;

@@ -14,7 +14,8 @@ const mockClinicSetting: ClinicSettingData = {
   hariBuka: "1,2,3,4,5,6",
   maksHariBooking: 14,
   noWhatsapp: "08123456789",
-  alamatPraktik: "Desa Kedungwringin RT 02/01, Patikraja, Banyumas",
+  alamatPraktik:
+    "Desa Sumilir RT 05 RW 02, Kec. Kemangkon, Kab. Purbalingga, Jawa Tengah",
 };
 
 const mockDataResult: LaporanDataResult<KunjunganRow> = {
@@ -53,27 +54,38 @@ describe("Standar Identitas Praktik dan Bidan pada Laporan (13d)", () => {
     // 2. Ruang tanda tangan resmi: "Bdn. Ruswati, S.ST." (bukan STR, bukan format lain)
     expect(IDENTITAS_PRAKTIK.namaBidanDenganGelar).toBe("Bdn. Ruswati, S.ST.");
     expect(IDENTITAS_PRAKTIK.namaBidanDenganGelar).not.toMatch(/STR|S\.Tr/i);
+
+    // 3. Kota tanda tangan & alamat bawaan resmi Purbalingga
+    expect(IDENTITAS_PRAKTIK.kotaTandaTangan).toBe("Purbalingga");
+    expect(IDENTITAS_PRAKTIK.alamatBawaan).toBe(
+      "Desa Sumilir RT 05 RW 02, Kec. Kemangkon, Kab. Purbalingga, Jawa Tengah",
+    );
   });
 
-  it("kop dan tanda tangan di PDF mematuhi standar nama resmi", () => {
+  it("kop dan tanda tangan di PDF mematuhi standar nama resmi dan kota Purbalingga", () => {
     const pdfBuffer = generateLaporanPdf({
       laporan: laporanKunjunganBulanan,
       dataResult: mockDataResult,
-      clinicSetting: mockClinicSetting,
+      clinicSetting: { ...mockClinicSetting, alamatPraktik: null },
     });
 
     const pdfText = pdfBuffer.toString("binary");
 
-    // Kop wajib PRAKTIK MANDIRI BIDAN RUSWATI
+    // Kop wajib PRAKTIK MANDIRI BIDAN RUSWATI & alamat bawaan baru
     expect(pdfText).toContain("PRAKTIK MANDIRI BIDAN RUSWATI");
+    expect(pdfText).toContain(
+      "Desa Sumilir RT 05 RW 02, Kec. Kemangkon, Kab. Purbalingga, Jawa Tengah",
+    );
 
     // DILARANG memuat gelar di kop seperti S.Tr, STR, dsb.
     expect(pdfText).not.toContain("PRAKTIK MANDIRI BIDAN RUSWATI, S.Tr");
     expect(pdfText).not.toContain("S.Tr.Keb");
     expect(pdfText).not.toContain("S.Tr");
 
-    // Tanda tangan wajib Bdn. Ruswati, S.ST.
+    // Tanda tangan wajib Bdn. Ruswati, S.ST. di Purbalingga (tidak lagi Banyumas)
     expect(pdfText).toContain("Bdn. Ruswati, S.ST.");
+    expect(pdfText).toContain("Purbalingga,");
+    expect(pdfText).not.toContain("Banyumas");
   });
 
   it("kop dan metadata di Excel mematuhi standar nama resmi", async () => {

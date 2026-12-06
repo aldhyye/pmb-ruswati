@@ -213,7 +213,7 @@ export function FormKuotaHari({ initialSetting }: FormKuotaHariProps) {
               rows={3}
               maxLength={200}
               defaultValue={initialSetting.alamatPraktik ?? ""}
-              placeholder="Contoh: Jl. Raya Baturraden No. 12, Banyumas"
+              placeholder="Contoh: Desa Sumilir RT 05 RW 02, Kemangkon, Purbalingga"
               className="w-full px-3 py-2 text-base sm:text-sm bg-paper border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-24 resize-y"
             />
           </div>

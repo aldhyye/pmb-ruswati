@@ -1,14 +1,24 @@
 import { prisma } from "@/lib/prisma";
-import { statusStok, statusKedaluwarsa } from "@/lib/stok";
+import {
+  hitungStokTersedia,
+  statusStok,
+  statusKedaluwarsa,
+} from "@/lib/stok";
 import { getTodayJakartaYmd } from "@/lib/periode";
 import { selesaikanPeriodeLaporan } from "../periode";
-import type { LaporanDefinisi, LaporanFilter, LaporanDataResult } from "../types";
+import type {
+  LaporanDefinisi,
+  LaporanFilter,
+  LaporanDataResult,
+  RingkasanCard,
+} from "../types";
 
 export interface StokObatRow {
   id: string;
   namaObat: string;
   satuan: string;
   sisaStok: number;
+  totalObat: number;
   batasMinimum: number;
   kedaluwarsaStr: string;
   statusStokLabel: string;
@@ -16,12 +26,142 @@ export interface StokObatRow {
   statusGabungan: string;
 }
 
+export interface MedicineDenganBatchInput {
+  id: string;
+  nama: string;
+  satuan: string;
+  batasMinimum: number;
+  batches: Array<{
+    id: string;
+    jumlahSisa: number;
+    kedaluwarsa: Date | null;
+  }>;
+}
+
+function lolosFilterStatus(
+  statusFilter: string | undefined,
+  stStok: "habis" | "menipis" | "aman",
+  stEd: "kedaluwarsa" | "hampir" | "aman",
+): boolean {
+  if (statusFilter === "menipis") return stStok !== "aman";
+  if (statusFilter === "kedaluwarsa") return stEd === "kedaluwarsa";
+  if (statusFilter === "perhatian") return stStok !== "aman" || stEd !== "aman";
+  return true;
+}
+
+/**
+ * Mengolah daftar obat aktif beserta batch-nya menjadi baris laporan stok obat
+ * dan kartu ringkasan berbasis per obat (bukan per batch).
+ */
+export function olahDataStokObat(
+  medicines: MedicineDenganBatchInput[],
+  filter: LaporanFilter,
+  today: string,
+): { rows: StokObatRow[]; cards: RingkasanCard[] } {
+  let obatMenipisAtauHabisCount = 0;
+  let obatEdCount = 0;
+  let obatHampirEdCount = 0;
+
+  const rows: StokObatRow[] = [];
+
+  for (const med of medicines) {
+    const totalObat = med.batches.reduce((sum, b) => sum + b.jumlahSisa, 0);
+    const stokTersedia = hitungStokTersedia(med.batches, today);
+    const stStok = statusStok(stokTersedia, med.batasMinimum);
+
+    if (stStok === "menipis" || stStok === "habis") {
+      obatMenipisAtauHabisCount++;
+    }
+
+    const batchesBerstok = med.batches.filter((b) => b.jumlahSisa > 0);
+
+    // Obat dengan total stok 0 tampil satu baris "Stok Habis"
+    if (totalObat === 0 || batchesBerstok.length === 0) {
+      if (lolosFilterStatus(filter.status, "habis", "aman")) {
+        rows.push({
+          id: med.id,
+          namaObat: med.nama,
+          satuan: med.satuan,
+          sisaStok: 0,
+          totalObat: 0,
+          batasMinimum: med.batasMinimum,
+          kedaluwarsaStr: "-",
+          statusStokLabel: "HABIS",
+          statusKedaluwarsaLabel: "AMAN",
+          statusGabungan: "Stok Habis",
+        });
+      }
+      continue;
+    }
+
+    let obatPunyaEd = false;
+    let obatPunyaHampirEd = false;
+
+    for (const b of batchesBerstok) {
+      const stEd = statusKedaluwarsa(b.kedaluwarsa, today);
+      if (stEd === "kedaluwarsa") obatPunyaEd = true;
+      else if (stEd === "hampir") obatPunyaHampirEd = true;
+
+      if (!lolosFilterStatus(filter.status, stStok, stEd)) continue;
+
+      const kedStr = b.kedaluwarsa
+        ? b.kedaluwarsa.toISOString().split("T")[0]
+        : "-";
+
+      let statusGabungan = "Aman";
+      if (stEd === "kedaluwarsa") statusGabungan = "Kedaluwarsa";
+      else if (stEd === "hampir") statusGabungan = "Hampir ED (<= 30 hari)";
+      else if (stStok === "habis") statusGabungan = "Stok Habis";
+      else if (stStok === "menipis") statusGabungan = "Stok Menipis";
+
+      rows.push({
+        id: b.id,
+        namaObat: med.nama,
+        satuan: med.satuan,
+        sisaStok: b.jumlahSisa,
+        totalObat,
+        batasMinimum: med.batasMinimum,
+        kedaluwarsaStr: kedStr,
+        statusStokLabel: stStok.toUpperCase(),
+        statusKedaluwarsaLabel: stEd.toUpperCase(),
+        statusGabungan,
+      });
+    }
+
+    if (obatPunyaEd) obatEdCount++;
+    if (obatPunyaHampirEd) obatHampirEdCount++;
+  }
+
+  const cards: RingkasanCard[] = [
+    {
+      label: "Total Obat Aktif",
+      value: medicines.length,
+      detail: "Jenis obat aktif di inventaris",
+      warna: "teal",
+    },
+    {
+      label: "Obat Menipis / Habis",
+      value: obatMenipisAtauHabisCount,
+      detail: "Total stok obat <= batas minimum",
+      warna: obatMenipisAtauHabisCount > 0 ? "warning" : "neutral",
+    },
+    {
+      label: "Obat Hampir / Kedaluwarsa",
+      value: `${obatHampirEdCount} hampir | ${obatEdCount} ED`,
+      detail: "Obat dengan batch perlu ditindaklanjuti",
+      warna: obatEdCount > 0 ? "danger" : "neutral",
+    },
+  ];
+
+  return { rows, cards };
+}
+
 export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
   id: "stok-obat",
   judul: "Stok Obat Saat Ini",
   judulDokumen: "LAPORAN INVENTARIS PERSEDIAAN OBAT DAN BATCH",
   deskripsi:
-    "Persediaan stok obat per batch, sisa stok, batas minimum, serta status kedaluwarsa",
+    "Persediaan stok obat per batch, total stok per obat, batas minimum, serta status kedaluwarsa",
   kategori: "Logistik",
   iconName: "Pill",
   filterFields: [
@@ -48,7 +188,7 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
     {
       id: "namaObat",
       header: "Nama Obat",
-      width: 44,
+      width: 56,
       excelType: "string",
       getValue: (r) => r.namaObat,
     },
@@ -56,23 +196,31 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
       id: "satuan",
       header: "Satuan",
       align: "center",
-      width: 18,
+      width: 20,
       excelType: "string",
       getValue: (r) => r.satuan,
     },
     {
       id: "sisaStok",
-      header: "Sisa Stok",
+      header: "Sisa Batch",
       align: "center",
-      width: 20,
+      width: 22,
       excelType: "number",
       getValue: (r) => r.sisaStok,
+    },
+    {
+      id: "totalObat",
+      header: "Total Obat",
+      align: "center",
+      width: 22,
+      excelType: "number",
+      getValue: (r) => r.totalObat,
     },
     {
       id: "batasMinimum",
       header: "Batas Min",
       align: "center",
-      width: 20,
+      width: 22,
       excelType: "number",
       getValue: (r) => r.batasMinimum,
     },
@@ -80,7 +228,7 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
       id: "kedaluwarsaStr",
       header: "Kedaluwarsa",
       align: "center",
-      width: 26,
+      width: 30,
       excelType: "string",
       getValue: (r) => r.kedaluwarsaStr,
     },
@@ -88,7 +236,7 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
       id: "statusGabungan",
       header: "Kondisi / Status",
       align: "center",
-      width: 32,
+      width: 45,
       excelType: "string",
       getValue: (r) => r.statusGabungan,
     },
@@ -100,105 +248,35 @@ export const laporanStokObat: LaporanDefinisi<StokObatRow> = {
     const periode = selesaikanPeriodeLaporan(filter);
     const today = getTodayJakartaYmd();
 
-    const [batches, totalRows] = await Promise.all([
-      prisma.stockBatch.findMany({
-        where: {
-          medicine: { aktif: true },
-        },
-        select: {
-          id: true,
-          jumlahSisa: true,
-          kedaluwarsa: true,
-          medicine: {
-            select: {
-              nama: true,
-              satuan: true,
-              batasMinimum: true,
-            },
+    const medicines = await prisma.medicine.findMany({
+      where: { aktif: true },
+      orderBy: { nama: "asc" },
+      select: {
+        id: true,
+        nama: true,
+        satuan: true,
+        batasMinimum: true,
+        batches: {
+          select: {
+            id: true,
+            jumlahSisa: true,
+            kedaluwarsa: true,
           },
+          orderBy: { kedaluwarsa: "asc" },
         },
-        orderBy: [
-          { medicine: { nama: "asc" } },
-          { kedaluwarsa: "asc" },
-        ],
-        skip: options?.skip,
-        take: options?.limit,
-      }),
-      prisma.stockBatch.count({
-        where: { medicine: { aktif: true } },
-      }),
-    ]);
-
-    let menipisCount = 0;
-    let edCount = 0;
-    let hampirEdCount = 0;
-
-    const rows: StokObatRow[] = [];
-
-    for (const b of batches) {
-      const med = b.medicine;
-      const stStok = statusStok(b.jumlahSisa, med.batasMinimum);
-      const stEd = statusKedaluwarsa(b.kedaluwarsa, today);
-
-      if (stStok === "menipis" || stStok === "habis") menipisCount++;
-      if (stEd === "kedaluwarsa") edCount++;
-      else if (stEd === "hampir") hampirEdCount++;
-
-      // Filter status jika dipilih
-      if (filter.status === "menipis" && stStok === "aman") continue;
-      if (filter.status === "kedaluwarsa" && stEd !== "kedaluwarsa") continue;
-      if (
-        filter.status === "perhatian" &&
-        stStok === "aman" &&
-        stEd === "aman"
-      ) {
-        continue;
-      }
-
-      let kedStr = "-";
-      if (b.kedaluwarsa) {
-        kedStr = b.kedaluwarsa.toISOString().split("T")[0];
-      }
-
-      let statusGabungan = "Aman";
-      if (stEd === "kedaluwarsa") statusGabungan = "Kedaluwarsa";
-      else if (stEd === "hampir") statusGabungan = "Hampir ED (<= 30 hari)";
-      else if (stStok === "habis") statusGabungan = "Stok Habis";
-      else if (stStok === "menipis") statusGabungan = "Stok Menipis";
-
-      rows.push({
-        id: b.id,
-        namaObat: med.nama,
-        satuan: med.satuan,
-        sisaStok: b.jumlahSisa,
-        batasMinimum: med.batasMinimum,
-        kedaluwarsaStr: kedStr,
-        statusStokLabel: stStok.toUpperCase(),
-        statusKedaluwarsaLabel: stEd.toUpperCase(),
-        statusGabungan,
-      });
-    }
-
-    const cards = [
-      {
-        label: "Total Batch Aktif",
-        value: totalRows,
-        detail: "Seluruh persediaan obat aktif",
-        warna: "teal" as const,
       },
-      {
-        label: "Stok Menipis / Habis",
-        value: menipisCount,
-        detail: "<= Batas minimum",
-        warna: menipisCount > 0 ? ("warning" as const) : ("neutral" as const),
-      },
-      {
-        label: "Hampir / Telah Kedaluwarsa",
-        value: `${hampirEdCount} hampir | ${edCount} ED`,
-        detail: "Perlu ditindaklanjuti",
-        warna: edCount > 0 ? ("danger" as const) : ("neutral" as const),
-      },
-    ];
+    });
+
+    const { rows: allRows, cards } = olahDataStokObat(medicines, filter, today);
+    const totalRows = allRows.length;
+
+    const skip = options?.skip ?? 0;
+    const rows =
+      options?.limit !== undefined
+        ? allRows.slice(skip, skip + options.limit)
+        : skip > 0
+        ? allRows.slice(skip)
+        : allRows;
 
     return { rows, totalRows, cards, periode };
   },

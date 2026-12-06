@@ -11,7 +11,9 @@ export const IDENTITAS_PRAKTIK = {
   namaBidanDenganGelar: "Bdn. Ruswati, S.ST.",
   /** Sebutan bidan tanpa gelar */
   namaBidan: "Bidan Ruswati",
+  /** Kota resmi untuk baris tempat dan tanggal pada blok tanda tangan */
+  kotaTandaTangan: "Purbalingga",
   /** Alamat bawaan jika ClinicSetting.alamatPraktik belum dikonfigurasi */
   alamatBawaan:
-    "Desa Kedungwringin RT 02/01, Kec. Patikraja, Kab. Banyumas, Jawa Tengah",
+    "Desa Sumilir RT 05 RW 02, Kec. Kemangkon, Kab. Purbalingga, Jawa Tengah",
 } as const;
