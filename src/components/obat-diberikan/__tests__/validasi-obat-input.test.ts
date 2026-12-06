@@ -42,10 +42,25 @@ describe("validasiDanBentukItemObat", () => {
     }
   });
 
-  it("gagal jika jumlah obat bukan angka positif", () => {
-    const res = callValidasi({ jumlah: "0" });
-    expect(res.success).toBe(false);
-    if (!res.success) expect(res.error).toContain("Isi angka lebih dari 0.");
+  it("gagal jika jumlah obat kosong atau bukan angka positif ('0', '00')", () => {
+    const resKosong = callValidasi({ jumlah: "" });
+    expect(resKosong.success).toBe(false);
+    if (!resKosong.success) expect(resKosong.error).toBe("Jumlah wajib diisi");
+
+    for (const invalid of ["0", "00"]) {
+      const res = callValidasi({ jumlah: invalid });
+      expect(res.success).toBe(false);
+      if (!res.success) expect(res.error).toContain("Isi angka lebih dari 0.");
+    }
+  });
+
+  it("menerima nol di depan ('09') dan menormalisasinya menjadi '9' tanpa butuh manual", () => {
+    const res = callValidasi({ jumlah: "09" });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.item.jumlah).toBe("9");
+      expect(res.item.jumlahKeluar).toBeUndefined();
+    }
   });
 
   it("gagal jika jumlah obat stok melebihi stok tersedia", () => {

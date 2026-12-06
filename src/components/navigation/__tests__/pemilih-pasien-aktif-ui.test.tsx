@@ -1,17 +1,27 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PemilihPasienAktif } from "../PemilihPasienAktif";
 
+const mockGantiPasienAktifAction = vi.fn().mockResolvedValue(undefined);
+let mockPathname = "/pasien";
+
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/pasien",
+  usePathname: () => mockPathname,
+}));
+
+vi.mock("@/app/pasien/actions", () => ({
+  gantiPasienAktifAction: (...args: unknown[]) =>
+    mockGantiPasienAktifAction(...args),
 }));
 
 describe("PemilihPasienAktif UI (Satu Pintu Masuk)", () => {
   beforeEach(() => {
     cleanup();
+    vi.clearAllMocks();
+    mockPathname = "/pasien";
   });
 
   it("untuk akun dengan 1 pasien, menampilkan nama dan SATU tautan ke Kelola anggota keluarga tanpa dropdown", () => {
@@ -62,5 +72,59 @@ describe("PemilihPasienAktif UI (Satu Pintu Masuk)", () => {
     // Tidak boleh ada link atau teks tambah anggota
     expect(screen.queryByText("Tambah Anggota Baru")).toBeNull();
     expect(screen.queryByText(/\+ Tambah/i)).toBeNull();
+  });
+
+  it("klik anggota keluarga pada dropdown memanggil gantiPasienAktifAction dengan patientId yang benar tanpa unmount form prematur", async () => {
+    const user = userEvent.setup();
+    mockPathname = "/pasien/riwayat";
+
+    let resolveAction: (() => void) | undefined;
+    mockGantiPasienAktifAction.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+
+    render(
+      <PemilihPasienAktif
+        patients={[
+          { id: "p1", nama: "Siti Rahmawati", infoRingkas: "Dewasa • 28 thn" },
+          { id: "p2", nama: "Bayi Siti", infoRingkas: "Balita • 6 bln" },
+        ]}
+        activePatientId="p1"
+      />,
+    );
+
+    const triggerBtn = screen.getByRole("button", {
+      name: /Pilih anggota keluarga aktif/i,
+    });
+    await user.click(triggerBtn);
+
+    const tombolAnggota = screen.getByRole("button", { name: /Bayi Siti/i });
+    const form = tombolAnggota.closest("form") as HTMLFormElement;
+    expect(form).not.toBeNull();
+
+    // Klik anggota — saat action masih berjalan (belum selesai), form tidak boleh
+    // langsung di-unmount oleh onClick (yang di browser nyata membatalkan submit).
+    await user.click(tombolAnggota);
+
+    expect(form.isConnected).toBe(true);
+    expect(screen.getByRole("dialog")).toBeDefined();
+
+    await waitFor(() => {
+      expect(mockGantiPasienAktifAction).toHaveBeenCalledTimes(1);
+    });
+
+    const formData = mockGantiPasienAktifAction.mock.calls[0][0] as FormData;
+    expect(formData).toBeInstanceOf(FormData);
+    expect(formData.get("patientId")).toBe("p2");
+    expect(formData.get("currentPath")).toBe("/pasien/riwayat");
+
+    // Setelah action selesai, menu tertutup
+    resolveAction?.();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 });

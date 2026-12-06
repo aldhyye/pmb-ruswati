@@ -19,6 +19,9 @@ export function PemilihObat({
   inputRef: externalInputRef,
   onSelectMedicine,
   onConvertToCustom,
+  onClear,
+  onQueryChange,
+  resetSignal = 0,
 }: PemilihObatProps) {
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -48,6 +51,15 @@ export function PemilihObat({
   if (value !== prevValue) {
     setPrevValue(value);
     setQuery(value);
+  }
+
+  // Kosongkan teks pencarian saat induk memicu reset (mis. tombol Batal / Kosongkan)
+  const [prevResetSignal, setPrevResetSignal] = useState(resetSignal);
+  if (resetSignal !== prevResetSignal) {
+    setPrevResetSignal(resetSignal);
+    setQuery("");
+    setIsOpen(false);
+    setActiveIndex(-1);
   }
 
   // Daftar obat sering dipakai (maks 5)
@@ -85,6 +97,16 @@ export function PemilihObat({
     setIsOpen(false);
     setActiveIndex(-1);
     setQuery(value); // kembalikan ke nilai terakhir jika tidak memilih
+    onQueryChange?.(value);
+  };
+
+  const handleQueryInputChange = (nextVal: string) => {
+    setQuery(nextVal);
+    onQueryChange?.(nextVal);
+    if (nextVal.trim() === "") {
+      onClear?.();
+    }
+    setActiveIndex(-1);
   };
 
   const handleSelect = (item: ActiveMedicineOption) => {
@@ -92,6 +114,7 @@ export function PemilihObat({
     setQuery(item.nama);
     setIsOpen(false);
     setActiveIndex(-1);
+    onQueryChange?.(item.nama);
     onSelectMedicine(item);
   };
 
@@ -158,9 +181,8 @@ export function PemilihObat({
             }
           }}
           onChange={(e) => {
-            setQuery(e.target.value);
+            handleQueryInputChange(e.target.value);
             if (!isOpen) setIsOpen(true);
-            setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
           className="w-full pl-3 pr-9 py-2 text-base bg-card border border-line rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 min-h-12"
@@ -213,10 +235,7 @@ export function PemilihObat({
         <PemilihObatSheet
           isOpen={isOpen}
           query={query}
-          onQueryChange={(q) => {
-            setQuery(q);
-            setActiveIndex(-1);
-          }}
+          onQueryChange={handleQueryInputChange}
           onClose={handleClose}
         >
           <PemilihObatList

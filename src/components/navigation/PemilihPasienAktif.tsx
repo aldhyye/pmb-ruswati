@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Users, ChevronDown, Check, Settings, X } from "lucide-react";
@@ -22,11 +22,29 @@ export function PemilihPasienAktif({
   activePatientId,
 }: PemilihPasienAktifProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   const activePatient =
     patients.find((p) => p.id === activePatientId) || patients[0];
+
+  const navKey = `${pathname}|${activePatientId ?? ""}`;
+  const [prevNavKey, setPrevNavKey] = useState(navKey);
+  if (navKey !== prevNavKey) {
+    setPrevNavKey(navKey);
+    if (isOpen) setIsOpen(false);
+  }
+
+  const handleGantiPasien = (formData: FormData) => {
+    startTransition(async () => {
+      try {
+        await gantiPasienAktifAction(formData);
+      } finally {
+        setIsOpen(false);
+      }
+    });
+  };
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -132,13 +150,13 @@ export function PemilihPasienAktif({
               {patients.map((pat) => {
                 const isActive = pat.id === activePatient?.id;
                 return (
-                  <form key={pat.id} action={gantiPasienAktifAction}>
+                  <form key={pat.id} action={handleGantiPasien}>
                     <input type="hidden" name="patientId" value={pat.id} />
                     <input type="hidden" name="currentPath" value={pathname} />
                     <button
                       type="submit"
-                      onClick={() => setIsOpen(false)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-colors min-h-11 cursor-pointer ${
+                      disabled={isPending}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-colors min-h-11 cursor-pointer disabled:opacity-60 ${
                         isActive
                           ? "bg-teal-50/80 font-semibold text-teal-800 border border-teal-200/80"
                           : "text-ink hover:bg-sunken font-medium border border-transparent"

@@ -1,8 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { validasiDanBentukItemObat } from "./validasi-obat-input";
-import { hitungPenguranganStok } from "@/lib/obat/pengurangan-stok";
+import {
+  ekstrakIsianEditObat,
+  validasiDanBentukItemObat,
+} from "./validasi-obat-input";
+import {
+  hitungPenguranganStok,
+  normalisasiJumlahInput,
+} from "@/lib/obat/pengurangan-stok";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 interface UseSheetObatFormParams {
@@ -43,31 +49,14 @@ export function useSheetObatForm({
     setPrevInitialItem(initialItem);
     if (isOpen) {
       if (initialItem) {
-        if (initialItem.medicineId) {
-          const found = activeMedicines.find((m) => m.id === initialItem.medicineId);
-          setSelectedMed(found || null);
-          setCustomNama("");
-          setIsCustom(false);
-          const itemSatuan = initialItem.satuan || found?.satuan || "";
-          setSatuan(itemSatuan);
-          const jmlOnly = initialItem.jumlah?.replace(new RegExp(`\\s*${itemSatuan}$`, "i"), "").trim();
-          setJumlah(jmlOnly || "1");
-          setKurangiStokManual(
-            initialItem.jumlahKeluar !== null && initialItem.jumlahKeluar !== undefined
-              ? String(initialItem.jumlahKeluar)
-              : "",
-          );
-        } else {
-          setSelectedMed(null);
-          setCustomNama(initialItem.namaObat);
-          setIsCustom(true);
-          const itemSatuan = initialItem.satuan || "";
-          setSatuan(itemSatuan);
-          const jmlOnly = initialItem.jumlah?.replace(new RegExp(`\\s*${itemSatuan}$`, "i"), "").trim();
-          setJumlah(jmlOnly || "1");
-          setKurangiStokManual("");
-        }
-        setAturanPakai(initialItem.aturanPakai || "");
+        const parsed = ekstrakIsianEditObat(initialItem, activeMedicines);
+        setSelectedMed(parsed.selectedMed);
+        setCustomNama(parsed.customNama);
+        setIsCustom(parsed.isCustom);
+        setSatuan(parsed.satuan);
+        setJumlah(parsed.jumlah);
+        setKurangiStokManual(parsed.kurangiStokManual);
+        setAturanPakai(parsed.aturanPakai);
       } else {
         setSelectedMed(null);
         setCustomNama("");
@@ -117,6 +106,17 @@ export function useSheetObatForm({
   }, [selectedMed, stokTersediaEfektif, jumlah, satuan, kurangiStokManual]);
 
   const butuhKurangiStokManual = Boolean(selectedMed && statusPengurangan?.butuhManual);
+  const jumlahKosongError = jumlah.trim() === "" ? "Jumlah wajib diisi" : null;
+  const hasAnyInput = Boolean(
+    selectedMed ||
+      isCustom ||
+      customNama.trim() ||
+      query.trim() ||
+      satuan.trim() ||
+      aturanPakai.trim() ||
+      kurangiStokManual.trim() ||
+      jumlah.trim() !== "1",
+  );
 
   const handleSelectMed = (med: ActiveMedicineOption) => {
     if (med.stokTersedia <= 0) return;
@@ -145,6 +145,25 @@ export function useSheetObatForm({
     setCustomNama("");
     setIsCustom(false);
     setSatuan("");
+    setKurangiStokManual("");
+    setErrorMsg(null);
+  };
+
+  const handleJumlahBlur = () => {
+    const normalized = normalisasiJumlahInput(jumlah);
+    if (normalized !== jumlah) setJumlah(normalized);
+  };
+
+  const handleReset = () => {
+    setSelectedMed(null);
+    setCustomNama("");
+    setIsCustom(false);
+    setQuery("");
+    setJumlah("1");
+    setSatuan("");
+    setKurangiStokManual("");
+    setAturanPakai("");
+    setErrorMsg(null);
   };
 
   const handleSave = () => {
@@ -185,11 +204,15 @@ export function useSheetObatForm({
     aturanPakai,
     setAturanPakai,
     errorMsg,
+    jumlahKosongError,
+    hasAnyInput,
     searchInputRef,
     butuhKurangiStokManual,
     handleSelectMed,
     handleSelectCustom,
     handleResetMedicine,
+    handleJumlahBlur,
+    handleReset,
     handleSave,
   };
 }

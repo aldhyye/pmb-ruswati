@@ -14,4 +14,7 @@ export interface PemilihObatProps {
   inputRef?: React.RefObject<HTMLInputElement | null>;
   onSelectMedicine: (medicine: ActiveMedicineOption) => void;
   onConvertToCustom: (namaObat: string) => void;
+  onClear?: () => void;
+  onQueryChange?: (query: string) => void;
+  resetSignal?: number;
 }

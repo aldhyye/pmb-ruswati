@@ -1,8 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { validasiDanBentukItemObat } from "./validasi-obat-input";
-import { hitungPenguranganStok } from "@/lib/obat/pengurangan-stok";
+import {
+  ekstrakIsianEditObat,
+  validasiDanBentukItemObat,
+} from "./validasi-obat-input";
+import {
+  hitungPenguranganStok,
+  normalisasiJumlahInput,
+} from "@/lib/obat/pengurangan-stok";
 import type { ActiveMedicineOption, PrescribedMedicineItem } from "./types";
 
 interface UsePenyusunObatParams {
@@ -31,6 +37,8 @@ export function usePenyusunObat({
   const [satuan, setSatuan] = useState("");
   const [kurangiStokManual, setKurangiStokManual] = useState("");
   const [aturanPakai, setAturanPakai] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [resetSignal, setResetSignal] = useState(0);
   const [builderError, setBuilderError] = useState<string | null>(null);
 
   const pemilihInputRef = useRef<HTMLInputElement>(null);
@@ -43,32 +51,15 @@ export function usePenyusunObat({
   if (editingIndex !== prevEditingIndex) {
     setPrevEditingIndex(editingIndex);
     if (editingIndex !== null && editingItem) {
-      if (editingItem.medicineId) {
-        const found = activeMedicines.find((m) => m.id === editingItem.medicineId);
-        setSelectedMed(found || null);
-        setCustomNama("");
-        setIsCustom(false);
-        const itemSatuan = editingItem.satuan || found?.satuan || "";
-        setSatuan(itemSatuan);
-        // Ekstrak jumlah angka dari format "{jumlah} {satuan}" bila ada
-        const jmlOnly = editingItem.jumlah?.replace(new RegExp(`\\s*${itemSatuan}$`, "i"), "").trim();
-        setJumlah(jmlOnly || "1");
-        setKurangiStokManual(
-          editingItem.jumlahKeluar !== null && editingItem.jumlahKeluar !== undefined
-            ? String(editingItem.jumlahKeluar)
-            : "",
-        );
-      } else {
-        setSelectedMed(null);
-        setCustomNama(editingItem.namaObat);
-        setIsCustom(true);
-        const itemSatuan = editingItem.satuan || "";
-        setSatuan(itemSatuan);
-        const jmlOnly = editingItem.jumlah?.replace(new RegExp(`\\s*${itemSatuan}$`, "i"), "").trim();
-        setJumlah(jmlOnly || "1");
-        setKurangiStokManual("");
-      }
-      setAturanPakai(editingItem.aturanPakai || "");
+      const parsed = ekstrakIsianEditObat(editingItem, activeMedicines);
+      setSelectedMed(parsed.selectedMed);
+      setCustomNama(parsed.customNama);
+      setIsCustom(parsed.isCustom);
+      setSearchQuery(parsed.selectedMed?.nama || parsed.customNama);
+      setSatuan(parsed.satuan);
+      setJumlah(parsed.jumlah);
+      setKurangiStokManual(parsed.kurangiStokManual);
+      setAturanPakai(parsed.aturanPakai);
       setBuilderError(null);
     }
   }
@@ -103,11 +94,23 @@ export function usePenyusunObat({
   }, [selectedMed, stokTersediaEfektif, jumlah, satuan, kurangiStokManual]);
 
   const butuhKurangiStokManual = Boolean(selectedMed && statusPengurangan?.butuhManual);
+  const jumlahKosongError = jumlah.trim() === "" ? "Jumlah wajib diisi" : null;
+  const hasAnyInput = Boolean(
+    selectedMed ||
+      isCustom ||
+      customNama.trim() ||
+      searchQuery.trim() ||
+      satuan.trim() ||
+      aturanPakai.trim() ||
+      kurangiStokManual.trim() ||
+      jumlah.trim() !== "1",
+  );
 
   const handleSelectMedicine = (med: ActiveMedicineOption) => {
     setSelectedMed(med);
     setCustomNama("");
     setIsCustom(false);
+    setSearchQuery(med.nama);
     setSatuan(med.satuan);
     setKurangiStokManual("");
     setBuilderError(null);
@@ -122,6 +125,7 @@ export function usePenyusunObat({
     setSelectedMed(null);
     setCustomNama(nama);
     setIsCustom(true);
+    setSearchQuery(nama);
     setSatuan("");
     setKurangiStokManual("");
     setBuilderError(null);
@@ -131,15 +135,32 @@ export function usePenyusunObat({
     }, 50);
   };
 
+  const handleClearMedicine = () => {
+    setSelectedMed(null);
+    setCustomNama("");
+    setIsCustom(false);
+    setSearchQuery("");
+    setSatuan("");
+    setKurangiStokManual("");
+    setBuilderError(null);
+  };
+
+  const handleJumlahBlur = () => {
+    const normalized = normalisasiJumlahInput(jumlah);
+    if (normalized !== jumlah) setJumlah(normalized);
+  };
+
   const handleReset = () => {
     setSelectedMed(null);
     setCustomNama("");
     setIsCustom(false);
+    setSearchQuery("");
     setJumlah("1");
     setSatuan("");
     setKurangiStokManual("");
     setAturanPakai("");
     setBuilderError(null);
+    setResetSignal((n) => n + 1);
     onCancelEdit?.();
     setTimeout(() => {
       pemilihInputRef.current?.focus();
@@ -220,32 +241,29 @@ export function usePenyusunObat({
 
   const currentDisplayValue = selectedMed ? selectedMed.nama : customNama;
 
+  const wrapSetter = (setter: (v: string) => void) => (val: string) => {
+    setter(val);
+    if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
+  };
+
   return {
     selectedMed,
     stokTersediaEfektif,
     customNama,
     isCustom,
     jumlah,
-    setJumlah: (val: string) => {
-      setJumlah(val);
-      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
-    },
+    setJumlah: wrapSetter(setJumlah),
     satuan,
-    setSatuan: (val: string) => {
-      setSatuan(val);
-      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
-    },
+    setSatuan: wrapSetter(setSatuan),
     kurangiStokManual,
-    setKurangiStokManual: (val: string) => {
-      setKurangiStokManual(val);
-      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
-    },
+    setKurangiStokManual: wrapSetter(setKurangiStokManual),
     butuhKurangiStokManual,
+    jumlahKosongError,
+    hasAnyInput,
+    resetSignal,
     aturanPakai,
-    setAturanPakai: (val: string) => {
-      setAturanPakai(val);
-      if (builderError?.includes("Obat belum ditambahkan")) setBuilderError(null);
-    },
+    setAturanPakai: wrapSetter(setAturanPakai),
+    setSearchQuery: wrapSetter(setSearchQuery),
     builderError,
     currentDisplayValue,
     pemilihInputRef,
@@ -255,6 +273,8 @@ export function usePenyusunObat({
     aturanPakaiInputRef,
     handleSelectMedicine,
     handleConvertToCustom,
+    handleClearMedicine,
+    handleJumlahBlur,
     handleReset,
     handleSubmit,
     handleKeyDownEnter,

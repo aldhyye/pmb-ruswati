@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   hitungPenguranganStok,
   normalisasiSatuan,
+  normalisasiJumlahInput,
   apakahSatuanSama,
+  isBilanganBulatPositif,
   isValidJumlahFormat,
 } from "../pengurangan-stok";
 
@@ -166,6 +168,64 @@ describe("hitungPenguranganStok (Logika Pengurangan Stok Obat)", () => {
     expect(res.butuhManual).toBe(false);
     expect(res.jumlahKeluar).toBeNull();
     expect(res.ringkasanEfek).toBe("Tidak mengurangi stok");
+  });
+
+  it("jumlah dengan nol di depan ('09') otomatis tanpa memicu kolom manual", () => {
+    const res = hitungPenguranganStok({
+      isCustom: false,
+      satuanStok: "tablet",
+      stokTersedia: 50,
+      jumlahInput: "09",
+      satuanInput: "tablet",
+    });
+
+    expect(res.otomatis).toBe(true);
+    expect(res.butuhManual).toBe(false);
+    expect(res.jumlahKeluar).toBe(9);
+    expect(res.galat).toBeUndefined();
+    expect(res.ringkasanEfek).toBe("Stok -9 tablet");
+  });
+
+  it("jumlah kosong atau tidak valid ('', '0', '00', 'abc') tidak memicu butuhManual", () => {
+    const resKosong = hitungPenguranganStok({
+      isCustom: false,
+      satuanStok: "tablet",
+      stokTersedia: 50,
+      jumlahInput: "",
+      satuanInput: "tablet",
+    });
+    expect(resKosong.butuhManual).toBe(false);
+    expect(resKosong.otomatis).toBe(false);
+    expect(resKosong.galat).toBe("Jumlah wajib diisi");
+
+    for (const invalid of ["0", "00", "abc"]) {
+      const res = hitungPenguranganStok({
+        isCustom: false,
+        satuanStok: "tablet",
+        stokTersedia: 50,
+        jumlahInput: invalid,
+        satuanInput: "tablet",
+      });
+      expect(res.butuhManual).toBe(false);
+      expect(res.otomatis).toBe(false);
+      expect(res.galat).toBe("Isi angka lebih dari 0.");
+    }
+  });
+});
+
+describe("isBilanganBulatPositif & normalisasiJumlahInput", () => {
+  it("menerima nol di depan dan menormalisasi '09' -> '9', menolak '0' dan '00'", () => {
+    expect(isBilanganBulatPositif("09")).toBe(true);
+    expect(isBilanganBulatPositif("007")).toBe(true);
+    expect(isBilanganBulatPositif("0")).toBe(false);
+    expect(isBilanganBulatPositif("00")).toBe(false);
+    expect(isBilanganBulatPositif("")).toBe(false);
+
+    expect(normalisasiJumlahInput("09")).toBe("9");
+    expect(normalisasiJumlahInput(" 007 ")).toBe("7");
+    expect(normalisasiJumlahInput("0")).toBe("0");
+    expect(normalisasiJumlahInput("00")).toBe("00");
+    expect(normalisasiJumlahInput("0.5")).toBe("0.5");
   });
 });
 

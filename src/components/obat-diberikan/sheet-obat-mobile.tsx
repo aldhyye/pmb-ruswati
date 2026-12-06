@@ -44,11 +44,15 @@ export function SheetObatMobile({
     aturanPakai,
     setAturanPakai,
     errorMsg,
+    jumlahKosongError,
+    hasAnyInput,
     searchInputRef,
     butuhKurangiStokManual,
     handleSelectMed,
     handleSelectCustom,
     handleResetMedicine,
+    handleJumlahBlur,
+    handleReset,
     handleSave,
   } = useSheetObatForm({
     isOpen,
@@ -147,6 +151,7 @@ export function SheetObatMobile({
                   inputMode="text"
                   value={jumlah}
                   onChange={(e) => setJumlah(e.target.value)}
+                  onBlur={handleJumlahBlur}
                   placeholder="1"
                   aria-label="Jumlah obat"
                   className="w-full h-11 px-3 text-center bg-card border border-line rounded-lg text-sm text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
@@ -208,16 +213,26 @@ export function SheetObatMobile({
               </div>
             )}
 
-            {errorMsg && (
+            {(errorMsg || jumlahKosongError) && (
               <p className="text-xs text-danger font-medium" role="alert">
-                {errorMsg}
+                {errorMsg || jumlahKosongError}
               </p>
             )}
           </div>
         </div>
 
         {/* Footer Tombol Tambah di Dasar Sheet */}
-        <div className="p-4 border-t border-line bg-paper/40 shrink-0">
+        <div className="p-4 border-t border-line bg-paper/40 shrink-0 flex items-center gap-2">
+          {(editingIndex !== null || hasAnyInput) && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleReset}
+              className="min-h-12 h-12 px-4 shrink-0"
+            >
+              Batal
+            </Button>
+          )}
           <Button
             type="button"
             variant="primary"

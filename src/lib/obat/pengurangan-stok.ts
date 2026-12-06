@@ -42,10 +42,22 @@ export function apakahSatuanSama(
 }
 
 /**
- * Validasi apakah teks berupa bilangan bulat positif >= 1.
+ * Normalisasi angka bulat positif dengan nol di depan (mis. "09" -> "9").
+ * Nilai "0", "00", desimal, atau pecahan dipertahankan apa adanya.
+ */
+export function normalisasiJumlahInput(val: string): string {
+  const trimmed = val.trim();
+  if (/^0*[1-9]\d*$/.test(trimmed)) {
+    return String(parseInt(trimmed, 10));
+  }
+  return trimmed;
+}
+
+/**
+ * Validasi apakah teks berupa bilangan bulat positif >= 1 (menerima nol di depan seperti "09").
  */
 export function isBilanganBulatPositif(val: string): boolean {
-  return /^[1-9]\d*$/.test(val.trim());
+  return /^0*[1-9]\d*$/.test(val.trim());
 }
 
 /**
@@ -78,6 +90,20 @@ export function isValidJumlahFormat(val: string): boolean {
   return !isNaN(num) && isFinite(num) && num > 0;
 }
 
+function ekstrakNilaiJumlah(
+  jumlahInput: string,
+  satuanInput?: string | null,
+): string {
+  const trimmed = jumlahInput.trim();
+  const unit = satuanInput?.trim();
+  if (!trimmed || !unit) return trimmed;
+  const escaped = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stripped = trimmed
+    .replace(new RegExp(`\\s+${escaped}$`, "i"), "")
+    .trim();
+  return stripped || trimmed;
+}
+
 /**
  * Fungsi murni untuk menentukan pengurangan stok:
  * - Obat lain: tidak mengurangi stok (jumlahKeluar = null).
@@ -97,13 +123,39 @@ export function hitungPenguranganStok(input: HitungPenguranganStokInput): Pengur
     };
   }
 
+  const trimmedJumlah = ekstrakNilaiJumlah(input.jumlahInput, input.satuanInput);
   const satuanSama = apakahSatuanSama(input.satuanStok, input.satuanInput);
-  const isBulat = isBilanganBulatPositif(input.jumlahInput);
+  const isBulat = isBilanganBulatPositif(trimmedJumlah);
   const satuanLabel = input.satuanStok?.trim() || "";
+
+  // 0. Jumlah kosong atau tidak valid TIDAK boleh memunculkan kolom kurangi stok manual
+  if (!trimmedJumlah) {
+    return {
+      satuanSama,
+      isBulatPositif: false,
+      otomatis: false,
+      butuhManual: false,
+      jumlahKeluar: null,
+      galat: "Jumlah wajib diisi",
+      ringkasanEfek: "Belum ditentukan",
+    };
+  }
+
+  if (!isValidJumlahFormat(trimmedJumlah)) {
+    return {
+      satuanSama,
+      isBulatPositif: false,
+      otomatis: false,
+      butuhManual: false,
+      jumlahKeluar: null,
+      galat: "Isi angka lebih dari 0.",
+      ringkasanEfek: "Belum ditentukan",
+    };
+  }
 
   // 1. Kondisi Otomatis: Satuan sama persis dan jumlah bulat >= 1
   if (satuanSama && isBulat) {
-    const n = parseInt(input.jumlahInput.trim(), 10);
+    const n = parseInt(trimmedJumlah, 10);
     if (input.stokTersedia !== undefined && n > input.stokTersedia) {
       return {
         satuanSama: true,

@@ -48,8 +48,12 @@ export const PenyusunObatDesktop = React.forwardRef<
     kurangiStokManual,
     setKurangiStokManual,
     butuhKurangiStokManual,
+    jumlahKosongError,
+    hasAnyInput,
+    resetSignal,
     aturanPakai,
     setAturanPakai,
+    setSearchQuery,
     builderError,
     currentDisplayValue,
     pemilihInputRef,
@@ -59,6 +63,8 @@ export const PenyusunObatDesktop = React.forwardRef<
     aturanPakaiInputRef,
     handleSelectMedicine,
     handleConvertToCustom,
+    handleClearMedicine,
+    handleJumlahBlur,
     handleReset,
     handleSubmit,
     handleKeyDownEnter,
@@ -97,6 +103,9 @@ export const PenyusunObatDesktop = React.forwardRef<
           inputRef={pemilihInputRef}
           onSelectMedicine={handleSelectMedicine}
           onConvertToCustom={handleConvertToCustom}
+          onClear={handleClearMedicine}
+          onQueryChange={setSearchQuery}
+          resetSignal={resetSignal}
         />
       </div>
 
@@ -118,6 +127,7 @@ export const PenyusunObatDesktop = React.forwardRef<
               inputMode="text"
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
+              onBlur={handleJumlahBlur}
               onKeyDown={handleKeyDownEnter}
               placeholder="1"
               aria-label="Jumlah obat"
@@ -202,10 +212,22 @@ export const PenyusunObatDesktop = React.forwardRef<
       )}
 
       {/* Pesan Galat Validasi Panel */}
-      {builderError && (
-        <p className="text-xs text-danger font-medium pt-0.5" role="alert">
-          {builderError}
-        </p>
+      {(builderError || jumlahKosongError) && (
+        <div
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-danger font-medium pt-0.5"
+          role="alert"
+        >
+          <span>{builderError || jumlahKosongError}</span>
+          {builderError?.includes("Obat belum ditambahkan") && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="underline font-semibold text-teal-800 hover:text-teal-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded px-1 py-0.5"
+            >
+              Kosongkan isian
+            </button>
+          )}
+        </div>
       )}
 
       {/* Baris 4: Info Stok & Tombol Tambah Obat Rata Kanan */}
@@ -225,7 +247,7 @@ export const PenyusunObatDesktop = React.forwardRef<
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
-          {editingIndex !== null && (
+          {(editingIndex !== null || hasAnyInput) && (
             <Button
               type="button"
               variant="ghost"
