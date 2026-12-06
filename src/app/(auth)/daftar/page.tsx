@@ -99,29 +99,34 @@ export default function DaftarPage() {
               error={state.fieldErrors?.email?.[0]}
             />
 
-            <FormField
-              id="daftar-password"
-              label="Kata Sandi"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              placeholder="Minimal 8 karakter"
-              error={state.fieldErrors?.password?.[0]}
-              suffix={
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="flex items-center justify-center w-10 h-10 rounded-[6px] text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                >
-                  {showPassword ? (
-                    <EyeOff size={16} aria-hidden />
-                  ) : (
-                    <Eye size={16} aria-hidden />
-                  )}
-                </button>
-              }
-            />
+            <div className="space-y-1.5">
+              <FormField
+                id="daftar-password"
+                label="Kata Sandi"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="Minimal 8 karakter, huruf dan angka"
+                error={state.fieldErrors?.password?.[0]}
+                suffix={
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="flex items-center justify-center w-10 h-10 rounded-[6px] text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={16} aria-hidden />
+                    ) : (
+                      <Eye size={16} aria-hidden />
+                    )}
+                  </button>
+                }
+              />
+              <p className="text-xs text-ink-2">
+                Minimal 8 karakter, wajib mengandung huruf dan angka.
+              </p>
+            </div>
 
             <p className="text-xs text-ink-2">
               Akun baru otomatis terdaftar sebagai pasien.

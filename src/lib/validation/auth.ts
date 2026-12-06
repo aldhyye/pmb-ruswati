@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+const kataSandiBaruSchema = z
+  .string()
+  .min(8, "Kata sandi minimal 8 karakter.")
+  .max(72, "Kata sandi maksimal 72 karakter.")
+  .regex(/[A-Za-z]/, "Kata sandi wajib mengandung minimal satu huruf.")
+  .regex(/\d/, "Kata sandi wajib mengandung minimal satu angka.");
+
 export const masukSchema = z.object({
   email: z
     .string()
@@ -19,10 +26,7 @@ export const daftarSchema = z.object({
     .string()
     .min(1, "Email wajib diisi.")
     .email("Format email tidak valid."),
-  password: z
-    .string()
-    .min(8, "Kata sandi minimal 8 karakter.")
-    .max(72, "Kata sandi maksimal 72 karakter."),
+  password: kataSandiBaruSchema,
 });
 
 export const lupaSandiSchema = z.object({
@@ -34,10 +38,7 @@ export const lupaSandiSchema = z.object({
 
 export const aturUlangSandiSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, "Kata sandi minimal 8 karakter.")
-      .max(72, "Kata sandi maksimal 72 karakter."),
+    password: kataSandiBaruSchema,
     konfirmasiPassword: z
       .string()
       .min(1, "Konfirmasi kata sandi wajib diisi."),
@@ -51,4 +52,3 @@ export type MasukInput = z.infer<typeof masukSchema>;
 export type DaftarInput = z.infer<typeof daftarSchema>;
 export type LupaSandiInput = z.infer<typeof lupaSandiSchema>;
 export type AturUlangSandiInput = z.infer<typeof aturUlangSandiSchema>;
-

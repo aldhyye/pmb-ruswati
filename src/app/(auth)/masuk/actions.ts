@@ -1,10 +1,25 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { masukSchema } from "@/lib/validation/auth";
-import { PESAN_GALAT_AUTH, petaGalatAuthSupabase } from "@/lib/auth-galat";
+import {
+  PESAN_GALAT_AUTH,
+  adalahGalatKredensialSalah,
+  petaGalatAuthSupabase,
+} from "@/lib/auth-galat";
+import {
+  buatKunciAkun,
+  buatKunciIp,
+  ekstrakIpKlien,
+} from "@/lib/auth-throttle";
+import {
+  cekKunciLogin,
+  catatKegagalanLogin,
+  resetThrottleAkun,
+} from "@/lib/queries/auth-throttle";
 
 export type ActionState = {
   errors?: string[];
@@ -42,6 +57,23 @@ export async function masukAction(
     return { errors: [PESAN_GALAT_AUTH.CAPTCHA_GAGAL] };
   }
 
+  // Hitung kunci hash akun & IP (tanpa menyimpan email atau IP asli)
+  const kunciAkun = buatKunciAkun(parsed.data.email);
+  let kunciIp: string | null = null;
+  try {
+    const headerStore = await headers();
+    const ipKlien = ekstrakIpKlien(headerStore.get("x-forwarded-for"));
+    kunciIp = ipKlien ? buatKunciIp(ipKlien) : null;
+  } catch {
+    kunciIp = null;
+  }
+
+  // Tolak langsung sebelum memanggil Supabase bila akun atau IP sedang terkunci
+  const sedangTerkunci = await cekKunciLogin(kunciAkun, kunciIp);
+  if (sedangTerkunci) {
+    return { errors: [PESAN_GALAT_AUTH.RATE_LIMIT] };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
@@ -50,6 +82,10 @@ export async function masukAction(
   });
 
   if (error) {
+    // Catat kegagalan hanya untuk galat kredensial salah (bukan CAPTCHA atau jaringan)
+    if (adalahGalatKredensialSalah(error)) {
+      await catatKegagalanLogin(kunciAkun, kunciIp);
+    }
     return {
       errors: [petaGalatAuthSupabase(error)],
     };
@@ -77,6 +113,9 @@ export async function masukAction(
       ],
     };
   }
+
+  // Berhasil masuk: reset hitungan percobaan gagal akun
+  await resetThrottleAkun(kunciAkun);
 
   const tujuan = profile.role === "BIDAN" ? "/bidan" : "/pasien";
   redirect(tujuan);

@@ -356,3 +356,15 @@ model StockBatch {
   @@index([medicineId, kedaluwarsa])
   @@map("stock_batches")
 }
+
+// ---------- Pembatasan Percobaan Masuk ----------
+// kunci = hash SHA-256 email lowercase, atau "ip:" + hash SHA-256 IP klien.
+// Email dan IP asli tidak pernah disimpan.
+model LoginThrottle {
+  kunci          String    @id
+  gagal          Int       @default(0)
+  jendelaMulai   DateTime  @default(now())
+  terkunciHingga DateTime?
+
+  @@map("login_throttle")
+}

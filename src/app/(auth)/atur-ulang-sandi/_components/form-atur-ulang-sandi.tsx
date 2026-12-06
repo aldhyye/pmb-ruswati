@@ -37,26 +37,31 @@ export function FormAturUlangSandi() {
       )}
 
       <form action={formAction} className="space-y-4">
-        <FormField
-          id="password"
-          name="password"
-          type={showPassword ? "text" : "password"}
-          label="Kata Sandi Baru"
-          placeholder="Minimal 8 karakter"
-          autoComplete="new-password"
-          required
-          error={state.fieldErrors?.password?.[0]}
-          suffix={
-            <button
-              type="button"
-              aria-label={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
-              onClick={() => setShowPassword((v) => !v)}
-              className="p-2 text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
-            >
-              {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          }
-        />
+        <div className="space-y-1.5">
+          <FormField
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            label="Kata Sandi Baru"
+            placeholder="Minimal 8 karakter, huruf dan angka"
+            autoComplete="new-password"
+            required
+            error={state.fieldErrors?.password?.[0]}
+            suffix={
+              <button
+                type="button"
+                aria-label={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
+                onClick={() => setShowPassword((v) => !v)}
+                className="p-2 text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+              >
+                {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+              </button>
+            }
+          />
+          <p className="text-xs text-ink-2">
+            Minimal 8 karakter, wajib mengandung huruf dan angka.
+          </p>
+        </div>
 
         <FormField
           id="konfirmasiPassword"

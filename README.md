@@ -52,4 +52,5 @@ Salin `.env.example` menjadi `.env` dan isi nilainya sesuai proyek Supabase Anda
 - **Jangan pernah melakukan commit berkas `.env`** atau kredensial apa pun ke repositori Git.
 - Hanya gunakan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; dilarang memakai atau menyimpan `service_role` / secret key di repositori.
 - Karena Prisma melewati Row Level Security (RLS), seluruh kueri dan mutasi data rekam medis wajib difilter di sisi server berdasarkan pengguna yang login (`requireBidan()`, `requirePasien()`, `requirePasienTertaut()`).
+- Pembatasan percobaan masuk (*brute force*) diterapkan di server melalui tabel `login_throttle` (dengan RLS aktif dan akses hanya via Prisma): 5 kegagalan kredensial dalam 15 menit pada satu akun atau 20 kegagalan dalam 15 menit dari satu alamat IP akan mengunci percobaan masuk selama 15 menit tanpa menyimpan email maupun IP asli (hanya hash SHA-256), serta pendaftaran dan pengaturan ulang sandi mewajibkan kata sandi minimal 8 karakter dengan kombinasi huruf dan angka.
 - Dilarang mencatat (*log*) data pasien atau rekam medis ke konsol; gunakan hanya data *dummy* untuk pengujian.

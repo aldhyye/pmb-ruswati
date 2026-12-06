@@ -84,6 +84,30 @@ export function adalahGalatEmailSudahTerdaftar(
 }
 
 /**
+ * Mengecek apakah galat Supabase disebabkan kredensial masuk salah (email/sandi tidak cocok).
+ * Galat CAPTCHA, rate limit, email belum dikonfirmasi, maupun gangguan jaringan mengembalikan false.
+ */
+export function adalahGalatKredensialSalah(
+  error: GalatAuthSerupa | null | undefined,
+): boolean {
+  if (!error) return false;
+  if (adalahGalatCaptcha(error) || adalahGalatRateLimit(error)) {
+    return false;
+  }
+  const code = (error.code || "").toLowerCase();
+  const msg = (error.message || "").toLowerCase();
+  return (
+    code === "invalid_credentials" ||
+    code === "user_not_found" ||
+    code === "invalid_grant" ||
+    msg.includes("invalid login credentials") ||
+    msg.includes("invalid credentials") ||
+    msg.includes("user not found") ||
+    msg.includes("invalid email or password")
+  );
+}
+
+/**
  * Memetakan objek galat Supabase Auth menjadi satu pesan Bahasa Indonesia yang tetap.
  */
 export function petaGalatAuthSupabase(
@@ -111,15 +135,7 @@ export function petaGalatAuthSupabase(
     return PESAN_GALAT_AUTH.EMAIL_BELUM_DIKONFIRMASI;
   }
 
-  if (
-    code === "invalid_credentials" ||
-    code === "user_not_found" ||
-    code === "invalid_grant" ||
-    msg.includes("invalid login credentials") ||
-    msg.includes("invalid credentials") ||
-    msg.includes("user not found") ||
-    msg.includes("invalid email or password")
-  ) {
+  if (adalahGalatKredensialSalah(error)) {
     return PESAN_GALAT_AUTH.KREDENSIAL_SALAH;
   }
 
