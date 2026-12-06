@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { generalVisitSchema } from "@/lib/validation/umum";
 import { parsePureUtcDate } from "@/lib/pregnancy";
 import { simpanObatDiberikan } from "@/lib/queries/obat-diberikan";
+import { tandaiJanjiSelesaiOtomatis } from "@/lib/queries/booking";
 import {
   deserialisasiDaftarObat,
   MEDICINES_FORM_KEY,
@@ -116,6 +117,8 @@ export async function createGeneralVisitAction(
           validMedicines,
         );
 
+        await tandaiJanjiSelesaiOtomatis(tx, patientId, kunjunganDate);
+
         return { recordId: record.id, medsResult };
       },
       {
@@ -126,8 +129,9 @@ export async function createGeneralVisitAction(
 
     newRecordId = recordId;
 
-    // Revalidasi cache halaman obat dan pasien bila ada perubahan stok
+    // Revalidasi cache halaman obat, jadwal, dan pasien bila ada perubahan stok/janji
     revalidatePath("/bidan");
+    revalidatePath("/bidan/jadwal");
     revalidatePath("/bidan/obat");
     revalidatePath("/bidan/obat/pergerakan");
     revalidatePath(`/bidan/pasien/${patientId}`);

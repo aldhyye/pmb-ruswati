@@ -64,6 +64,9 @@ const mockTx = {
   stockMovement: {
     create: vi.fn().mockResolvedValue({ id: "mov-1" }),
   },
+  appointment: {
+    updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+  },
 };
 
 vi.mock("@/lib/prisma", () => ({

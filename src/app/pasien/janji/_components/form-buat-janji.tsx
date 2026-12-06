@@ -51,9 +51,11 @@ export function FormBuatJanji({
           <CheckCircle2 size={24} aria-hidden />
         </div>
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-ink">Permintaan Terkirim</h2>
+          <h2 className="text-lg font-semibold text-ink">
+            {state.daftarTunggu ? "Masuk Daftar Tunggu" : "Permintaan Terkirim"}
+          </h2>
           <p className="text-sm text-ink-2">
-            Permintaan terkirim. Menunggu konfirmasi bidan.
+            {state.message || "Permintaan terkirim. Menunggu konfirmasi bidan."}
           </p>
         </div>
         <Button

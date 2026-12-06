@@ -6,10 +6,12 @@ import { requirePasienTertaut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { JenisKunjungan } from "@/generated/prisma/client";
 import { buatBooking, ubahStatusBooking } from "@/lib/queries/booking";
+import { PESAN_DAFTAR_TUNGGU } from "@/lib/booking/aturan";
 import { bookingJanjiSchema } from "@/lib/validation/janji";
 
 export interface BookingActionState {
   success?: boolean;
+  daftarTunggu?: boolean;
   message?: string;
   errors?: string[];
 }
@@ -37,7 +39,7 @@ export async function buatJanjiPasienAction(
   }
 
   try {
-    await buatBooking(
+    const hasil = await buatBooking(
       patient.id,
       parsed.data.jenis as JenisKunjungan,
       parsed.data.tanggal,
@@ -47,7 +49,10 @@ export async function buatJanjiPasienAction(
     revalidatePath("/pasien");
     return {
       success: true,
-      message: "Permintaan terkirim. Menunggu konfirmasi bidan.",
+      daftarTunggu: hasil.daftarTunggu,
+      message: hasil.daftarTunggu
+        ? PESAN_DAFTAR_TUNGGU
+        : "Permintaan terkirim. Menunggu konfirmasi bidan.",
     };
   } catch (err: unknown) {
     const errorMsg =

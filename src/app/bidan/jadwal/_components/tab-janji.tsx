@@ -38,6 +38,7 @@ export function TabJanji({
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
+  const [actionError, setActionError] = useState<string | null>(null);
   const [dialogState, setDialogState] = useState<{
     isOpen: boolean;
     type: "tolak" | "batal";
@@ -62,14 +63,22 @@ export function TabJanji({
   };
 
   const handleKonfirmasi = (id: string) => {
+    setActionError(null);
     startTransition(async () => {
-      await konfirmasiBookingAction(id);
+      const res = await konfirmasiBookingAction(id);
+      if (!res?.success && res?.error) {
+        setActionError(res.error);
+      }
     });
   };
 
   const handleSelesai = (id: string) => {
+    setActionError(null);
     startTransition(async () => {
-      await selesaiBookingAction(id);
+      const res = await selesaiBookingAction(id);
+      if (!res?.success && res?.error) {
+        setActionError(res.error);
+      }
     });
   };
 
@@ -100,9 +109,9 @@ export function TabJanji({
             </span>
           ) : (
             <span className="font-medium text-ink">
-              Terisi{" "}
-              <strong className="text-teal-800 font-semibold">
-                {ringkasan.terisi}
+              Terkonfirmasi{" "}
+              <strong className="text-teal-800 font-semibold tabular-nums">
+                {ringkasan.terkonfirmasi}
               </strong>{" "}
               dari {ringkasan.kuotaHarian}
             </span>
@@ -110,7 +119,7 @@ export function TabJanji({
 
           <span>·</span>
           <span className="text-ink">
-            <strong>{ringkasan.menunggu}</strong> menunggu
+            Menunggu <strong className="tabular-nums">{ringkasan.menunggu}</strong>
           </span>
           <span>·</span>
           <span>ANC {ringkasan.anc}</span>
@@ -153,6 +162,17 @@ export function TabJanji({
         </div>
       </div>
 
+      {/* Pesan Galat Aksi (mis. Kuota terkonfirmasi sudah penuh) */}
+      {actionError && (
+        <div
+          role="alert"
+          className="bg-danger-bg border border-danger/30 text-danger text-xs font-medium rounded-xl px-3.5 py-2.5 flex items-center gap-2"
+        >
+          <AlertTriangle size={14} className="shrink-0" aria-hidden />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* 2. Kontainer DataPanel: Dimensi Tabel Tetap */}
       <div className="bg-card border border-line rounded-xl overflow-hidden min-h-75 shadow-none">
         {data.items.length === 0 ? (
@@ -192,6 +212,7 @@ export function TabJanji({
             <TabelJanjiDesktop
               items={data.items}
               tanggal={tanggal}
+              isLampau={ringkasan.isLampau}
               onKonfirmasi={handleKonfirmasi}
               onSelesai={handleSelesai}
               onOpenDialog={(type, it) =>
@@ -202,6 +223,7 @@ export function TabJanji({
             <DaftarJanjiMobile
               items={data.items}
               tanggal={tanggal}
+              isLampau={ringkasan.isLampau}
               onKonfirmasi={handleKonfirmasi}
               onSelesai={handleSelesai}
               onOpenDialog={(type, it) =>

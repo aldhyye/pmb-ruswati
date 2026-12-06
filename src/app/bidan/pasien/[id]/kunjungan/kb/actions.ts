@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { kbVisitSchema } from "@/lib/validation/kb";
 import { type StatusAkseptorCode } from "@/lib/kb";
 import { bolehKb, MIN_UMUR_KB } from "@/lib/kelayakan";
 import { parsePureUtcDate } from "@/lib/pregnancy";
+import { tandaiJanjiSelesaiOtomatis } from "@/lib/queries/booking";
 
 export interface KbActionState {
   errors?: string[];
@@ -118,7 +120,12 @@ export async function createKbVisitAction(
         },
         select: { id: true },
       });
+
+      await tandaiJanjiSelesaiOtomatis(tx, patientId, kunjunganDate);
     });
+    revalidatePath("/bidan");
+    revalidatePath("/bidan/jadwal");
+    revalidatePath(`/bidan/pasien/${patientId}`);
   } catch {
     return {
       errors: ["Gagal menyimpan data rekam medis KB. Silakan coba lagi."],

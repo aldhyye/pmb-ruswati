@@ -17,7 +17,9 @@ const mockTx = {
   appointment: {
     count: vi.fn(),
     findFirst: vi.fn(),
+    findUnique: vi.fn(),
     create: vi.fn(),
+    update: vi.fn(),
   },
 };
 
@@ -72,16 +74,49 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
     expect(JSON.stringify(rawCall)).toContain("pg_advisory_xact_lock");
   });
 
-  it("menolak booking jika kuota harian pada tanggal tersebut sudah penuh", async () => {
+  it("menolak booking jika kursi pasti pada tanggal tersebut sudah mencapai kuota", async () => {
     mockTx.appointment.count.mockImplementation((args) => {
       if (args?.where?.tanggal && !args?.where?.patientId) {
-        return Promise.resolve(10); // terisi 10
+        if (args.where.status?.in?.includes("DIKONFIRMASI")) {
+          return Promise.resolve(10); // kursi pasti 10 == kuota 10
+        }
+        return Promise.resolve(0);
       }
       return Promise.resolve(0);
     });
 
     await expect(
       buatBooking("pat-1", "UMUM", targetDateStr, "Pusing"),
+    ).rejects.toThrow("sudah penuh");
+
+    expect(mockTx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it("menerima booking sebagai daftar tunggu bila kuota terisi oleh MENUNGGU namun kursi pasti masih tersedia", async () => {
+    mockTx.appointment.count.mockImplementation((args) => {
+      if (args?.where?.tanggal && !args?.where?.patientId) {
+        if (args.where.status === "MENUNGGU") return Promise.resolve(10);
+        return Promise.resolve(0); // kursi pasti 0 < 10
+      }
+      return Promise.resolve(0);
+    });
+
+    const res = await buatBooking("pat-1", "UMUM", targetDateStr, "Antre daftar tunggu");
+    expect(res.daftarTunggu).toBe(true);
+    expect(mockTx.appointment.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("menolak booking bila total kursi pasti + MENUNGGU sudah mencapai kuota + BATAS_DAFTAR_TUNGGU", async () => {
+    mockTx.appointment.count.mockImplementation((args) => {
+      if (args?.where?.tanggal && !args?.where?.patientId) {
+        if (args.where.status === "MENUNGGU") return Promise.resolve(8);
+        return Promise.resolve(5); // 5 + 8 = 13 == 10 + 3
+      }
+      return Promise.resolve(0);
+    });
+
+    await expect(
+      buatBooking("pat-1", "UMUM", targetDateStr, "Penuh total"),
     ).rejects.toThrow("sudah penuh");
 
     expect(mockTx.appointment.create).not.toHaveBeenCalled();
@@ -177,23 +212,55 @@ describe("buatBooking - Kueri Server Booking Janji Temu", () => {
 describe("ubahStatusBooking - Transisi Status Janji Temu", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTx.clinicSetting.findFirst.mockResolvedValue({
+      id: 1,
+      kuotaHarian: 10,
+    });
+    mockTx.appointment.count.mockResolvedValue(0);
   });
 
-  it("berhasil mengonfirmasi janji temu oleh bidan", async () => {
-    vi.mocked(prisma.appointment.findUnique).mockResolvedValue({
+  it("berhasil mengonfirmasi janji temu oleh bidan dalam transaksi dengan pg_advisory_xact_lock", async () => {
+    mockTx.appointment.findUnique.mockResolvedValue({
       id: "appt-1",
       patientId: "pat-1",
       status: "MENUNGGU",
       tanggal: parsePureUtcDate("2099-01-05"),
     } as unknown as Appointment);
 
-    vi.mocked(prisma.appointment.update).mockResolvedValue({
+    mockTx.appointment.update.mockResolvedValue({
       id: "appt-1",
       status: "DIKONFIRMASI",
     } as unknown as Appointment);
 
     const res = await ubahStatusBooking("appt-1", "DIKONFIRMASI", "BIDAN");
     expect(res.status).toBe("DIKONFIRMASI");
+    expect(mockTx.$executeRaw).toHaveBeenCalled();
+    expect(JSON.stringify(mockTx.$executeRaw.mock.calls[0][0])).toContain(
+      "pg_advisory_xact_lock",
+    );
+  });
+
+  it("menolak konfirmasi bidan bila kursi pasti (DIKONFIRMASI+SELESAI) sudah mencapai kuotaHarian", async () => {
+    mockTx.clinicSetting.findFirst.mockResolvedValue({
+      id: 1,
+      kuotaHarian: 3,
+    });
+    mockTx.appointment.findUnique.mockResolvedValue({
+      id: "appt-wait",
+      patientId: "pat-4",
+      status: "MENUNGGU",
+      tanggal: parsePureUtcDate("2099-01-05"),
+    } as unknown as Appointment);
+    mockTx.appointment.count.mockResolvedValue(3);
+
+    await expect(
+      ubahStatusBooking("appt-wait", "DIKONFIRMASI", "BIDAN"),
+    ).rejects.toThrow(
+      "Kuota hari ini sudah terisi penuh oleh janji yang dikonfirmasi",
+    );
+
+    expect(mockTx.$executeRaw).toHaveBeenCalled();
+    expect(mockTx.appointment.update).not.toHaveBeenCalled();
   });
 
   it("menolak penolakan janji temu jika alasan tidak diisi", async () => {

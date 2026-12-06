@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { AncVisitInput } from "@/lib/validation/anc";
 import type { PrescribedMedicineItem } from "@/lib/validation/obat-diberikan";
 import { simpanObatDiberikan } from "@/lib/queries/obat-diberikan";
+import { tandaiJanjiSelesaiOtomatis } from "@/lib/queries/booking";
 import type { DraftHistoryToSave } from "./parse-draft-histories";
 
 export interface SaveAncTransactionParams {
@@ -83,6 +84,9 @@ export async function saveAncTransaction(params: SaveAncTransactionParams) {
 
       // Simpan resep obat dan kurangi stok inventaris secara FEFO lewat fungsi bersama
       const medsResult = await simpanObatDiberikan(tx, rec.id, validMedicines);
+
+      // Tutup janji temu pasien pada tanggal kunjungan (WIB) secara otomatis
+      await tandaiJanjiSelesaiOtomatis(tx, patientId, kunjunganDate);
 
       return { record: rec, medsResult };
     },

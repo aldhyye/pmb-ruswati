@@ -1,5 +1,13 @@
 import { parsePureUtcDate, getTodayJakartaYmd } from "@/lib/pregnancy";
 
+export const BATAS_DAFTAR_TUNGGU = 3;
+
+export const PESAN_DAFTAR_TUNGGU =
+  "Kuota hari ini terisi oleh permintaan yang menunggu konfirmasi. Permintaan Anda masuk daftar tunggu dan akan dikonfirmasi bila ada kursi.";
+
+export const PESAN_KUOTA_KONFIRMASI_PENUH =
+  "Kuota hari ini sudah terisi penuh oleh janji yang dikonfirmasi";
+
 export type AlasanTidakBisaBooking =
   | "LAMPAU"
   | "HARI_INI"
@@ -14,12 +22,16 @@ export interface BisaBookingParams {
   hariBuka?: string | number[];
   maksHari?: number;
   tutup?: boolean;
-  terisi?: number;
+  /** Kursi pasti = jumlah janji DIKONFIRMASI + SELESAI */
+  terkonfirmasi?: number;
+  /** Permintaan masuk = jumlah janji MENUNGGU */
+  menunggu?: number;
   kuota?: number;
+  batasDaftarTunggu?: number;
 }
 
 export type HasilBisaBooking =
-  | { ok: true }
+  | { ok: true; daftarTunggu: boolean; pesan?: string }
   | { ok: false; alasan: AlasanTidakBisaBooking; pesan: string };
 
 const PESAN_ALASAN_BOOKING: Record<AlasanTidakBisaBooking, (maks?: number) => string> = {
@@ -61,8 +73,10 @@ export function bisaBooking({
   hariBuka = "1,2,3,4,5,6",
   maksHari = 14,
   tutup = false,
-  terisi = 0,
+  terkonfirmasi = 0,
+  menunggu = 0,
   kuota = 10,
+  batasDaftarTunggu = BATAS_DAFTAR_TUNGGU,
 }: BisaBookingParams): HasilBisaBooking {
   const dTarget = parsePureUtcDate(tanggal);
   const refHariIni = hariIni ? parsePureUtcDate(hariIni) : parsePureUtcDate(getTodayJakartaYmd());
@@ -97,11 +111,20 @@ export function bisaBooking({
     return { ok: false, alasan: "TUTUP", pesan: PESAN_ALASAN_BOOKING.TUTUP() };
   }
 
-  if (terisi >= kuota) {
+  const totalMasuk = terkonfirmasi + menunggu;
+  if (terkonfirmasi >= kuota || totalMasuk >= kuota + batasDaftarTunggu) {
     return { ok: false, alasan: "PENUH", pesan: PESAN_ALASAN_BOOKING.PENUH() };
   }
 
-  return { ok: true };
+  if (totalMasuk >= kuota) {
+    return {
+      ok: true,
+      daftarTunggu: true,
+      pesan: PESAN_DAFTAR_TUNGGU,
+    };
+  }
+
+  return { ok: true, daftarTunggu: false };
 }
 
 export type StatusBooking =

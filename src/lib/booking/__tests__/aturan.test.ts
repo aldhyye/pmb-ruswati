@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { bisaBooking, transisiStatus, parseHariBukaSet } from "../aturan";
+import {
+  bisaBooking,
+  transisiStatus,
+  parseHariBukaSet,
+  BATAS_DAFTAR_TUNGGU,
+  PESAN_DAFTAR_TUNGGU,
+} from "../aturan";
 
 describe("bisaBooking - Logika Murni Kelayakan Booking", () => {
   const HARI_INI = "2026-10-26"; // Senin (ISO: 1)
@@ -28,15 +34,19 @@ describe("bisaBooking - Logika Murni Kelayakan Booking", () => {
     }
   });
 
-  it("menerima booking besok H+1 (lolos)", () => {
+  it("menerima booking besok H+1 (lolos normal tanpa daftar tunggu)", () => {
     const hasil = bisaBooking({
       tanggal: "2026-10-27", // Selasa (ISO: 2)
       hariIni: HARI_INI,
       hariBuka: "1,2,3,4,5,6",
       kuota: 10,
-      terisi: 5,
+      terkonfirmasi: 3,
+      menunggu: 2,
     });
     expect(hasil.ok).toBe(true);
+    if (hasil.ok) {
+      expect(hasil.daftarTunggu).toBe(false);
+    }
   });
 
   it("menerima booking pada batas maksimal H+14 (lolos)", () => {
@@ -91,12 +101,13 @@ describe("bisaBooking - Logika Murni Kelayakan Booking", () => {
     }
   });
 
-  it("menolak booking saat kuota penuh (terisi == kuota, PENUH)", () => {
+  it("menolak booking saat kursi pasti sudah memenuhi kuota (terkonfirmasi == kuota, PENUH)", () => {
     const hasil = bisaBooking({
       tanggal: "2026-10-28",
       hariIni: HARI_INI,
       kuota: 10,
-      terisi: 10,
+      terkonfirmasi: 10,
+      menunggu: 0,
     });
     expect(hasil.ok).toBe(false);
     if (!hasil.ok) {
@@ -105,14 +116,64 @@ describe("bisaBooking - Logika Murni Kelayakan Booking", () => {
     }
   });
 
-  it("menerima booking saat terisi kuota - 1 (lolos)", () => {
+  it("menerima booking sebagai daftar tunggu saat kuota terisi oleh MENUNGGU namun di bawah kuota + BATAS_DAFTAR_TUNGGU", () => {
+    expect(BATAS_DAFTAR_TUNGGU).toBe(3);
+
+    // 3 permintaan MENUNGGU pada kuota 3, belum ada kursi pasti -> pasien ke-4 masuk daftar tunggu
+    const hasil = bisaBooking({
+      tanggal: "2026-10-28",
+      hariIni: HARI_INI,
+      kuota: 3,
+      terkonfirmasi: 0,
+      menunggu: 3,
+    });
+    expect(hasil.ok).toBe(true);
+    if (hasil.ok) {
+      expect(hasil.daftarTunggu).toBe(true);
+      expect(hasil.pesan).toBe(PESAN_DAFTAR_TUNGGU);
+    }
+
+    // Batas terakhir slot daftar tunggu (total = kuota + BATAS_DAFTAR_TUNGGU - 1)
+    const hasilSlotTerakhir = bisaBooking({
+      tanggal: "2026-10-28",
+      hariIni: HARI_INI,
+      kuota: 3,
+      terkonfirmasi: 1,
+      menunggu: 4, // total 5 < 6
+    });
+    expect(hasilSlotTerakhir.ok).toBe(true);
+    if (hasilSlotTerakhir.ok) {
+      expect(hasilSlotTerakhir.daftarTunggu).toBe(true);
+    }
+  });
+
+  it("menolak booking bila total (terkonfirmasi + menunggu) mencapai kuota + BATAS_DAFTAR_TUNGGU (PENUH)", () => {
+    const hasil = bisaBooking({
+      tanggal: "2026-10-28",
+      hariIni: HARI_INI,
+      kuota: 3,
+      terkonfirmasi: 1,
+      menunggu: 5, // total 6 == 3 + 3
+    });
+    expect(hasil.ok).toBe(false);
+    if (!hasil.ok) {
+      expect(hasil.alasan).toBe("PENUH");
+      expect(hasil.pesan).toContain("penuh");
+    }
+  });
+
+  it("menerima booking normal saat total masuk = kuota - 1 (lolos tanpa daftar tunggu)", () => {
     const hasil = bisaBooking({
       tanggal: "2026-10-28",
       hariIni: HARI_INI,
       kuota: 10,
-      terisi: 9,
+      terkonfirmasi: 6,
+      menunggu: 3,
     });
     expect(hasil.ok).toBe(true);
+    if (hasil.ok) {
+      expect(hasil.daftarTunggu).toBe(false);
+    }
   });
 
   it("parseHariBukaSet memproses string dan array secara konsisten", () => {

@@ -1,11 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireBidan } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { immunizationVisitSchema } from "@/lib/validation/imunisasi";
 import { bolehImunisasi } from "@/lib/kelayakan";
 import { parsePureUtcDate } from "@/lib/pregnancy";
+import { tandaiJanjiSelesaiOtomatis } from "@/lib/queries/booking";
 
 export interface ImunisasiActionState {
   errors?: string[];
@@ -128,7 +130,12 @@ export async function createImmunizationVisitAction(
         },
         select: { id: true },
       });
+
+      await tandaiJanjiSelesaiOtomatis(tx, patientId, kunjunganDate);
     });
+    revalidatePath("/bidan");
+    revalidatePath("/bidan/jadwal");
+    revalidatePath(`/bidan/pasien/${patientId}`);
   } catch {
     return {
       errors: ["Gagal menyimpan data rekam medis imunisasi. Silakan coba lagi."],

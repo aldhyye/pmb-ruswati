@@ -8,19 +8,30 @@ import {
 import {
   bisaBooking,
   transisiStatus,
+  PESAN_KUOTA_KONFIRMASI_PENUH,
   type StatusBooking,
   type PeranUser,
 } from "@/lib/booking/aturan";
 import { bolehAnc, bolehImunisasi, bolehKb } from "@/lib/kelayakan";
+import { tutupJanjiLampau } from "./booking-penutupan";
 import type {
   BookingInput,
   KetersediaanTanggalResult,
 } from "@/lib/booking/types";
 
 export type { BookingInput, KetersediaanTanggalResult };
+export {
+  tandaiJanjiSelesaiOtomatis,
+  tutupJanjiLampau,
+  formatDateToJakartaYmd,
+  ALASAN_TIDAK_HADIR_OTOMATIS,
+  ALASAN_TIDAK_DIPROSES_OTOMATIS,
+  type TutupJanjiLampauResult,
+} from "./booking-penutupan";
 
 /**
  * Membuat janji temu baru dalam satu transaksi database dengan pg_advisory_xact_lock.
+ * Mengembalikan data janji yang dibuat beserta flag daftarTunggu.
  */
 export async function buatBooking(
   patientId: string,
@@ -35,6 +46,9 @@ export async function buatBooking(
   if (keluhan && keluhan.trim().length > 200) {
     throw new Error("Keluhan maksimal 200 karakter.");
   }
+
+  // Tutup janji lampau secara idempotent sebelum memproses permintaan baru
+  await tutupJanjiLampau();
 
   return await prisma.$transaction(async (tx) => {
     // 0. Ambil data pasien dan validasi kelayakan jenis kunjungan pada hari booking
@@ -80,15 +94,23 @@ export async function buatBooking(
         })
       : null;
 
-    // 3. Hitung jumlah janji temu aktif pada tanggal tersebut
-    const terisi = await tx.appointment.count({
-      where: {
-        tanggal: dTanggal,
-        status: { in: ["MENUNGGU", "DIKONFIRMASI"] },
-      },
-    });
+    // 3. Hitung kursi pasti (DIKONFIRMASI + SELESAI) dan permintaan masuk (MENUNGGU)
+    const [terkonfirmasi, menunggu] = await Promise.all([
+      tx.appointment.count({
+        where: {
+          tanggal: dTanggal,
+          status: { in: ["DIKONFIRMASI", "SELESAI"] },
+        },
+      }),
+      tx.appointment.count({
+        where: {
+          tanggal: dTanggal,
+          status: "MENUNGGU",
+        },
+      }),
+    ]);
 
-    // 4. Validasi aturan booking
+    // 4. Validasi aturan booking dengan kuota pasti & daftar tunggu
     const todayJakarta = getTodayJakartaYmd();
     const cekBisa = bisaBooking({
       tanggal: dTanggal,
@@ -96,7 +118,8 @@ export async function buatBooking(
       hariBuka: setting.hariBuka,
       maksHari: setting.maksHariBooking,
       tutup: Boolean(closure),
-      terisi,
+      terkonfirmasi,
+      menunggu,
       kuota: setting.kuotaHarian,
     });
 
@@ -134,7 +157,7 @@ export async function buatBooking(
     }
 
     // 7. Buat Appointment berstatus MENUNGGU
-    return await tx.appointment.create({
+    const created = await tx.appointment.create({
       data: {
         patientId,
         jenis,
@@ -152,11 +175,18 @@ export async function buatBooking(
         },
       },
     });
+
+    return {
+      ...created,
+      daftarTunggu: cekBisa.daftarTunggu,
+    };
   });
 }
 
 /**
  * Mengubah status janji temu sesuai peran dan aturan transisi status.
+ * Konfirmasi ke DIKONFIRMASI dijalankan dalam transaksi dengan pg_advisory_xact_lock
+ * per tanggal dan menolak bila kursi pasti (DIKONFIRMASI + SELESAI) >= kuotaHarian.
  */
 export async function ubahStatusBooking(
   id: string,
@@ -164,6 +194,64 @@ export async function ubahStatusBooking(
   peran: PeranUser,
   alasan?: string | null,
 ) {
+  if (ke === "DIKONFIRMASI") {
+    return await prisma.$transaction(async (tx) => {
+      const initialAppt = await tx.appointment.findUnique({ where: { id } });
+      if (!initialAppt) {
+        throw new Error("Janji temu tidak ditemukan.");
+      }
+
+      const ymd = formatUtcToYmd(initialAppt.tanggal);
+      const dateInt = parseInt(ymd.replace(/-/g, ""), 10);
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(${dateInt});`);
+
+      // Baca ulang di dalam kunci advisory agar serial terhadap konfirmasi serentak
+      const appt = await tx.appointment.findUnique({ where: { id } });
+      if (!appt) {
+        throw new Error("Janji temu tidak ditemukan.");
+      }
+
+      const cekTransisi = transisiStatus(appt.status as StatusBooking, ke, peran, {
+        tanggal: appt.tanggal,
+        hariIni: getTodayJakartaYmd(),
+      });
+      if (!cekTransisi.ok) {
+        throw new Error(cekTransisi.pesan);
+      }
+
+      const setting = (await tx.clinicSetting.findFirst({ where: { id: 1 } })) || {
+        kuotaHarian: 10,
+      };
+      const kursiPasti = await tx.appointment.count({
+        where: {
+          tanggal: appt.tanggal,
+          status: { in: ["DIKONFIRMASI", "SELESAI"] },
+        },
+      });
+
+      if (kursiPasti >= setting.kuotaHarian) {
+        throw new Error(PESAN_KUOTA_KONFIRMASI_PENUH);
+      }
+
+      return await tx.appointment.update({
+        where: { id },
+        data: {
+          status: ke,
+          alasanTolak: null,
+        },
+        include: {
+          patient: {
+            select: {
+              id: true,
+              nama: true,
+              rmSeq: true,
+            },
+          },
+        },
+      });
+    });
+  }
+
   const appt = await prisma.appointment.findUnique({
     where: { id },
   });

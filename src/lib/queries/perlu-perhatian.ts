@@ -14,6 +14,7 @@ import {
 } from "@/lib/pregnancy";
 import { formatTanggalLengkapWib } from "@/lib/waktu-wib";
 import { getObatAktifDenganBatch } from "@/lib/queries/obat-aktif";
+import { tutupJanjiLampau } from "@/lib/queries/booking-penutupan";
 
 export type JenisPerluPerhatian =
   | "KEDALUWARSA"
@@ -73,6 +74,8 @@ async function ambilDataJanjiMenunggu(): Promise<
  * 5. Menipis
  */
 export async function getBerandaPerluPerhatian(): Promise<PerluPerhatianItem[]> {
+  await tutupJanjiLampau();
+
   const [medicines, janjiResult, akunBelumTertautCount] = await Promise.all([
     getObatAktifDenganBatch(),
     ambilDataJanjiMenunggu(),

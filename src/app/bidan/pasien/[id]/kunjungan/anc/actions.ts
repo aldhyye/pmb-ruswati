@@ -165,8 +165,9 @@ export async function createAncVisitAction(
     });
     newRecordId = record.id;
 
-    // Revalidasi cache halaman obat dan pasien bila ada perubahan stok
+    // Revalidasi cache halaman obat, jadwal, dan pasien bila ada perubahan stok/janji
     revalidatePath("/bidan");
+    revalidatePath("/bidan/jadwal");
     revalidatePath("/bidan/obat");
     revalidatePath("/bidan/obat/pergerakan");
     revalidatePath(`/bidan/pasien/${patientId}`);

@@ -6,6 +6,7 @@ import { TabelJanjiDesktop } from "../tabel-janji-desktop";
 import { DaftarJanjiMobile } from "../daftar-janji-mobile";
 import { NavigasiTanggalJadwal } from "../navigasi-tanggal-jadwal";
 import { TabJanji } from "../tab-janji";
+import { Step2PilihTanggal } from "@/app/pasien/janji/_components/step2-pilih-tanggal";
 import type { JanjiItem, JadwalJanjiResult } from "@/lib/queries/jadwal";
 
 vi.mock("next/navigation", () => ({
@@ -24,6 +25,7 @@ const dummyItems: JanjiItem[] = [
     status: "MENUNGGU",
     alasanTolak: null,
     createdAt: new Date("2026-10-27T15:32:00.000Z"),
+    urutanTunggu: 1,
     patient: {
       id: "pat-1",
       nama: "Raden Roro Siti Aisyah Nurul Hidayah Kusumaningrum Binti H. Djojodiningrat",
@@ -57,8 +59,9 @@ const dummyJadwalResult: JadwalJanjiResult = {
   ringkasan: {
     tanggal: "2026-10-28",
     kuotaHarian: 10,
-    terisi: 2,
+    terkonfirmasi: 1,
     menunggu: 1,
+    isLampau: false,
     isTutup: false,
     alasanTutup: null,
     isLiburMingguan: false,
@@ -155,7 +158,7 @@ describe("Verifikasi Komponen Jadwal Bidan", () => {
 
   describe("TabJanji", () => {
     it("merender ringkasan satu baris dan filter dropdown kompak", () => {
-      render(
+      const { container } = render(
         <TabJanji
           data={dummyJadwalResult}
           tanggal="2026-10-28"
@@ -164,9 +167,10 @@ describe("Verifikasi Komponen Jadwal Bidan", () => {
         />,
       );
 
-      // Cek ringkasan kuota dan layanan
-      expect(screen.getByText(/Terisi/)).toBeDefined();
-      expect(screen.getByText(/menunggu/)).toBeDefined();
+      // Cek ringkasan kuota dan layanan ("Terkonfirmasi X dari N · Menunggu Y")
+      expect(container.textContent).toContain("Terkonfirmasi 1 dari 10");
+      expect(container.textContent).toContain("Menunggu 1");
+      expect(screen.getAllByText(/Urutan tunggu #1/).length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText(/ANC 1/)).toBeDefined();
       expect(screen.getByText(/KB 1/)).toBeDefined();
 
@@ -245,6 +249,51 @@ describe("Verifikasi Komponen Jadwal Bidan", () => {
       expect(barisRingkasan).not.toBeNull();
       expect(barisRingkasan?.className).toContain("md:items-center");
       expect(barisRingkasan?.className).toContain("md:justify-between");
+    });
+
+    it("pada tanggal lampau, tombol 'Catat kunjungan' tidak ditampilkan", () => {
+      render(
+        <TabelJanjiDesktop
+          items={dummyItems}
+          tanggal="2026-10-20"
+          isLampau={true}
+          onKonfirmasi={vi.fn()}
+          onSelesai={vi.fn()}
+          onOpenDialog={vi.fn()}
+        />,
+      );
+
+      expect(screen.queryByRole("link", { name: "Catat kunjungan" })).toBeNull();
+    });
+
+    it("Step2PilihTanggal menampilkan 'Daftar tunggu tersedia' selama slot tunggu masih ada", () => {
+      render(
+        <Step2PilihTanggal
+          jenis="UMUM"
+          ketersediaan={[
+            {
+              tanggal: "2026-10-28",
+              buka: true,
+              daftarTunggu: true,
+              sisa: 0,
+              sisaDaftarTunggu: 2,
+              kuota: 3,
+              terkonfirmasi: 1,
+              menunggu: 3,
+            },
+          ]}
+          selectedTanggal=""
+          keluhan=""
+          isPending={false}
+          onSelectTanggal={vi.fn()}
+          onChangeKeluhan={vi.fn()}
+          onUbahJenis={vi.fn()}
+        />,
+      );
+
+      const btn = screen.getByRole("button", { name: /Daftar tunggu tersedia/i });
+      expect(btn).toBeDefined();
+      expect((btn as HTMLButtonElement).disabled).toBe(false);
     });
   });
 });

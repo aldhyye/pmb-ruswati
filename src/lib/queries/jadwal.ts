@@ -11,12 +11,14 @@ import {
 } from "@/lib/pregnancy";
 import { getClinicSetting } from "@/lib/queries/pengaturan";
 import { parseHariBukaSet } from "@/lib/booking/aturan";
+import { tutupJanjiLampau } from "@/lib/queries/booking-penutupan";
 
 export interface RingkasanJadwalHari {
   tanggal: string;
   kuotaHarian: number;
-  terisi: number;
+  terkonfirmasi: number;
   menunggu: number;
+  isLampau: boolean;
   isTutup: boolean;
   alasanTutup?: string | null;
   isLiburMingguan: boolean;
@@ -35,6 +37,7 @@ export interface JanjiItem {
   status: string;
   alasanTolak: string | null;
   createdAt: Date;
+  urutanTunggu?: number;
   patient: {
     id: string;
     nama: string;
@@ -53,6 +56,7 @@ export interface JadwalJanjiResult {
 
 /**
  * Mengambil daftar janji temu pada tanggal tertentu dengan filter status, filter jenis, dan paginasi (10 per halaman).
+ * Menutup janji lampau secara otomatis di awal pemanggilan.
  */
 export async function getJadwalJanji(options?: {
   tanggal?: string;
@@ -61,13 +65,17 @@ export async function getJadwalJanji(options?: {
   page?: number;
   limit?: number;
 }): Promise<JadwalJanjiResult> {
+  await tutupJanjiLampau();
+
   const page = Math.max(1, options?.page || 1);
   const limit = Math.max(1, options?.limit || 10);
   const skip = (page - 1) * limit;
 
-  const tanggalStr = options?.tanggal || getTodayJakartaYmd();
+  const todayYmd = getTodayJakartaYmd();
+  const tanggalStr = options?.tanggal || todayYmd;
   const dTanggal = parsePureUtcDate(tanggalStr);
   const ymd = formatUtcToYmd(dTanggal);
+  const isLampau = ymd < todayYmd;
 
   const statusRaw = options?.status?.toUpperCase();
   const statusFilter =
@@ -87,8 +95,8 @@ export async function getJadwalJanji(options?: {
     ...(jenisFilter ? { jenis: jenisFilter } : {}),
   };
 
-  // 1. Ambil setting, penutupan, data janji halaman ini, dan agregasi status+jenis dalam satu kueri groupBy
-  const [setting, closure, items, countsByStatusJenis] = await Promise.all([
+  // 1. Ambil setting, penutupan, data janji halaman ini, urutan antrean MENUNGGU, dan agregasi status+jenis
+  const [setting, closure, items, waitingIds, countsByStatusJenis] = await Promise.all([
     getClinicSetting(),
     prisma.clinicClosure?.findUnique
       ? prisma.clinicClosure.findUnique({
@@ -122,6 +130,18 @@ export async function getJadwalJanji(options?: {
       skip,
       take: limit,
     }),
+    prisma.appointment.findMany({
+      where: {
+        tanggal: dTanggal,
+        status: "MENUNGGU",
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+      select: {
+        id: true,
+      },
+    }),
     prisma.appointment.groupBy({
       by: ["status", "jenis"],
       where: {
@@ -133,7 +153,12 @@ export async function getJadwalJanji(options?: {
     }),
   ]);
 
-  let terisiCount = 0;
+  const waitingRankMap = new Map<string, number>();
+  waitingIds.forEach((w, idx) => {
+    waitingRankMap.set(w.id, idx + 1);
+  });
+
+  let terkonfirmasiCount = 0;
   let menungguCount = 0;
   let total = 0;
   let anc = 0;
@@ -143,8 +168,8 @@ export async function getJadwalJanji(options?: {
 
   for (const c of countsByStatusJenis) {
     const jml = c._count.id;
-    if (c.status === "MENUNGGU" || c.status === "DIKONFIRMASI") {
-      terisiCount += jml;
+    if (c.status === "DIKONFIRMASI" || c.status === "SELESAI") {
+      terkonfirmasiCount += jml;
     }
     if (c.status === "MENUNGGU") {
       menungguCount += jml;
@@ -168,8 +193,9 @@ export async function getJadwalJanji(options?: {
   const ringkasan: RingkasanJadwalHari = {
     tanggal: ymd,
     kuotaHarian: setting.kuotaHarian,
-    terisi: terisiCount,
+    terkonfirmasi: terkonfirmasiCount,
     menunggu: menungguCount,
+    isLampau,
     isTutup: Boolean(closure),
     alasanTutup: closure?.alasan,
     isLiburMingguan,
@@ -179,10 +205,15 @@ export async function getJadwalJanji(options?: {
     umum,
   };
 
+  const mappedItems: JanjiItem[] = items.map((it) => ({
+    ...it,
+    urutanTunggu: it.status === "MENUNGGU" ? waitingRankMap.get(it.id) : undefined,
+  }));
+
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return {
-    items: items as JanjiItem[],
+    items: mappedItems,
     total,
     page,
     totalPages,

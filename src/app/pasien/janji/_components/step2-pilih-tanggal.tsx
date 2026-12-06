@@ -52,6 +52,7 @@ export function Step2PilihTanggal({
 
   const getLabelStatus = (item: KetersediaanTanggalResult) => {
     if (item.buka) {
+      if (item.daftarTunggu) return "Daftar tunggu tersedia";
       return `Sisa ${item.sisa}`;
     }
     if (item.alasanTutup?.includes("libur")) return "Libur";
@@ -116,6 +117,8 @@ export function Step2PilihTanggal({
                       ? "bg-line/40 text-ink-2"
                       : isSelected
                       ? "bg-teal-700 text-white font-medium"
+                      : item.daftarTunggu
+                      ? "bg-warning-bg text-warning font-medium"
                       : "bg-teal-100 text-teal-800"
                   }`}
                 >

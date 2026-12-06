@@ -12,6 +12,7 @@ import { MenuAksiJanji } from "./menu-aksi-janji";
 interface TabelJanjiDesktopProps {
   items: JanjiItem[];
   tanggal: string;
+  isLampau?: boolean;
   onKonfirmasi: (id: string) => void;
   onSelesai: (id: string) => void;
   onOpenDialog: (type: "tolak" | "batal", item: JanjiItem) => void;
@@ -20,6 +21,7 @@ interface TabelJanjiDesktopProps {
 export function TabelJanjiDesktop({
   items,
   tanggal,
+  isLampau = false,
   onKonfirmasi,
   onSelesai,
   onOpenDialog,
@@ -107,9 +109,14 @@ export function TabelJanjiDesktop({
                   )}
                 </td>
 
-                {/* Kolom Status: Badge + Jam diajukan di bawah */}
+                {/* Kolom Status: Badge + Urutan Tunggu (bila MENUNGGU) + Jam diajukan */}
                 <td className="py-3 px-4 min-w-0">
                   <StatusBookingBadge status={item.status} />
+                  {item.status === "MENUNGGU" && item.urutanTunggu !== undefined && (
+                    <span className="block text-xs font-medium text-warning tabular-nums mt-0.5 whitespace-nowrap">
+                      Urutan tunggu #{item.urutanTunggu}
+                    </span>
+                  )}
                   <span className="block text-xs text-ink-2 tabular-nums mt-0.5 whitespace-nowrap">
                     {jamDibuat} WIB
                   </span>
@@ -128,7 +135,7 @@ export function TabelJanjiDesktop({
                       </button>
                     )}
 
-                    {item.status === "DIKONFIRMASI" && (
+                    {item.status === "DIKONFIRMASI" && !isLampau && (
                       <Link
                         href={catatHref}
                         className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg min-h-11 transition-colors inline-flex items-center justify-center whitespace-nowrap"
@@ -137,7 +144,8 @@ export function TabelJanjiDesktop({
                       </Link>
                     )}
 
-                    {item.status !== "MENUNGGU" && item.status !== "DIKONFIRMASI" && (
+                    {(item.status !== "MENUNGGU" &&
+                      (item.status !== "DIKONFIRMASI" || isLampau)) && (
                       <span className="text-ink-2/40 px-2">-</span>
                     )}
 

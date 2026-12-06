@@ -173,7 +173,8 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
         maksHariBooking: 14,
       });
       mockTx.appointment.count
-        .mockResolvedValueOnce(0) // terisi klinik = 0
+        .mockResolvedValueOnce(0) // terkonfirmasi = 0
+        .mockResolvedValueOnce(0) // menunggu = 0
         .mockResolvedValueOnce(3); // activeCount pasien = 3
       mockTx.appointment.findFirst.mockResolvedValue(null);
 
@@ -191,7 +192,8 @@ describe("portal-booking-onboarding-guard - Uji Penjaga Onboarding & Booking Por
         maksHariBooking: 14,
       });
       mockTx.appointment.count
-        .mockResolvedValueOnce(1) // terisi klinik = 1
+        .mockResolvedValueOnce(1) // terkonfirmasi = 1
+        .mockResolvedValueOnce(0) // menunggu = 0
         .mockResolvedValueOnce(1); // activeCount pasien = 1
       mockTx.appointment.findFirst.mockResolvedValue(null);
 

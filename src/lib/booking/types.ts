@@ -10,8 +10,11 @@ export interface BookingInput {
 export interface KetersediaanTanggalResult {
   tanggal: string;
   buka: boolean;
+  daftarTunggu: boolean;
   sisa: number;
+  sisaDaftarTunggu: number;
   kuota: number;
-  terisi: number;
+  terkonfirmasi: number;
+  menunggu: number;
   alasanTutup?: string;
 }

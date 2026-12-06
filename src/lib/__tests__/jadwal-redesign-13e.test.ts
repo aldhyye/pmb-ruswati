@@ -30,9 +30,9 @@ describe("Redesain Jadwal Bidan & Pemilih Keluarga (Prompt 13e)", () => {
   });
 
   describe("Format Ringkasan Jadwal Satu Baris", () => {
-    it("menghasilkan teks ringkasan satu baris yang terisi, menunggu, dan agregat layanan", () => {
+    it("menghasilkan teks ringkasan satu baris yang terkonfirmasi, menunggu, dan agregat layanan", () => {
       const ringkasan = {
-        terisi: 3,
+        terkonfirmasi: 3,
         kuotaHarian: 10,
         menunggu: 1,
         anc: 1,
@@ -41,8 +41,8 @@ describe("Redesain Jadwal Bidan & Pemilih Keluarga (Prompt 13e)", () => {
         umum: 1,
       };
 
-      const summaryText = `Terisi ${ringkasan.terisi} dari ${ringkasan.kuotaHarian} · ${ringkasan.menunggu} menunggu · ANC ${ringkasan.anc} · Imunisasi ${ringkasan.imunisasi} · KB ${ringkasan.kb} · Umum ${ringkasan.umum}`;
-      expect(summaryText).toBe("Terisi 3 dari 10 · 1 menunggu · ANC 1 · Imunisasi 1 · KB 0 · Umum 1");
+      const summaryText = `Terkonfirmasi ${ringkasan.terkonfirmasi} dari ${ringkasan.kuotaHarian} · Menunggu ${ringkasan.menunggu} · ANC ${ringkasan.anc} · Imunisasi ${ringkasan.imunisasi} · KB ${ringkasan.kb} · Umum ${ringkasan.umum}`;
+      expect(summaryText).toBe("Terkonfirmasi 3 dari 10 · Menunggu 1 · ANC 1 · Imunisasi 1 · KB 0 · Umum 1");
     });
   });
 
